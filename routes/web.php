@@ -45,8 +45,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// --- TAMBAHKAN RUTE PUBLIK INI UNTUK AJAX PENDAFTARAN ---
-Route::post('/cek-wa-publik', [App\Http\Controllers\Admin\AtletController::class, 'checkHpOrtu'])->name('public.checkWa');
+// --- TAMBAHKAN RUTE PUBLIK INI UNTUK AJAX PENDAFTARAN (Dilindungi Throttle: Max 10 per menit) ---
+Route::post('/cek-wa-publik', [App\Http\Controllers\Admin\AtletController::class, 'checkHpOrtu'])
+    ->middleware('throttle:10,1')
+    ->name('public.checkWa');
 
 // --- LOGIKA UTAMA (PENGARAH / SWITCH DASHBOARD) ---
 Route::get('/dashboard', function () {

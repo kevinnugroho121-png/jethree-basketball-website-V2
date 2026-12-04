@@ -54,38 +54,41 @@ class DashboardController extends Controller
                                       ->sum('nominal');
 
         // ---------------------------------------------------------
-        // 2. DATA UNTUK GRAFIK "TREN PEMASUKAN BULANAN" (Line Chart)
+        // 2. DATA UNTUK GRAFIK "TREN PEMASUKAN BULANAN" (Line Chart - 1 Query)
         // ---------------------------------------------------------
+        $monthlyTotals = Tagihan::select(
+                DB::raw('MONTH(COALESCE(tanggal_lunas, updated_at)) as bln'),
+                DB::raw('SUM(nominal) as total')
+            )
+            ->where('status', 'Lunas')
+            ->whereYear(DB::raw('COALESCE(tanggal_lunas, updated_at)'), $filter_tahun)
+            ->groupBy('bln')
+            ->pluck('total', 'bln');
+
         $income_data = [];
         $bulan_label = [];
         
         for ($i = 1; $i <= 12; $i++) {
             $bulan_label[] = Carbon::create()->month($i)->translatedFormat('F');
-            
-            // PERBAIKAN: Gunakan $filter_tahun agar grafik berubah saat difilter
-            $total_bulan_ini = Tagihan::where('status', 'Lunas')
-                                ->whereYear('updated_at', $filter_tahun)
-                                ->whereMonth('updated_at', $i)
-                                ->sum('nominal');
-            
-            $income_data[] = $total_bulan_ini;
+            $income_data[] = (int) ($monthlyTotals[$i] ?? 0);
         }
 
         // ---------------------------------------------------------
         // 3. RINCIAN TAGIHAN BULANAN (Sesuai Filter) untuk di bawah Line Chart
         // ---------------------------------------------------------
         // Hitung berapa yang SUDAH bayar (Lunas) di bulan & tahun filter
-        $sudah_bayar = Tagihan::whereMonth('created_at', $filter_bulan)
-                              ->whereYear('created_at', $filter_tahun)
+        $sudah_bayar = Tagihan::where('bulan', (int)$filter_bulan)
+                              ->where('tahun', (int)$filter_tahun)
                               ->where('status', 'Lunas')
                               ->count();
 
-        // PERBAIKAN LOGIKA: Patokan Total Atlet Bulan ini adalah jumlah Atlet Aktif (agar sinkron)
-        $total_tagihan_bulan = $atlet_aktif;
+        // Hitung berapa yang BELUM bayar / menunggu verifikasi di bulan & tahun filter
+        $belum_bayar = Tagihan::where('bulan', (int)$filter_bulan)
+                              ->where('tahun', (int)$filter_tahun)
+                              ->whereIn('status', ['Belum Lunas', 'Menunggu Verifikasi'])
+                              ->count();
 
-        // Belum bayar adalah sisanya (Total Atlet Aktif - Yang Sudah Bayar)
-        // max(0, ...) digunakan agar angka tidak minus jika ada error data
-        $belum_bayar = max(0, $total_tagihan_bulan - $sudah_bayar);
+        $total_tagihan_bulan = $sudah_bayar + $belum_bayar;
 
         // ---------------------------------------------------------
         // 4. DATA UNTUK GRAFIK "DISTRIBUSI KATEGORI" (Donut Chart)

@@ -36,11 +36,12 @@ class BackupController extends Controller
                 $rows = DB::select("SELECT * FROM `$tableName`");
                 if (count($rows) > 0) {
                     $sqlContent .= "-- Dumping data untuk tabel: $tableName\n";
+                    $pdo = DB::getPdo();
                     foreach ($rows as $row) {
                         $arrayRow = (array) $row;
-                        $escapedValues = array_map(function ($value) {
+                        $escapedValues = array_map(function ($value) use ($pdo) {
                             if (is_null($value)) return 'NULL';
-                            return "'" . addslashes($value) . "'";
+                            return $pdo->quote($value);
                         }, $arrayRow);
 
                         $sqlContent .= "INSERT INTO `$tableName` VALUES (" . implode(', ', $escapedValues) . ");\n";
@@ -54,8 +55,11 @@ class BackupController extends Controller
             $filenameSql = 'backup-jethree-' . date('Y-m-d-His') . '.sql';
             $filenameZip = 'backup-jethree-' . date('Y-m-d-His') . '.zip';
 
-            // Tentukan folder penyimpanan sementara di laptop/server
-            $storagePath = storage_path('app/public/');
+            // Tentukan folder penyimpanan sementara (private, bukan di public!)
+            $storagePath = storage_path('app/backups/');
+            if (!file_exists($storagePath)) {
+                mkdir($storagePath, 0755, true);
+            }
             
             // Buat filenya sementara di storage
             file_put_contents($storagePath . $filenameSql, $sqlContent);

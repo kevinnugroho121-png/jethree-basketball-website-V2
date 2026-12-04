@@ -34,19 +34,16 @@ class NotifikasiController extends Controller
      */
     public function markAsRead($id)
     {
-        $notif = Notifikasi::find($id);
+        $notif = Notifikasi::where('id', $id)
+            ->where('user_id', Auth::id())
+            ->first();
 
-        if ($notif) {
-            // [PERBAIKAN UTAMA]
-            // Kode ini SAYA AKTIFKAN. 
-            // Ini mengubah status di database jadi "Sudah Dibaca" (1).
-            // Akibatnya: Pop-up tidak akan muncul lagi untuk notifikasi ini.
-            
-            // Pastikan kolom di tabelmu namanya 'is_read'. 
-            // Jika namanya 'read_at', ganti baris bawah jadi: $notif->update(['read_at' => now()]);
-            $notif->is_read = 1; 
-            $notif->save();
+        if (!$notif) {
+            abort(403, 'Akses ditolak.');
         }
+
+        $notif->is_read = 1;
+        $notif->save();
 
         // Redirect back agar halaman refresh dan pop-up hilang
         return redirect()->back()->with('success', 'Notifikasi ditandai sudah dibaca.');

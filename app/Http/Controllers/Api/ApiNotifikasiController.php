@@ -105,36 +105,38 @@ class ApiNotifikasiController extends Controller
         // =========================================================================
         if (count($list_nomor_hp) > 0) {
             $stringTarget = implode(',', array_unique($list_nomor_hp));
-            $tokenFonnte = env('FONNTE_TOKEN', 'SqLCDpjTPVSgkJ2yJGKN');
+            $tokenFonnte = config('services.fonnte.token');
 
-            $pesanWa = "📢 *PENGUMUMAN RESMI OWNER JETHREE BASKETBALL* 🏀\n\n" .
-                       "*" . $request->judul . "*\n\n" .
-                       $request->pesan . "\n\n" .
-                       "Mohon diperhatikan dengan baik demi kenyamanan bersama. Terima kasih! 🙏";
+            if (!empty($tokenFonnte)) {
+                $pesanWa = "📢 *PENGUMUMAN RESMI OWNER JETHREE BASKETBALL* 🏀\n\n" .
+                           "*" . $request->judul . "*\n\n" .
+                           $request->pesan . "\n\n" .
+                           "Mohon diperhatikan dengan baik demi kenyamanan bersama. Terima kasih! 🙏";
 
-            $curl = curl_init();
-            curl_setopt_array($curl, array(
-                CURLOPT_URL => 'https://api.fonnte.com/send',
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 10,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => array(
-                    'target' => $stringTarget,
-                    'message' => $pesanWa,
-                    'countryCode' => '62',
-                ),
-                CURLOPT_HTTPHEADER => array(
-                    'Authorization: ' . $tokenFonnte
-                ),
-                CURLOPT_SSL_VERIFYPEER => false
-            ));
-            
-            curl_exec($curl);
-            curl_close($curl);
+                $curl = curl_init();
+                curl_setopt_array($curl, array(
+                    CURLOPT_URL => 'https://api.fonnte.com/send',
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 10,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS => array(
+                        'target' => $stringTarget,
+                        'message' => $pesanWa,
+                        'countryCode' => '62',
+                    ),
+                    CURLOPT_HTTPHEADER => array(
+                        'Authorization: ' . $tokenFonnte
+                    ),
+                    CURLOPT_SSL_VERIFYPEER => false
+                ));
+                
+                curl_exec($curl);
+                curl_close($curl);
+            }
         }
 
         // 5. Beri respon sukses balik ke aplikasi Flutter HP Owner

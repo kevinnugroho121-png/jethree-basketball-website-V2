@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Tagihan;
 use App\Models\Atlet;
+use App\Models\User;
+use App\Models\Notifikasi;
 use Illuminate\Support\Facades\Storage;
 
 class TagihanController extends Controller
@@ -54,6 +56,17 @@ class TagihanController extends Controller
             return response()->json(['success' => false, 'message' => 'Tagihan tidak ditemukan'], 404);
         }
 
+        // 🛡️ PERLINDUNGAN IDOR: Pastikan atlet yang login adalah pemilik tagihan ini
+        $user = $request->user();
+        if ($user && $user->role === 'atlet') {
+            $atlet = Atlet::where('user_id', $user->id)->first();
+            if (!$atlet || $tagihan->atlet_id !== $atlet->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akses Ditolak! Anda bukan pemilik tagihan ini.'
+                ], 403);
+            }
+        }
 
         // REVISI POIN 6: Ubah 'file' menjadi 'image' agar Laravel mengecek header asli gambar (Anti-Shell Bypass)
         $request->validate([
@@ -78,7 +91,6 @@ class TagihanController extends Controller
             // Simpan menggunakan storeAs dengan nama yang sudah disterilkan
             $path = $file->storeAs('bukti-bayar', $safeName, 'public');
 
-
             // Update Database & Naikkan Sinyal Status Menunggu Verifikasi
             // PENTING: Jika status tidak diset ke 'Menunggu Verifikasi', auto-sorting pucuk pada Web Admin tidak akan bekerja!
             $tagihan->update([
@@ -87,9 +99,9 @@ class TagihanController extends Controller
             ]);
 
             // 💡 TAMBAHAN BARU: Kirim Notifikasi Internal Aplikasi (In-App) ke Semua Akun Admin
-            $admins = \App\Models\User::where('role', 'admin')->get();
+            $admins = User::where('role', 'admin')->get();
             foreach ($admins as $admin) {
-                \App\Models\Notifikasi::create([
+                Notifikasi::create([
                     'user_id'     => $admin->id,
                     'sender_id'   => $request->user()->id, // 💡 TAMBAHAN: Catat ID user atlet dari HP sebagai pengirim
                     'target_role' => 'admin',             // 💡 TAMBAHAN: Kunci target role khusus untuk admin

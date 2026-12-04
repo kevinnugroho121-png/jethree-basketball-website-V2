@@ -25,8 +25,8 @@ use App\Http\Controllers\Api\ApiPaymentController;    // Midtrans (Paling Baru)
 // A. RUTE PUBLIK (BISA DIAKSES TANPA LOGIN)
 // ===================================================
 
-// 1. Login
-Route::post('/login', [AuthController::class, 'login']);
+// 1. Login (Dilindungi Throttle Anti-Bruteforce: Max 6 percobaan per menit)
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
 
 // 2. Midtrans Callback (WAJIB di luar middleware karena diakses server Midtrans)
 Route::post('/payment/callback', [ApiPaymentController::class, 'midtransCallback']);
@@ -49,13 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // ===================================================
     // 3. KHUSUS PELATIH & OWNER (Akses Dibuka untuk Pelatih, Owner, dan Admin)
     // ===================================================
-    Route::group(['middleware' => [function ($request, $next) {
-        // Kita izinkan role pelatih, owner, dan admin untuk masuk ke rute ini
-        if ($request->user() && !in_array($request->user()->role, ['pelatih', 'owner', 'admin'])) {
-            return response()->json(['success' => false, 'message' => 'Akses Ditolak! Anda tidak memiliki otoritas.'], 403);
-        }
-        return $next($request);
-    }]], function () {
+    Route::middleware('role:pelatih,owner,admin')->group(function () {
 
         // 🟢 SUNTIKAN BARU: Jalur untuk dropdown daftar nama pelatih aktif bagi Owner
         Route::get('/pelatih', [ApiPelatihController::class, 'listPelatih']); 
@@ -70,10 +64,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/pelatih/absensi/store', [ApiPelatihController::class, 'storeAbsensi']);
 
         // 💡 SINKRONISASI MOBILE: Daftarkan rute penampung kiriman broadcast dari HP Owner & Admin
-        Route::post('/owner/broadcast', [ApiNotifikasiController::class, 'broadcast']);
+        Route::middleware('role:owner,admin')->group(function () {
+            Route::post('/owner/broadcast', [ApiNotifikasiController::class, 'broadcast']);
+        });
         
         // 💡 FITUR HISTORI TAKEOVER: Menyediakan data riwayat ambil alih untuk Owner di Flutter
         Route::get('/owner/histori-takeover', [ApiPelatihController::class, 'historiTakeover']);
+
+        // 📈 GRAFIK KEHADIRAN OWNER: Menjawab request grafik di Dashboard Mobile Pelatih/Owner
+        Route::get('/owner/grafik-kehadiran', [ApiPelatihController::class, 'grafikKehadiran']);
 
         // ⚡ WORKFLOW V2: Rute untuk pelatih mengisi materi dan merilis jadwal kosongan dari Admin
         Route::post('/pelatih/jadwal/{id}/rilis', [ApiPelatihController::class, 'releaseJadwal']);
@@ -82,12 +81,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // ===================================================
     // 4. KHUSUS ATLET / ORANG TUA (Hanya User Ber-Role "atlet" yang Bisa Masuk)
     // ===================================================
-    Route::group(['middleware' => [function ($request, $next) {
-        if ($request->user() && $request->user()->role !== 'atlet') {
-            return response()->json(['success' => false, 'message' => 'Akses Ditolak! Anda bukan Atlet.'], 403);
-        }
-        return $next($request);
-    }]], function () {
+    Route::middleware('role:atlet')->group(function () {
 
         Route::get('/atlet/dashboard', [ApiAtletController::class, 'dashboard']); 
         Route::get('/atlet/profile', [ApiAtletController::class, 'profile']); 

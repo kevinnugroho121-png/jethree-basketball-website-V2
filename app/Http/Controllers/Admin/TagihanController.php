@@ -556,33 +556,39 @@ class TagihanController extends Controller
                        "Nominal per bulan: *Rp " . number_format($request->nominal, 0, ',', '.') . "*.\n\n" .
                        "Mohon untuk melakukan pengecekan dan pembayaran melalui aplikasi Android Jethree Anda. Terima kasih! 🙏";
 
-            // 2. PERBAIKAN TOKEN FONNTE (Langsung ditanam agar pasti terbaca)
-            $tokenFonnte = 'SqLCDpjTPVSgkJ2yJGKN'; 
+            // 2. TOKEN FONNTE DARI CONFIG (Aman dari cache & env)
+            $tokenFonnte = config('services.fonnte.token') ?? env('FONNTE_TOKEN'); 
 
             // 3. Kodingan cURL Fonnte
-            $curl = curl_init();
-            curl_setopt_array($curl, array(
-                CURLOPT_URL => 'https://api.fonnte.com/send',
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 5, // Dibatasi 5 detik agar tidak memblokir aplikasi jika server Fonnte lambat
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => array(
-                    'target' => $no_hp,
-                    'message' => $pesanWa,
-                    'countryCode' => '62',
-                ),
-                CURLOPT_HTTPHEADER => array(
-                    'Authorization: ' . $tokenFonnte
-                ),
-                CURLOPT_SSL_VERIFYPEER => false // SANGAT PENTING: Mengatasi error SSL di server Localhost
-            ));
-            
-            curl_exec($curl);
-            curl_close($curl);
+            if (!empty($tokenFonnte)) {
+                try {
+                    $curl = curl_init();
+                    curl_setopt_array($curl, array(
+                        CURLOPT_URL => 'https://api.fonnte.com/send',
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_ENCODING => '',
+                        CURLOPT_MAXREDIRS => 10,
+                        CURLOPT_TIMEOUT => 5, // Dibatasi 5 detik agar tidak memblokir aplikasi jika server Fonnte lambat
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                        CURLOPT_CUSTOMREQUEST => 'POST',
+                        CURLOPT_POSTFIELDS => array(
+                            'target' => $no_hp,
+                            'message' => $pesanWa,
+                            'countryCode' => '62',
+                        ),
+                        CURLOPT_HTTPHEADER => array(
+                            'Authorization: ' . $tokenFonnte
+                        ),
+                        CURLOPT_SSL_VERIFYPEER => false // SANGAT PENTING: Mengatasi error SSL di server Localhost
+                    ));
+                    
+                    curl_exec($curl);
+                    curl_close($curl);
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::warning("Gagal kirim notif tagihan WA ke $no_hp: " . $e->getMessage());
+                }
+            }
         }
 
         if ($jumlahSukses == 0) {

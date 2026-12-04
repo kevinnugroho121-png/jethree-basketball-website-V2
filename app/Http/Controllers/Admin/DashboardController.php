@@ -35,23 +35,16 @@ class DashboardController extends Controller
         // A. Atlet Kurang Aktif (Status selain Aktif, misal Non-Aktif)
         $atletKurangAktif = Atlet::where('status', '!=', 'Aktif')->count();
 
-        // B. Kalkulasi Otomatis Jumlah Atlet Telat Materi
-        $atletTelatMateri = 0;
-        $semuaAtletAktif = Atlet::where('status', 'Aktif')->get();
-        
-        foreach ($semuaAtletAktif as $atlet) {
-            $tanggalPatokan = $atlet->tanggal_gabung ?? $atlet->created_at;
-            
-            // Cek apakah ada jadwal materi SEBELUM anak ini gabung
-            $ketinggalan = Jadwal::where('kategori', $atlet->kategori)
-                ->whereDate('tanggal', '<', $tanggalPatokan)
-                ->where('status', '!=', 'Dibatalkan')
-                ->exists(); // exists() lebih ringan & cepat dari get()
-
-            if ($ketinggalan) {
-                $atletTelatMateri++;
-            }
-        }
+        // B. Kalkulasi Otomatis Jumlah Atlet Telat Materi (Optimasi 1 Single Query)
+        $atletTelatMateri = Atlet::where('status', 'Aktif')
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('jadwals')
+                    ->whereColumn('jadwals.kategori', 'atlets.kategori')
+                    ->whereRaw('DATE(jadwals.tanggal) < DATE(COALESCE(atlets.tanggal_gabung, atlets.created_at))')
+                    ->where('jadwals.status', '!=', 'Dibatalkan');
+            })
+            ->count();
         // ========================================================
 
         // 2. Pendapatan Bulan Ini (Hanya yang Lunas)

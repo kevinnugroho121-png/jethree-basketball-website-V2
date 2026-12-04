@@ -12,21 +12,13 @@ class AuthController extends Controller
     // === FUNGSI LOGIN ===
     public function login(Request $request)
     {
-        // [REVISI DOSEN] Validasi Username & Password Diperketat
         $request->validate([
-            'email' => 'required|email', // Wajib format email (ada @)
-            'password' => [
-                'required',
-                'min:8',              // Minimal 8 karakter
-                'regex:/[a-zA-Z]/',   // Harus mengandung Huruf (a-z atau A-Z)
-                'regex:/[0-9]/',      // Harus mengandung Angka
-                'regex:/[@$!%*#?&]/', // Harus mengandung Simbol
-            ],
+            'email' => 'required|email',
+            'password' => 'required|string',
         ], [
-            // Pesan Error Bahasa Indonesia (Biar jelas di HP)
-            'email.email' => 'Username harus format email yang valid (pakai @).',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.regex' => 'Password harus kombinasi Huruf, Angka, dan Simbol (@$!%*#?&).',
+            'email.required' => 'Username/email wajib diisi.',
+            'email.email' => 'Username harus format email yang valid.',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
         // Cek apakah email & password cocok di database
@@ -94,8 +86,6 @@ class AuthController extends Controller
     // =========================================================================
     public function updateFotoProfil(Request $request)
     {
-
-
         // REVISI POIN 19: Ubah 'file' menjadi 'image' agar Laravel mengecek header asli gambar (Anti-Shell Bypass)
         $request->validate([
             'foto_profil' => 'required|image|mimes:jpeg,png,jpg|max:2048',
@@ -111,8 +101,6 @@ class AuthController extends Controller
 
         // Simpan menggunakan storeAs dengan nama yang sudah disterilkan
         $path = $file->storeAs('foto-profil', $safeName, 'public');
-
-
 
         // Skenario A: Jika yang login adalah Atlet
         if ($user->role == 'atlet') {
@@ -137,8 +125,6 @@ class AuthController extends Controller
             }
         }
 
-
-
         // 💡 SUNTIKAN BARU: Load ulang relasi data terbaru agar data yang dikirim ke mobile sudah terupdate
         if ($user->role == 'atlet') {
             $user->load('atlet');
@@ -148,9 +134,9 @@ class AuthController extends Controller
 
         return response()->json([
             'success'   => true,
-            'message'   => 'Foto profil berhasil diperbarui, bro!',
-            'foto_url'  => url('storage/' . $path), // 💡 PERUBAHAN: Mengembalikan URL penuh (http://...) agar Flutter bisa pakai Image.network()
-            'user'      => $user                    // 💡 TAMBAHAN: Menyertakan data user terbaru agar dashboard mobile langsung sinkron otomatis
+            'message'   => 'Foto profil berhasil diperbarui!',
+            'foto_url'  => url('storage/' . $path),
+            'user'      => $user
         ]);
     }
 }

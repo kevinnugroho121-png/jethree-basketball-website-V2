@@ -19,7 +19,7 @@ class RekapPelatihController extends Controller
         '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
     ];
 
-    // Fungsi Pembantu untuk menghitung data rekap
+    // Fungsi Pembantu untuk menghitung data rekap (Mendukung Logika Takeover Pelatih)
     private function hitungRekap($bulan, $tahun, $pelatih_id = null)
     {
         $pelatihs = $pelatih_id ? Pelatih::where('id', $pelatih_id)->get() : Pelatih::where('status', 'Aktif')->get();
@@ -27,6 +27,7 @@ class RekapPelatihController extends Controller
         $hariIni = Carbon::today();
 
         foreach ($pelatihs as $pelatih) {
+            // A. Jadwal asli yang ditugaskan ke pelatih ini
             $jadwals = Jadwal::where('pelatih_id', $pelatih->id)
                              ->whereMonth('tanggal', $bulan)
                              ->whereYear('tanggal', $tahun)
@@ -35,20 +36,36 @@ class RekapPelatihController extends Controller
             $hadir = 0; $hangus = 0; $belumMulai = 0;
 
             foreach ($jadwals as $jadwal) {
-                if (Absensi::where('jadwal_id', $jadwal->id)->exists()) {
-                    $hadir++;
+                $absensi = Absensi::where('jadwal_id', $jadwal->id)->first();
+                if ($absensi) {
+                    // Jika jadwal ini di-takeover oleh pelatih lain / owner, pelatih asli TIDAK dihitung hadir
+                    if ($jadwal->is_takeover || ($absensi->pelatih_hadir_id && $absensi->pelatih_hadir_id != $pelatih->id)) {
+                        $hangus++;
+                    } else {
+                        $hadir++;
+                    }
                 } else {
                     Carbon::parse($jadwal->tanggal)->isBefore($hariIni) ? $hangus++ : $belumMulai++;
                 }
             }
 
-            $totalKewajiban = $hadir + $hangus;
+            // B. Tambahkan sesi di mana pelatih ini MENJADI PENGGANTI (Takeover sesi kelas pelatih lain)
+            $sesiMenggantikan = Jadwal::where('pelatih_id', '!=', $pelatih->id)
+                ->whereMonth('tanggal', $bulan)
+                ->whereYear('tanggal', $tahun)
+                ->whereHas('absensis', function($q) use ($pelatih) {
+                    $q->where('pelatih_hadir_id', $pelatih->id);
+                })
+                ->count();
+
+            $hadir += $sesiMenggantikan;
+            $totalKewajiban = $jadwals->count() + $sesiMenggantikan;
             $persentase = $totalKewajiban > 0 ? round(($hadir / $totalKewajiban) * 100) : 0;
 
             $rekapData[] = [
                 'id'           => $pelatih->id, // PENTING: Untuk parameter URL cetak PDF
                 'nama'         => $pelatih->nama_lengkap,
-                'total_jadwal' => $jadwals->count(),
+                'total_jadwal' => $jadwals->count() + $sesiMenggantikan,
                 'hadir'        => $hadir,
                 'hangus'       => $hangus,
                 'belum_mulai'  => $belumMulai,

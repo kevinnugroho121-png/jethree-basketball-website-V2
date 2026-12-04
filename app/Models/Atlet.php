@@ -34,6 +34,7 @@ class Atlet extends Model
         'kategori', 
         'posisi',
         'status',
+        'tanggal_gabung',
 
         // Orang Tua
         'nama_orang_tua',

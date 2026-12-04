@@ -347,8 +347,8 @@ class AtletController extends Controller
                         ->whereBetween('created_at', [$startDate, $endDate])
                         ->orderBy('created_at', 'desc')
                         ->get();
-        // Hitung total tunggakan (sesuaikan dengan isi kolom status di databasemu)
-        $total_tunggakan = $tagihans->where('status', 'Belum')->sum('nominal'); // Bisa 'Belum' atau 'Belum Lunas'
+        // Hitung total tunggakan (status 'Belum Lunas' atau 'Menunggu Verifikasi')
+        $total_tunggakan = $tagihans->whereIn('status', ['Belum Lunas', 'Menunggu Verifikasi'])->sum('nominal');
 
         // C. Evaluasi Akhir Pelatih (Ambil progres terbaru di semester ini)
         $last_progres = ProgresAtlet::where('atlet_id', $atlet->id)
@@ -371,7 +371,10 @@ class AtletController extends Controller
         // 4. KIRIM WA (HYBRID NGROK)
         // ==============================================================
         $urlLokal = asset('storage/rapor/' . $namaFile); 
-        $ngrokUrl = ''; // <-- ISI URL NGROK DI SINI JIKA MAU NGIRIM FILE ASLI
+        $ngrokUrl = config('app.url', '');
+        if (str_contains($ngrokUrl, 'localhost') || str_contains($ngrokUrl, '127.0.0.1')) {
+            $ngrokUrl = ''; // Hanya kirim tautan jika public domain
+        }
         
         $pesanWA = "📢 *INFO RAPOR EVALUASI LATIHAN* 🏀\n\n";
         $pesanWA .= "Halo Bapak/Ibu Wali dari *" . $atlet->nama_lengkap . "*,\n\n";
@@ -383,23 +386,30 @@ class AtletController extends Controller
         $pesanWA .= "Terima kasih atas dukungannya. Semangat terus! 🔥\n";
         $pesanWA .= "_Pesan otomatis Jethree Basketball_";
 
-        $tokenFonnte = 'SqLCDpjTPVSgkJ2yJGKN'; 
+        $tokenFonnte = config('services.fonnte.token') ?? env('FONNTE_TOKEN'); 
 
         $curlData = array('target' => $targetHp, 'message' => $pesanWA);
-        if ($ngrokUrl != '') {
-            $curlData['file'] = $ngrokUrl . '/storage/rapor/' . $namaFile;
+        if (!empty($ngrokUrl)) {
+            $curlData['file'] = rtrim($ngrokUrl, '/') . '/storage/rapor/' . $namaFile;
         }
 
-        $curl = curl_init();
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://api.fonnte.com/send',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => $curlData,
-            CURLOPT_HTTPHEADER => array("Authorization: $tokenFonnte"),
-        ));
-        curl_exec($curl);
-        curl_close($curl);
+        if (!empty($tokenFonnte)) {
+            try {
+                $curl = curl_init();
+                curl_setopt_array($curl, array(
+                    CURLOPT_URL => 'https://api.fonnte.com/send',
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS => $curlData,
+                    CURLOPT_HTTPHEADER => array("Authorization: $tokenFonnte"),
+                    CURLOPT_TIMEOUT => 5,
+                ));
+                curl_exec($curl);
+                curl_close($curl);
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::warning("Gagal kirim rapor WA ke $targetHp: " . $e->getMessage());
+            }
+        }
 
         return redirect()->back()->with('success', 'Rapor Semester berhasil dikirim ke WhatsApp!');
     }
@@ -414,7 +424,14 @@ class AtletController extends Controller
         $atlet_lama = \App\Models\Atlet::where('no_hp_orang_tua', $no_hp)->first();
 
         if ($atlet_lama) {
-            // Jika ketemu, kirimkan nama orang tuanya kembali ke view
+            // Jangan bocorkan nama orang tua pada endpoint publik tanpa autentikasi
+            if ($request->routeIs('public.checkWa')) {
+                return response()->json([
+                    'status' => 'ditemukan',
+                ]);
+            }
+
+            // Jika ketemu pada endpoint admin, kirimkan nama orang tuanya kembali ke view
             return response()->json([
                 'status' => 'ditemukan',
                 'nama_orang_tua' => $atlet_lama->nama_orang_tua,

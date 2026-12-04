@@ -145,12 +145,18 @@ class JadwalController extends Controller
         // (Kev: Baris di bawah tetap utuh menggunakan variabel pelatih otomatis)
 
 
+        // Format string tanggal rapi untuk notifikasi & WA broadcast
+        $formattedDates = array_map(function($d) {
+            return date('d M Y', strtotime(trim($d)));
+        }, $daftarTanggal);
+        $stringTanggal = implode(', ', $formattedDates);
+
         if ($pelatihDitugaskan && $pelatihDitugaskan->user_id) {
             Notifikasi::create([
                 'user_id'     => $pelatihDitugaskan->user_id,
                 'target_role' => 'pelatih', // [KUNCI REVISI] Agar terbaca di dashboard pelatih
                 'judul'       => 'Jadwal Melatih Baru 🏀',
-                'pesan'       => "Coach, Anda ditugaskan melatih kategori " . $request->kategori . " pada " . date('d M Y', strtotime($request->tanggal)) . " jam " . substr($request->jam_mulai, 0, 5) . " di " . $request->lokasi . ".",
+                'pesan'       => "Coach, Anda ditugaskan melatih kategori " . $request->kategori . " pada " . $stringTanggal . " jam " . substr($request->jam_mulai, 0, 5) . " di " . $request->lokasi . ".",
                 'kategori'    => 'jadwal', 
                 'is_read'     => false,
             ]);
@@ -171,7 +177,7 @@ class JadwalController extends Controller
                     'user_id'     => $atlet->user_id,
                     'target_role' => 'atlet', // [KUNCI REVISI] Mencegah error jika kolom wajib diisi
                     'judul'       => 'Jadwal Latihan Baru 📅',
-                    'pesan'       => "Latihan " . $request->materi . " pada " . date('d M Y', strtotime($request->tanggal)) . " (" . $request->jam_mulai . ") di " . $request->lokasi,
+                    'pesan'       => "Latihan pada " . $stringTanggal . " (" . $request->jam_mulai . ") di " . $request->lokasi,
                     'kategori'    => 'jadwal', 
                     'is_read'     => false,
                 ]);
@@ -196,7 +202,7 @@ class JadwalController extends Controller
 
                 $pesanSPP = "";
                 if ($tagihanTertunggak) {
-                    $pesanSPP = "⚠️ *INFO KEUANGAN:* Mohon maaf, ada tagihan SPP yang belum dibayarkan sebesar *Rp " . number_format($tagihanTertunggak->jumlah_tagihan, 0, ',', '.') . "*. Silakan cek aplikasi untuk pembayaran.";
+                    $pesanSPP = "⚠️ *INFO KEUANGAN:* Mohon maaf, ada tagihan SPP yang belum dibayarkan sebesar *Rp " . number_format($tagihanTertunggak->nominal, 0, ',', '.') . "*. Silakan cek aplikasi untuk pembayaran.";
                 } else {
                     $pesanSPP = "✅ *INFO KEUANGAN:* Jika ada SPP Ananda yang masih belum lunas, segera dilunasi ya";
                 }
@@ -205,10 +211,9 @@ class JadwalController extends Controller
                 $pesanWA = "📢 *INFO JADWAL LATIHAN BARU* 🏀\n\n";
                 $pesanWA .= "Halo *" . $atlet->nama_lengkap . "* (Tim " . $request->kategori . "),\n";
                 $pesanWA .= "Ada jadwal latihan baru untukmu:\n\n";
-                $pesanWA .= "🗓 Tanggal: *" . date('d M Y', strtotime($request->tanggal)) . "*\n";
+                $pesanWA .= "🗓 Tanggal: *" . $stringTanggal . "*\n";
                 $pesanWA .= "⏰ Jam: *" . $request->jam_mulai . " - " . $request->jam_selesai . " WIB*\n";
-                $pesanWA .= "📍 Lokasi: *" . $request->lokasi . "*\n";
-                $pesanWA .= "📝 Materi: *" . $jadwal->materi . "*\n\n";
+                $pesanWA .= "📍 Lokasi: *" . $request->lokasi . "*\n\n";
                 $pesanWA .= "-----------------------------------\n";
                 $pesanWA .= $pesanSPP . "\n";
                 $pesanWA .= "-----------------------------------\n\n";
@@ -224,35 +229,41 @@ class JadwalController extends Controller
         // ========================================================
         // 5. KIRIM BROADCAST WA VIA FONNTE (Loop Kilat)
         // ========================================================
-        $tokenFonnte = 'SqLCDpjTPVSgkJ2yJGKN';
+        $tokenFonnte = config('services.fonnte.token') ?? env('FONNTE_TOKEN');
 
-        // Kita loop array yang sudah dikumpulkan tadi
-        for ($i = 0; $i < count($targetHps); $i++) {
-            $target = $targetHps[$i];
-            $message = $pesanWAs[$i];
+        if (!empty($tokenFonnte) && count($targetHps) > 0) {
+            // Kita loop array yang sudah dikumpulkan tadi
+            for ($i = 0; $i < count($targetHps); $i++) {
+                $target = $targetHps[$i];
+                $message = $pesanWAs[$i];
 
-            $curl = curl_init();
-            curl_setopt_array($curl, array(
-                CURLOPT_URL => 'https://api.fonnte.com/send',
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 2, // Timeout dipercepat agar tidak nunggu lama kalau gagal 1 nomor
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => array(
-                    'target' => $target,     // Kirim 1 nomor
-                    'message' => $message,   // Kirim 1 pesan spesifik
-                    'delay' => '1'           // Delay aman biar nggak dikira spam
-                ),
-                CURLOPT_HTTPHEADER => array(
-                    "Authorization: $tokenFonnte"
-                ),
-            ));
+                try {
+                    $curl = curl_init();
+                    curl_setopt_array($curl, array(
+                        CURLOPT_URL => 'https://api.fonnte.com/send',
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_ENCODING => '',
+                        CURLOPT_MAXREDIRS => 10,
+                        CURLOPT_TIMEOUT => 2, // Timeout dipercepat agar tidak nunggu lama kalau gagal 1 nomor
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                        CURLOPT_CUSTOMREQUEST => 'POST',
+                        CURLOPT_POSTFIELDS => array(
+                            'target' => $target,     // Kirim 1 nomor
+                            'message' => $message,   // Kirim 1 pesan spesifik
+                            'delay' => '1'           // Delay aman biar nggak dikira spam
+                        ),
+                        CURLOPT_HTTPHEADER => array(
+                            "Authorization: $tokenFonnte"
+                        ),
+                    ));
 
-            curl_exec($curl);
-            curl_close($curl);
+                    curl_exec($curl);
+                    curl_close($curl);
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::warning("Gagal kirim WA ke $target: " . $e->getMessage());
+                }
+            }
         }
 
         return redirect()->route('jadwal.index')

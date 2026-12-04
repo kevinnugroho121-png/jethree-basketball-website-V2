@@ -213,38 +213,42 @@ class ApiPelatihController extends Controller
                 ELSE DATEDIFF('$today', tanggal) 
               END ASC");
         
-        // Jika minta semua (untuk kalender), pakai get(). Jika tidak, pakai paginate(10)
-        $jadwals = $isAll ? $query->get() : $query->paginate(2);
+        // Paginasi dinamis (default 10 item per page)
+        $perPage = (int) $request->query('per_page', 10);
+        $jadwals = $isAll ? $query->get() : $query->paginate($perPage);
 
+        // 🚀 OPTIMASI PERFORMA: Eager Loading Map untuk mengatasi N+1 Query
+        $pelatihIds = $jadwals->pluck('pelatih_id')->filter()->unique();
+        $jadwalIds = $jadwals->pluck('id')->filter()->unique();
+        
+        $pelatihMap = DB::table('pelatihs')->whereIn('id', $pelatihIds)->get()->keyBy('id');
+        $takeoverAbsen = DB::table('absensis')->whereIn('jadwal_id', $jadwalIds)->whereNotNull('pelatih_hadir_id')->get()->keyBy('jadwal_id');
+        $pelatihHadirIds = $takeoverAbsen->pluck('pelatih_hadir_id')->filter()->unique();
+        $pelatihHadirMap = DB::table('pelatihs')->whereIn('id', $pelatihHadirIds)->get()->keyBy('id');
 
-
-
-        // Fungsi modifikasi data (DIPERBAIKI AGAR MENDUKUNG GENDER & NAMA COACH DINAMIS)
-        $mapFunction = function($j) use ($namaUntukJadwal) {
+        // Fungsi modifikasi data (DIPERBAIKI AGAR MENDUKUNG GENDER & NAMA COACH DINAMIS TANPA N+1)
+        $mapFunction = function($j) use ($namaUntukJadwal, $pelatihMap, $takeoverAbsen, $pelatihHadirMap) {
             // 💡 FIX GENDER: Ambil data gender_fokus dari database secara dinamis
             $genderSuffix = '';
             $displayCoachName = $namaUntukJadwal;
 
-            if ($j->pelatih_id) {
-                $pInfo = DB::table('pelatihs')->where('id', $j->pelatih_id)->first();
-                if ($pInfo) {
-                    // Cek jika field gender_fokus di database terisi (Putra/Putri)
-                    if (!empty($pInfo->gender_fokus)) {
-                        $genderSuffix = ' ' . $pInfo->gender_fokus;
-                    }
-                    // Jika Owner atau Admin yang login, sesuaikan nama coach asli pemilik jadwal
-                    if (Auth::user()->role === 'owner' || Auth::user()->role === 'admin') {
-                        $displayCoachName = $pInfo->nama_lengkap ?? $namaUntukJadwal;
-                    }
+            if ($j->pelatih_id && isset($pelatihMap[$j->pelatih_id])) {
+                $pInfo = $pelatihMap[$j->pelatih_id];
+                if (!empty($pInfo->gender_fokus)) {
+                    $genderSuffix = ' ' . $pInfo->gender_fokus;
+                }
+                // Jika Owner atau Admin yang login, sesuaikan nama coach asli pemilik jadwal
+                if (Auth::user()->role === 'owner' || Auth::user()->role === 'admin') {
+                    $displayCoachName = $pInfo->nama_lengkap ?? $namaUntukJadwal;
                 }
             }
 
             // 🟢 JALUR AMAN: Hitung nama pelatih pengganti ke variabel terpisah sebelum masuk ke return array
             $finalPelatihNama = $displayCoachName;
             if ($j->is_takeover) {
-                $sampelAbsen = DB::table('absensis')->where('jadwal_id', $j->id)->first();
-                if ($sampelAbsen && $sampelAbsen->pelatih_hadir_id) {
-                    $pHadir = DB::table('pelatihs')->where('id', $sampelAbsen->pelatih_hadir_id)->first();
+                $sampelAbsen = $takeoverAbsen[$j->id] ?? null;
+                if ($sampelAbsen && !empty($sampelAbsen->pelatih_hadir_id)) {
+                    $pHadir = $pelatihHadirMap[$sampelAbsen->pelatih_hadir_id] ?? null;
                     $finalPelatihNama = $pHadir ? ($pHadir->nama_lengkap ?? 'Owner Jethree') : 'Owner Jethree';
                 } else {
                     $finalPelatihNama = 'Owner Jethree';
@@ -653,6 +657,51 @@ class ApiPelatihController extends Controller
             'success' => true,
             'total_unread' => collect($notifications)->where('is_unread', true)->count(),
             'data' => $notifications
+        ]);
+    }
+
+    // 📈 GRAFIK KEHADIRAN OWNER & PELATIH (HISTORIS SESI LATIHAN)
+    public function grafikKehadiran(Request $request)
+    {
+        $semester = strtolower($request->query('semester', 'genap'));
+        $tahunAjaran = $request->query('tahun_ajaran', date('Y'));
+
+        // Ekstrak tahun integer
+        $tahun = (int) date('Y');
+        if (str_contains($tahunAjaran, '/')) {
+            $parts = explode('/', $tahunAjaran);
+            $tahun = ($semester === 'ganjil') ? (int) $parts[0] : (int) ($parts[1] ?? $parts[0]);
+        } elseif (is_numeric($tahunAjaran)) {
+            $tahun = (int) $tahunAjaran;
+        }
+
+        // Tentukan mapping bulan sesuai semester
+        if ($semester === 'ganjil') {
+            $bulanMap = [
+                7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+            ];
+        } else {
+            $bulanMap = [
+                1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun'
+            ];
+        }
+
+        $result = [];
+        foreach ($bulanMap as $bulanAngka => $bulanNama) {
+            $totalHadir = DB::table('absensis')
+                ->whereYear('tanggal_latihan', $tahun)
+                ->whereMonth('tanggal_latihan', $bulanAngka)
+                ->count(DB::raw('DISTINCT jadwal_id'));
+
+            $result[] = [
+                'bulan' => $bulanNama,
+                'total_hadir' => $totalHadir
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $result
         ]);
     }
 }
