@@ -4,8 +4,25 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daftar Akun Baru - Jethree Academy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        montserrat: ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .font-montserrat { font-family: 'Montserrat', sans-serif; }
         .custom-scroll::-webkit-scrollbar { width: 6px; }
         .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #15803d; border-radius: 10px; } /* Hijau */
@@ -426,6 +443,95 @@
                 }
             });
         });
+
+        // Scroll Restoration pada form pendaftaran (jika validasi gagal & reload)
+        (function () {
+            const scroller = document.querySelector('.custom-scroll');
+            if (!scroller) return;
+            const navEntry = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+            const navType = navEntry ? navEntry.type : '';
+            const submitted = sessionStorage.getItem('j3_register_submitted') === '1';
+            sessionStorage.removeItem('j3_register_submitted');
+
+            if (navType === 'reload' || navType === 'back_forward' || submitted) {
+                const saved = sessionStorage.getItem('j3_register_scroll');
+                if (saved !== null) scroller.scrollTop = parseInt(saved, 10) || 0;
+            }
+            scroller.addEventListener('scroll', () => {
+                sessionStorage.setItem('j3_register_scroll', String(scroller.scrollTop));
+            }, { passive: true });
+            document.querySelector('form')?.addEventListener('submit', () => {
+                sessionStorage.setItem('j3_register_scroll', String(scroller.scrollTop));
+                sessionStorage.setItem('j3_register_submitted', '1');
+            });
+        })();
+
+        // Kompresi gambar otomatis <= 200 KB di halaman pendaftaran
+        (function () {
+            const MAX_BYTES = 200 * 1024;
+            const compress = (file) => new Promise((resolve) => {
+                if (!file || !file.type.startsWith('image/') || file.size <= MAX_BYTES) return resolve(file);
+                const r = new FileReader();
+                r.onerror = () => resolve(file);
+                r.onload = (ev) => {
+                    const img = new Image();
+                    img.onerror = () => resolve(file);
+                    img.onload = async () => {
+                        let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+                        if (w > 900 || h > 900) {
+                            const ratio = Math.min(900 / w, 900 / h);
+                            w = Math.max(1, Math.round(w * ratio));
+                            h = Math.max(1, Math.round(h * ratio));
+                        }
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) return resolve(file);
+                        const toBlob = (q) => new Promise((res) => {
+                            canvas.width = w; canvas.height = h;
+                            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+                            ctx.drawImage(img, 0, 0, w, h);
+                            canvas.toBlob((b) => res(b), 'image/jpeg', q);
+                        });
+                        let blob = null;
+                        for (const q of [0.85, 0.72, 0.58, 0.45, 0.34]) {
+                            blob = await toBlob(q);
+                            if (blob && blob.size <= MAX_BYTES) break;
+                        }
+                        if (!blob || blob.size >= file.size) return resolve(file);
+                        resolve(new File([blob], file.name.replace(/\.[^/.]+$/, '') + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+                    };
+                    img.src = ev.target.result;
+                };
+                r.readAsDataURL(file);
+            });
+
+            document.addEventListener('change', async (e) => {
+                const input = e.target;
+                if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+                if (input.dataset.j3Compressed === '1') { input.dataset.j3Compressed = ''; return; }
+                const file = input.files && input.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                const origKb = Math.round(file.size / 1024);
+                const compressed = await compress(file);
+                if (compressed !== file && typeof DataTransfer !== 'undefined') {
+                    const dt = new DataTransfer();
+                    dt.items.add(compressed);
+                    input.files = dt.files;
+                    input.dataset.j3Compressed = '1';
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                let badge = input.parentElement?.querySelector('.j3-compress-info');
+                if (!badge) {
+                    badge = document.createElement('p');
+                    input.insertAdjacentElement('afterend', badge);
+                }
+                const finalKb = Math.max(1, Math.round(compressed.size / 1024));
+                badge.className = 'j3-compress-info text-xs font-semibold text-green-700 mt-1';
+                badge.textContent = compressed.size < file.size
+                    ? `✅ Otomatis dikompres: ${origKb} KB → ${finalKb} KB`
+                    : `✅ Ukuran gambar siap: ${finalKb} KB`;
+            }, true);
+        })();
     </script>
 </body>
 </html>

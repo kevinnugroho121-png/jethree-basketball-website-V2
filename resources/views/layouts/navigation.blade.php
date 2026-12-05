@@ -1,5 +1,5 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100 h-16 flex-shrink-0 z-20 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+<nav x-data="{ open: false }" class="j3-topbar bg-white border-b border-gray-100 h-16 flex-shrink-0 z-20 shadow-sm">
+    <div class="w-full px-3 sm:px-4 h-full">
         <div class="flex justify-between h-full">
             
             {{-- 1. BAGIAN KIRI (JUDUL APLIKASI - KHUSUS MOBILE) --}}

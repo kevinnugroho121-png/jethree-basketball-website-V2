@@ -1,11 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Input Progres Atlet') }}
-        </h2>
-    </x-slot>
-
-    <div class="w-full h-[calc(100vh-70px)] bg-gray-50 p-4 flex flex-col overflow-hidden">
+    <div class="w-full h-[calc(100vh-5.5rem)] flex flex-col overflow-hidden">
 
         @if(session('success'))
             <div class="mb-4 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-sm flex justify-between items-center">

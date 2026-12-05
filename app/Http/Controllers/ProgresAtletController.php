@@ -45,7 +45,7 @@ class ProgresAtletController extends Controller
         }
 
         $atlets = $query->orderBy('nama_lengkap', 'asc')
-                        ->paginate(10)
+                        ->paginate($this->adaptivePerPage($request))
                         ->withQueryString();
 
         return view('pelatih.progres.index', compact('atlets'));

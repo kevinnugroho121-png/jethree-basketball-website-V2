@@ -1,82 +1,161 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Kalender Latihan Tahunan') }}
-        </h2>
-    </x-slot>
-
-    {{-- 1. LIBRARY --}}
+    {{-- LIBRARY --}}
     <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
+
     <style>
-        #calendar { font-family: 'Figtree', sans-serif; max-width: 100%; margin: 0 auto; }
-        
-        /* HEADER BULAN HIJAU */
-        .fc-multimonth-title { 
-            background-color: #166534; color: white; padding: 6px 0; 
-            font-size: 0.85rem !important; font-weight: 800 !important; 
-            text-transform: uppercase; border-radius: 4px 4px 0 0; 
+        #calendar {
+            font-family: 'Inter', sans-serif;
+            max-width: 100%;
+            margin: 0 auto;
         }
 
-        .fc-theme-standard td, .fc-theme-standard th { border: 1px solid #cbd5e1 !important; }
-        .fc-col-header-cell { background-color: #f3f4f6; color: #1f2937; font-size: 0.7rem; padding: 2px 0; font-weight: bold; }
-        .fc-daygrid-day-number { font-size: 0.7rem; font-weight: 600; color: #374151; width: 100%; text-align: center; padding: 2px 0; }
-        
-        /* --- LOGIKA WARNA BARU --- */
-        
-        /* 1. Warna Biru (Background Event) agar terlihat jelas */
-        .fc-bg-event {
-            opacity: 1 !important; 
+        /* Toolbar FullCalendar yang ringkas & sejajar */
+        #calendar .fc-header-toolbar {
+            margin-bottom: 0.75rem !important;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        #calendar .fc-toolbar-title {
+            font-size: 1rem !important;
+            font-weight: 800 !important;
+            color: #1f2937;
+            text-transform: capitalize;
+        }
+        #calendar .fc-button {
+            background-color: #ffffff !important;
+            border: 1px solid #d1d5db !important;
+            color: #374151 !important;
+            font-size: 0.75rem !important;
+            font-weight: 600 !important;
+            padding: 0.35rem 0.7rem !important;
+            border-radius: 0.5rem !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+            text-transform: capitalize !important;
+            transition: all 0.15s ease;
+        }
+        #calendar .fc-button:hover {
+            background-color: #f3f4f6 !important;
+            border-color: #9ca3af !important;
+        }
+        #calendar .fc-button-active {
+            background-color: #16a34a !important;
+            border-color: #16a34a !important;
+            color: #ffffff !important;
+        }
+        #calendar .fc-today-button {
+            background-color: #f0fdf4 !important;
+            border-color: #86efac !important;
+            color: #15803d !important;
         }
 
-        /* 2. Warna Kuning saat Mouse Hover (Prioritas) */
-        .fc-daygrid-day:hover { 
-            background-color: #fef08a !important; 
-            cursor: pointer; 
-            transition: background-color 0.1s;
+        /* Header Hari & Header Bulan Hijau seragam dengan tabel lain */
+        #calendar .fc-col-header-cell {
+            background-color: #16a34a;
+            color: #ffffff;
+            font-size: 0.75rem;
+            padding: 6px 0;
+            font-weight: 600;
+            border-color: #15803d !important;
+        }
+        #calendar .fc-multimonth-title {
+            background-color: #16a34a;
+            color: #ffffff;
+            padding: 5px 0;
+            font-size: 0.8rem !important;
+            font-weight: 700 !important;
+            text-transform: uppercase;
+            border-radius: 6px 6px 0 0;
         }
 
-        /* 3. Trik: Sembunyikan biru saat hover agar kuning terlihat */
-        .fc-daygrid-day:hover .fc-bg-event {
-            opacity: 0 !important; 
+        #calendar .fc-theme-standard td,
+        #calendar .fc-theme-standard th {
+            border-color: #e5e7eb !important;
         }
-        
-        /* 4. Hari Ini (Hijau) - Prioritas Tertinggi */
-        .fc-day-today { background-color: #dcfce7 !important; } 
-        /* Sembunyikan biru jika hari ini */
-        .fc-day-today .fc-bg-event { opacity: 0 !important; }
+        #calendar .fc-daygrid-day-number {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #374151;
+            padding: 4px 6px;
+        }
+        #calendar .fc-daygrid-day-frame {
+            min-height: 74px;
+        }
+        #calendar .fc-multimonth .fc-daygrid-day-frame {
+            min-height: 46px;
+        }
 
-        .fc-event { border: none; cursor: pointer; margin: 1px 0 !important; }
+        /* Warna Background Event & Hover */
+        #calendar .fc-bg-event {
+            opacity: 0.85 !important;
+        }
+        #calendar .fc-daygrid-day:hover {
+            background-color: #fef9c3 !important;
+            cursor: pointer;
+            transition: background-color 0.12s ease;
+        }
+        #calendar .fc-daygrid-day:hover .fc-bg-event {
+            opacity: 0 !important;
+        }
+
+        /* Hari Ini (Hijau lembut) */
+        #calendar .fc-day-today {
+            background-color: #dcfce7 !important;
+        }
+        #calendar .fc-day-today .fc-daygrid-day-number {
+            color: #15803d;
+            font-weight: 800;
+        }
+        #calendar .fc-day-today .fc-bg-event {
+            opacity: 0 !important;
+        }
+
+        #calendar .fc-event {
+            border: none;
+            cursor: pointer;
+            margin: 1px 2px !important;
+            border-radius: 4px;
+        }
+        #calendar .fc-daygrid-more-link {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #1d4ed8;
+            padding: 0 4px;
+        }
     </style>
 
-    <div class="py-6 px-4 w-full">
-        <div class="bg-white border border-gray-400 shadow-sm rounded-sm overflow-hidden">
-            
-            {{-- TOOLBAR --}}
-            <div class="p-4 border-b border-gray-300 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="flex items-center gap-4 text-xs font-bold uppercase tracking-wider text-gray-600">
-                    <span class="flex items-center gap-1">
-                        <span class="w-4 h-4 rounded-sm bg-[#dcfce7] border border-gray-300"></span> Hari Ini
-                    </span>
-                    <span class="flex items-center gap-1">
-                        <span class="w-4 h-4 rounded-sm bg-[#dbeafe] border border-gray-300"></span> Ada Latihan
-                    </span>
+    <div class="py-0 w-full">
+        <div class="bg-white shadow-md rounded-xl overflow-hidden border border-gray-100">
+
+            {{-- TOOLBAR ATAS RINGKAS & SEJAJAR --}}
+            <div class="px-3 py-2.5 border-b border-gray-100 bg-gray-50 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="text-sm font-bold text-gray-800 whitespace-nowrap">📅 Kalender Latihan</span>
+                    <div class="hidden sm:flex items-center gap-3 text-xs font-semibold text-gray-600 border-l border-gray-200 pl-3">
+                        <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                            <span class="w-3.5 h-3.5 rounded bg-[#dcfce7] border border-green-300"></span> Hari Ini
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                            <span class="w-3.5 h-3.5 rounded bg-[#dbeafe] border border-blue-300"></span> Ada Latihan
+                        </span>
+                        <span class="hidden xl:inline text-[11px] text-gray-400 font-normal">
+                            (Klik tanggal biru untuk detail / tambah jadwal)
+                        </span>
+                    </div>
                 </div>
 
-                @if(Auth::user()->role === 'admin')
-                <a href="{{ route('jadwal.create') }}" class="h-9 inline-flex items-center px-4 bg-blue-600 border border-blue-700 rounded-sm text-xs font-bold text-white uppercase tracking-widest hover:bg-blue-700 shadow-sm transition">
-                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
-                    Tambah Jadwal
-                </a>
-                @endif
+                <div class="flex items-center gap-2 shrink-0">
+                    @if(Auth::user()->role === 'admin')
+                        <a href="{{ route('jadwal.create') }}" class="h-9 inline-flex items-center gap-1.5 px-3.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-xs font-semibold text-white tracking-wide shadow-sm transition whitespace-nowrap">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                            TAMBAH JADWAL
+                        </a>
+                    @endif
+                </div>
             </div>
 
-            <div class="p-4 bg-white min-h-[500px]">
-                <div class="mb-6 p-2 bg-yellow-50 border border-yellow-200 text-yellow-800 text-xs flex items-center justify-center rounded">
-                    <span>💡 <strong>Tips:</strong> Klik pada tanggal berwarna biru untuk melihat detail jadwal latihan.</span>
-                </div>
-
+            {{-- AREA KALENDER --}}
+            <div class="p-3 sm:p-4 bg-white">
                 <div id='calendar'></div>
             </div>
         </div>
@@ -86,30 +165,31 @@
         document.addEventListener('DOMContentLoaded', function() {
             var calendarEl = document.getElementById('calendar');
             const userRole = "{{ Auth::user()->role }}";
-            
-            // PERUBAHAN PENTING:
-            // Kita menghapus baris "const datesWithEvents = ..." 
-            // karena data warna biru sekarang sudah otomatis ikut di dalam events.
-            
+
             if (calendarEl) {
                 var calendar = new FullCalendar.Calendar(calendarEl, {
-                    initialView: 'multiMonthYear',
-                    multiMonthMaxColumns: 3, 
+                    initialView: 'dayGridMonth',
+                    multiMonthMaxColumns: 4,
                     showNonCurrentDates: false,
                     locale: 'id',
-                    firstDay: 1, 
-                    dayMaxEvents: true, 
+                    firstDay: 1,
+                    height: 'auto',
+                    dayMaxEvents: 3,
 
                     headerToolbar: {
                         left: 'prev,next today',
                         center: 'title',
-                        right: '' 
+                        right: 'dayGridMonth,multiMonthYear,listMonth'
                     },
-                    buttonText: { today: 'Tahun Ini' },
+                    buttonText: {
+                        today: 'Hari Ini',
+                        dayGridMonth: 'Bulanan',
+                        multiMonthYear: 'Tahunan',
+                        listMonth: 'Agenda'
+                    },
 
                     events: {
                         url: "{{ route('kalender.events') }}",
-                        // Tambahkan parameter waktu agar browser tidak menyimpan cache lama
                         extraParams: { custom_param: 'nocache_' + new Date().getTime() }
                     },
 
@@ -122,7 +202,6 @@
 
                     // --- LOGIKA KLIK EVENT ---
                     eventClick: function(info) {
-                        // Jangan bereaksi jika yang diklik cuma background biru
                         if (info.event.display === 'background') return;
 
                         const props = info.event.extendedProps;
@@ -156,29 +235,41 @@
 
                     // --- KUSTOMISASI TAMPILAN EVENT ---
                     eventContent: function(arg) {
-                        // Jangan ubah tampilan jika itu cuma background biru
                         if (arg.event.display === 'background') return;
 
-                        return { 
+                        if (arg.view.type === 'listMonth') {
+                            const props = arg.event.extendedProps;
+                            return {
+                                html: `
+                                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                                        <span class="font-bold text-gray-800">${arg.event.title}</span>
+                                        <span class="text-xs text-gray-500">${props.jam_text || ''} · ${props.lokasi || ''} · ${props.pelatih || ''}</span>
+                                    </div>
+                                `
+                            };
+                        }
+
+                        return {
                             html: `
-                                <div class="fc-event-main-frame flex justify-center items-center h-full w-full">
-                                    <div class="text-[7px] md:text-[8px] font-bold text-white uppercase px-1 py-0.5 overflow-hidden text-ellipsis whitespace-nowrap">
+                                <div class="fc-event-main-frame flex items-center w-full px-1.5 py-0.5">
+                                    <div class="text-[10px] font-semibold text-white overflow-hidden text-ellipsis whitespace-nowrap">
                                         ${arg.event.title}
                                     </div>
                                 </div>
-                            ` 
+                            `
                         };
                     },
 
                     eventDidMount: function(info) {
-                        // Pastikan style hanya diterapkan ke event biasa, bukan background
                         if (info.event.display !== 'background') {
                             info.el.style.backgroundColor = info.event.backgroundColor;
-                            info.el.style.borderRadius = '2px';
+                            info.el.style.borderRadius = '4px';
+                            const props = info.event.extendedProps;
+                            info.el.title = `${info.event.title}${props.jam_text ? ' | ' + props.jam_text : ''}${props.pelatih ? ' | ' + props.pelatih : ''}`;
                         }
                     }
                 });
-                
+
                 calendar.render();
             }
         });

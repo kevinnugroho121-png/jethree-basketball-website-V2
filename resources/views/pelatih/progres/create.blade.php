@@ -5,8 +5,8 @@
         </h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-0">
+        <div class="w-full">
             
             {{-- TABEL ACUAN PENILAIAN --}}
             <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 mx-4 sm:mx-0 rounded-r shadow-sm">

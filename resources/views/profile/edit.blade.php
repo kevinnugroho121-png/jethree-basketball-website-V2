@@ -12,8 +12,8 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="py-0">
+        <div class="w-full space-y-5">
             
             {{-- GRID UTAMA: INFO PROFIL (KIRI) & PASSWORD (KANAN) --}}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

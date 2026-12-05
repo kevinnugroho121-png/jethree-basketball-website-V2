@@ -98,8 +98,13 @@ class RekapPelatihController extends Controller
 
         $pdf = Pdf::loadView('admin.rekap_pelatih.pdf_semua', compact('rekapData', 'namaBln', 'tahun'));
         
+        $filename = 'Rekap_Kehadiran_Semua_Pelatih_'.$namaBln.'_'.$tahun.'.pdf';
+        if ($request->boolean('download')) {
+            return $pdf->download($filename);
+        }
+
         // STREAM = PREVIEW DI BROWSER
-        return $pdf->stream('Rekap_Kehadiran_Semua_Pelatih_'.$namaBln.'_'.$tahun.'.pdf'); 
+        return $pdf->stream($filename); 
     }
 
     // 3. CETAK PDF PER PELATIH
@@ -117,7 +122,12 @@ class RekapPelatihController extends Controller
 
         $pdf = Pdf::loadView('admin.rekap_pelatih.pdf_pelatih', compact('dataPelatih', 'namaBln', 'tahun'));
         
-        return $pdf->stream('Rekap_Kinerja_'.$dataPelatih['nama'].'_'.$namaBln.'_'.$tahun.'.pdf');
+        $filename = 'Rekap_Kinerja_'.$dataPelatih['nama'].'_'.$namaBln.'_'.$tahun.'.pdf';
+        if ($request->boolean('download')) {
+            return $pdf->download($filename);
+        }
+
+        return $pdf->stream($filename);
     }
 
     // 4. HALAMAN PREVIEW PDF SEMUA (DI DALAM ADMIN)

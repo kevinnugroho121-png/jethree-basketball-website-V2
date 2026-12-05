@@ -353,6 +353,10 @@
 
     {{-- SCRIPT: Intersection Observer untuk Animasi Scroll --}}
     <script>
+        document.addEventListener('click', function (e) {
+            const link = e.target?.closest?.('a[href="#"]');
+            if (link) e.preventDefault();
+        });
         document.addEventListener("DOMContentLoaded", function() {
             const observerOptions = {
                 root: null,

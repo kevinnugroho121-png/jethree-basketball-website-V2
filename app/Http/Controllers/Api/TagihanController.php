@@ -70,7 +70,7 @@ class TagihanController extends Controller
 
         // REVISI POIN 6: Ubah 'file' menjadi 'image' agar Laravel mengecek header asli gambar (Anti-Shell Bypass)
         $request->validate([
-            'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg|max:2048', 
+            'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg|max:10240', 
         ]);
 
         // Proses Upload
@@ -81,15 +81,8 @@ class TagihanController extends Controller
                 Storage::disk('public')->delete($tagihan->bukti_pembayaran);
             }
 
-            // REVISI POIN 6: Ambil file dan paksa rename total format nama filenya
-            $file = $request->file('bukti_pembayaran');
-            $extension = $file->getClientOriginalExtension(); // Mengunci ekstensi asli aman (.jpg/.png)
-            
-            // Generate nama baru yang acak bersih, membuang nama asli bawaan user yang rawan double extension
-            $safeName = 'bukti_' . time() . '_' . uniqid() . '.' . $extension;
-            
-            // Simpan menggunakan storeAs dengan nama yang sudah disterilkan
-            $path = $file->storeAs('bukti-bayar', $safeName, 'public');
+            // Simpan bukti transfer dengan kompresi otomatis <= 200 KB & nama steril
+            $path = $this->storeCompressedImage($request->file('bukti_pembayaran'), 'bukti-bayar', 200, 1200, 'bukti_');
 
             // Update Database & Naikkan Sinyal Status Menunggu Verifikasi
             // PENTING: Jika status tidak diset ke 'Menunggu Verifikasi', auto-sorting pucuk pada Web Admin tidak akan bekerja!

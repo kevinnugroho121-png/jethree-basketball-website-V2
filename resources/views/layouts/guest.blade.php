@@ -7,21 +7,20 @@
 
     <title>{{ config('app.name', 'Jethree Basketball Academy') }}</title>
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
-    {{-- CDN Tailwind (Opsional) --}}
-    <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
+        [x-cloak] { display: none !important; }
         @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in-up {
-            animation: fadeInUp 0.5s ease-out;
+            animation: fadeInUp 0.28s ease-out;
         }
     </style>
 </head>
@@ -50,7 +49,7 @@
                 >
             </a>
 
-            <h1 class="mt-4 text-xl sm:text-2xl font-extrabold text-gray-800 text-center">
+            <h1 class="mt-4 text-xl sm:text-2xl font-montserrat font-extrabold text-gray-800 text-center">
                 Jethree Basketball Academy
             </h1>
 

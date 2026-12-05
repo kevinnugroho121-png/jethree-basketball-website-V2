@@ -5,8 +5,8 @@
         </h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-0">
+        <div class="w-full">
             {{-- Tombol Kembali --}}
             {{-- 💡 Perbaikan: Diubah agar tujuannya mundur ke riwayat data tagihan atlet yang bersangkutan --}}
             <a href="{{ route('tagihan.show', $tagihan->atlet_id) }}" class="inline-flex items-center mb-4 px-4 py-2 bg-gray-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 active:bg-gray-900 focus:outline-none transition ease-in-out duration-150">

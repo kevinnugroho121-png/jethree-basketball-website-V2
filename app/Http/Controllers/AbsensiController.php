@@ -71,7 +71,7 @@ class AbsensiController extends Controller
                          ->orderByRaw("CASE WHEN tanggal > '$today' THEN 1 ELSE 2 END")
                          ->orderBy('tanggal', 'desc')
                          ->orderBy('jam_mulai', 'asc')
-                         ->paginate(10)
+                         ->paginate($this->adaptivePerPage($request))
                          ->withQueryString();
 
         return view('pelatih.absensi.index', compact('jadwals', 'today'));

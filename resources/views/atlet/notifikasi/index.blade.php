@@ -1,12 +1,6 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Pengumuman') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-1">
-        <div class="w-full px-2">
+    <div class="py-0">
+        <div class="w-full">
 
             <div class="mb-2 px-1">
                 <h3 class="text-lg font-bold text-gray-800">Riwayat Notifikasi</h3>

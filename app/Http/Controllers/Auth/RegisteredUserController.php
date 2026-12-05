@@ -50,7 +50,7 @@ class RegisteredUserController extends Controller
             'no_hp_ortu'       => ['required', 'numeric'],                 // Di HTML namanya no_hp_ortu
             
             // Foto
-            'foto_profil'      => ['nullable', 'image', 'max:2048'],
+            'foto_profil'      => ['nullable', 'image', 'max:10240'],
         ], [
             'tgl_lahir.before'   => 'Maaf, usia minimal untuk mendaftar adalah 5 tahun.',
             'email.unique'       => 'Email ini sudah terdaftar, silakan gunakan email lain.',
@@ -85,7 +85,7 @@ class RegisteredUserController extends Controller
             // A. Proses Upload Foto Profil
             $fotoPath = null;
             if ($request->hasFile('foto_profil')) {
-                $fotoPath = $request->file('foto_profil')->store('foto-atlet', 'public');
+                $fotoPath = $this->storeCompressedImage($request->file('foto_profil'), 'foto-atlet', 200);
             }
 
             // B. Buat Akun User (Login)

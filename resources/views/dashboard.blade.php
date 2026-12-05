@@ -5,9 +5,8 @@
         </h2>
     </x-slot>
 
-    <div class="py-12">
-        {{-- UBAH DARI max-w-7xl MENJADI w-full AGAR TAMPILAN FULL SCREEN (MENTOK KANAN KIRI) --}}
-        <div class="w-full px-4 sm:px-6 lg:px-8">
+    <div class="py-0">
+        <div class="w-full">
             
             {{-- ========================================== --}}
             {{-- 1. TAMPILAN KHUSUS ADMIN (DESAIN BARU - LENGKAP) --}}

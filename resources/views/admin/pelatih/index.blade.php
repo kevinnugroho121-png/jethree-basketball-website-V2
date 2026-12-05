@@ -1,18 +1,6 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Data Pelatih (Coach)') }}
-            </h2>
-            <a href="{{ route('pelatih.create') }}" class="inline-flex items-center gap-1 h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg shadow-md transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
-                Tambah Coach
-            </a>
-        </div>
-    </x-slot>
-
-    <div class="py-3">
-        <div class="w-full px-2">
+    <div class="py-0">
+        <div class="w-full">
 
             {{-- Notifikasi Sukses --}}
             @if (session('success'))
@@ -24,29 +12,34 @@
 
             <div class="bg-white shadow-md rounded-xl overflow-hidden">
 
-                {{-- TOOLBAR FILTER --}}
-                <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
-                    <form method="GET" action="{{ route('pelatih.index') }}" class="flex flex-wrap items-center gap-2">
+                {{-- TOOLBAR FILTER & AKSI TAMBAH --}}
+                <div class="px-3 py-2.5 border-b border-gray-100 bg-gray-50 flex flex-wrap items-center justify-between gap-2">
+                    <form method="GET" action="{{ route('pelatih.index') }}" class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
 
                         <input type="text" name="search" value="{{ request('search') }}"
-                            class="h-9 w-48 sm:w-56 text-sm border border-gray-300 rounded-lg px-3 focus:border-green-500 focus:ring-green-500 shadow-sm placeholder-gray-400"
+                            class="h-9 flex-1 min-w-[180px] text-sm border border-gray-300 rounded-lg px-3 focus:border-green-500 focus:ring-green-500 shadow-sm placeholder-gray-400"
                             placeholder="Cari Nama Coach...">
 
-                        <select name="status" class="h-9 text-sm border border-gray-300 rounded-lg px-3 bg-white shadow-sm focus:border-green-500 focus:ring-green-500 cursor-pointer">
-                            <option value="">- Status -</option>
+                        <select name="status" class="h-9 text-sm border border-gray-300 rounded-lg pl-3 pr-8 bg-white shadow-sm focus:border-green-500 focus:ring-green-500 cursor-pointer">
+                            <option value="">Semua Status</option>
                             <option value="Aktif" {{ request('status') == 'Aktif' ? 'selected' : '' }}>Aktif</option>
                             <option value="Non-Aktif" {{ request('status') == 'Non-Aktif' ? 'selected' : '' }}>Non-Aktif</option>
                         </select>
 
-                        <button type="submit" class="h-9 px-4 bg-gray-700 text-white text-xs font-bold rounded-lg hover:bg-gray-800 transition shadow-sm flex items-center gap-1">
+                        <button type="submit" class="h-9 px-4 bg-gray-800 text-white text-xs font-semibold tracking-wide rounded-lg hover:bg-gray-900 transition shadow-sm inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             CARI
                         </button>
 
-                        <a href="{{ route('pelatih.index') }}" class="h-9 px-4 bg-white border border-red-300 text-red-600 text-xs font-bold rounded-lg hover:bg-red-50 transition shadow-sm flex items-center">
+                        <a href="{{ route('pelatih.index') }}" class="h-9 px-4 bg-white border border-red-300 text-red-600 text-xs font-semibold tracking-wide rounded-lg hover:bg-red-50 transition shadow-sm inline-flex items-center justify-center shrink-0 whitespace-nowrap">
                             RESET
                         </a>
                     </form>
+
+                    <a href="{{ route('pelatih.create') }}" class="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold tracking-wide rounded-lg shadow-sm transition inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        TAMBAH COACH
+                    </a>
                 </div>
 
                 {{-- TABEL --}}
@@ -54,89 +47,83 @@
                     <table class="w-full text-sm text-left">
                         <thead>
                             <tr class="bg-green-600 text-white">
-                                <th class="px-3 py-3 text-center font-semibold w-10">No</th>
-                                <th class="px-4 py-3 font-semibold min-w-[180px]">Nama Coach</th>
-                                <th class="px-4 py-3 font-semibold min-w-[180px]">Email Login</th>
-                                <th class="px-4 py-3 font-semibold w-36">No. HP (WA)</th>
-                                <th class="px-4 py-3 font-semibold w-36">Lisensi</th>
-                                <th class="px-3 py-3 text-center font-semibold w-24">Status</th>
-                                <th class="px-3 py-3 text-center font-semibold w-32">Aksi</th>
+                                <th class="px-2.5 py-2.5 text-center font-semibold w-10">No</th>
+                                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Nama Coach</th>
+                                <th class="px-2.5 py-2.5 text-center font-semibold whitespace-nowrap">Tgl Lahir</th>
+                                <th class="px-2.5 py-2.5 text-center font-semibold whitespace-nowrap">Kategori</th>
+                                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Email Login</th>
+                                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">No. HP (WA)</th>
+                                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Lisensi</th>
+                                <th class="px-2.5 py-2.5 text-center font-semibold w-20">Status</th>
+                                <th class="px-2.5 py-2.5 text-center font-semibold w-32">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             @forelse ($pelatihs as $index => $pelatih)
                                 <tr class="hover:bg-green-50 transition-colors duration-150 {{ $loop->even ? 'bg-gray-50' : 'bg-white' }}">
 
-                                    <td class="px-3 py-2 text-center text-gray-500 font-medium">
+                                    <td class="px-2.5 py-2.5 text-center text-sm text-gray-500 font-medium tabular-nums">
                                         {{ $pelatihs->firstItem() + $index }}
                                     </td>
 
-                                    <td class="px-4 py-2 font-semibold text-gray-900">
+                                    <td class="px-3 py-2.5 text-sm font-semibold text-gray-900 whitespace-nowrap">
                                         {{ $pelatih->nama_lengkap }}
-                                        <div class="text-[10px] text-gray-400 font-normal mt-0.5">
-                                            Lahir: {{ \Carbon\Carbon::parse($pelatih->tanggal_lahir)->format('d-m-Y') }}
-                                        </div>
-                                        
-                                        {{-- ⚡ BARU: BADGE INDIKATOR FOKUS KELAS & GENDER COACH (SINKRON WARNA ATLET) --}}
+                                    </td>
+
+                                    <td class="px-2.5 py-2.5 text-center text-sm font-medium text-gray-600 tabular-nums whitespace-nowrap">
+                                        {{ \Carbon\Carbon::parse($pelatih->tanggal_lahir)->format('d-m-Y') }}
+                                    </td>
+
+                                    <td class="px-2.5 py-2.5 text-center whitespace-nowrap">
                                         @if($pelatih->kategori_fokus || $pelatih->gender_fokus)
                                             @php
-                                                // 🟢 PERBAIKAN TOTAL: Menggunakan 5 warna utama terkompilasi agar KU-10 & KU-12 Putri tidak copot jadi hitam
                                                 $warnaCoach = match (true) {
                                                     $pelatih->kategori_fokus == 'KU-10' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-red-100', 'text' => 'text-red-700'],
                                                     $pelatih->kategori_fokus == 'KU-10' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-yellow-100', 'text' => 'text-yellow-700'],
-                                                    
                                                     $pelatih->kategori_fokus == 'KU-12' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-green-100', 'text' => 'text-green-700'],
                                                     $pelatih->kategori_fokus == 'KU-12' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-purple-100', 'text' => 'text-purple-700'],
-                                                    
                                                     $pelatih->kategori_fokus == 'KU-14' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-blue-100', 'text' => 'text-blue-700'],
                                                     $pelatih->kategori_fokus == 'KU-14' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-red-100', 'text' => 'text-red-700'],
-                                                    
                                                     $pelatih->kategori_fokus == 'KU-16' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-yellow-100', 'text' => 'text-yellow-700'],
                                                     $pelatih->kategori_fokus == 'KU-16' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-green-100', 'text' => 'text-green-700'],
-                                                    
                                                     $pelatih->kategori_fokus == 'KU-18' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-purple-100', 'text' => 'text-purple-700'],
                                                     $pelatih->kategori_fokus == 'KU-18' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-blue-100', 'text' => 'text-blue-700'],
-                                                    
                                                     default => ['bg' => 'bg-gray-100', 'text' => 'text-gray-700'],
                                                 };
                                             @endphp
-
-                                            <div class="mt-1 flex flex-wrap gap-1">
-                                                <span class="px-2 py-0.5 text-[9px] font-bold rounded shadow-sm whitespace-nowrap {{ $warnaCoach['bg'] }} {{ $warnaCoach['text'] }}">
-                                                    {{ $pelatih->kategori_fokus ?? '-' }}
-                                                </span>
-                                                <span class="px-2 py-0.5 text-[9px] font-bold rounded shadow-sm whitespace-nowrap {{ $warnaCoach['bg'] }} {{ $warnaCoach['text'] }}">
-                                                    {{ $pelatih->gender_fokus ?? '-' }}
-                                                </span>
-                                            </div>
+                                            <span class="inline-block {{ $warnaCoach['bg'] }} {{ $warnaCoach['text'] }} text-xs font-semibold px-2.5 py-1 rounded whitespace-nowrap">
+                                                {{ trim(($pelatih->kategori_fokus ?? '') . ' ' . ($pelatih->gender_fokus ?? '')) ?: '-' }}
+                                            </span>
+                                        @else
+                                            <span class="text-gray-400">-</span>
                                         @endif
                                     </td>
 
-                                    <td class="px-4 py-2 font-mono text-xs text-gray-600">
+                                    <td class="px-3 py-2.5 text-sm text-gray-600 whitespace-nowrap">
                                         {{ $pelatih->user->email ?? '-' }}
                                     </td>
 
-                                    <td class="px-4 py-2 font-mono text-xs text-gray-700">
+                                    <td class="px-3 py-2.5 text-sm font-medium text-gray-700 tabular-nums whitespace-nowrap">
                                         {{ $pelatih->no_hp ?? '-' }}
                                     </td>
 
-                                    <td class="px-4 py-2 text-xs">
+                                    <td class="px-3 py-2.5 text-sm">
                                         @if($pelatih->lisensi)
-                                            <span class="bg-blue-100 text-blue-800 text-[10px] font-semibold px-2 py-1 rounded">{{ $pelatih->lisensi }}</span>
+                                            <span class="inline-block bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-1 rounded whitespace-nowrap">{{ $pelatih->lisensi }}</span>
                                         @else
                                             <span class="text-gray-400 italic">-</span>
                                         @endif
                                     </td>
 
-                                    <td class="px-3 py-2 text-center">
+                                    <td class="px-2.5 py-2.5 text-center">
                                         @if($pelatih->status == 'Aktif')
-                                            <span class="text-green-700 font-bold bg-green-50 px-2 py-1 rounded border border-green-200 text-[10px]">AKTIF</span>
+                                            <span class="text-green-700 font-semibold bg-green-50 px-2 py-1 rounded border border-green-200 text-[11px] tracking-wide">AKTIF</span>
                                         @else
-                                            <span class="text-red-700 font-bold bg-red-50 px-2 py-1 rounded border border-red-200 text-[10px] uppercase">{{ $pelatih->status }}</span>
+                                            <span class="text-red-700 font-semibold bg-red-50 px-2 py-1 rounded border border-red-200 text-[11px] tracking-wide uppercase">{{ $pelatih->status }}</span>
                                         @endif
                                     </td>
 
-                                    <td class="px-3 py-2 text-center">
+                                    <td class="px-2.5 py-2.5 text-center">
                                         <div class="flex justify-center items-center gap-1">
                                             {{-- Detail --}}
                                             <a href="{{ route('pelatih.show', $pelatih->id) }}" class="p-1.5 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg border border-blue-200 transition shadow-sm" title="Lihat Detail">
@@ -146,6 +133,13 @@
                                             <a href="{{ route('pelatih.edit', $pelatih->id) }}" class="p-1.5 bg-yellow-50 text-yellow-600 hover:bg-yellow-500 hover:text-white rounded-lg border border-yellow-200 transition shadow-sm" title="Edit Data">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                             </a>
+                                            {{-- Preview PDF Modal --}}
+                                            <button type="button"
+                                                onclick="openPdfPreview('{{ route('pelatih.cetakPdf', $pelatih->id) }}', 'Preview Biodata Coach — {{ addslashes($pelatih->nama_lengkap) }}', 'Biodata-Coach-{{ addslashes($pelatih->nama_lengkap) }}.pdf')"
+                                                class="p-1.5 bg-gray-50 text-gray-600 hover:bg-gray-600 hover:text-white rounded-lg border border-gray-200 transition shadow-sm"
+                                                title="Preview & Cetak PDF">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                            </button>
                                             {{-- Hapus --}}
                                             <form action="{{ route('pelatih.destroy', $pelatih->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus coach ini? Akun login juga akan terhapus.');" class="inline-block">
                                                 @csrf
@@ -159,7 +153,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-6 py-10 text-center text-gray-400">
+                                    <td colspan="9" class="px-6 py-10 text-center text-gray-400">
                                         <div class="flex flex-col items-center gap-2">
                                             <span class="text-4xl">📭</span>
                                             <p class="font-medium">Data pelatih tidak ditemukan.</p>

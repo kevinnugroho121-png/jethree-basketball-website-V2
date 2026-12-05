@@ -1,18 +1,6 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Data Atlet') }}
-            </h2>
-            <a href="{{ route('atlet.create') }}" class="inline-flex items-center gap-1 h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg shadow-md transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
-                Tambah Atlet
-            </a>
-        </div>
-    </x-slot>
-
-    <div class="py-3">
-        <div class="w-full px-2">
+    <div class="py-0">
+        <div class="w-full">
 
             {{-- Notifikasi Sukses --}}
             @if (session('success'))
@@ -30,16 +18,16 @@
 
             <div class="bg-white shadow-md rounded-xl overflow-hidden">
 
-                {{-- TOOLBAR FILTER --}}
-                <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
-                    <form method="GET" action="{{ route('atlet.index') }}" class="flex flex-wrap items-center gap-2">
+                {{-- TOOLBAR FILTER & AKSI TAMBAH --}}
+                <div class="px-3 py-2.5 border-b border-gray-100 bg-gray-50 flex flex-wrap items-center justify-between gap-2">
+                    <form method="GET" action="{{ route('atlet.index') }}" class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
                         
                         <input type="text" name="search" value="{{ request('search') }}"
-                            class="h-9 w-48 sm:w-56 text-sm border border-gray-300 rounded-lg px-3 focus:border-green-500 focus:ring-green-500 shadow-sm placeholder-gray-400"
+                            class="h-9 flex-1 min-w-[180px] text-sm border border-gray-300 rounded-lg px-3 focus:border-green-500 focus:ring-green-500 shadow-sm placeholder-gray-400"
                             placeholder="Cari Nama Atlet...">
 
-                        <select name="kategori" class="h-9 text-sm border border-gray-300 rounded-lg px-3 bg-white shadow-sm focus:border-green-500 focus:ring-green-500 cursor-pointer">
-                            <option value="">- Kategori -</option>
+                        <select name="kategori" class="h-9 text-sm border border-gray-300 rounded-lg pl-3 pr-8 bg-white shadow-sm focus:border-green-500 focus:ring-green-500 cursor-pointer">
+                            <option value="">Semua Kategori</option>
                             <optgroup label="🏀 KATEGORI PUTRA">
                                 <option value="KU-10 Putra" {{ request('kategori') == 'KU-10 Putra' ? 'selected' : '' }}>KU-10 Putra</option>
                                 <option value="KU-12 Putra" {{ request('kategori') == 'KU-12 Putra' ? 'selected' : '' }}>KU-12 Putra</option>
@@ -56,22 +44,27 @@
                             </optgroup>
                         </select>
 
-                        <select name="status" class="h-9 text-sm border border-gray-300 rounded-lg px-3 bg-white shadow-sm focus:border-green-500 focus:ring-green-500 cursor-pointer">
-                            <option value="">- Status -</option>
+                        <select name="status" class="h-9 text-sm border border-gray-300 rounded-lg pl-3 pr-8 bg-white shadow-sm focus:border-green-500 focus:ring-green-500 cursor-pointer">
+                            <option value="">Semua Status</option>
                             <option value="Aktif" {{ request('status') == 'Aktif' ? 'selected' : '' }}>Aktif</option>
                             <option value="Non-Aktif" {{ request('status') == 'Non-Aktif' ? 'selected' : '' }}>Non-Aktif</option>
                             <option value="Keluar" {{ request('status') == 'Keluar' ? 'selected' : '' }}>Keluar</option>
                         </select>
 
-                        <button type="submit" class="h-9 px-4 bg-gray-700 text-white text-xs font-bold rounded-lg hover:bg-gray-800 transition shadow-sm flex items-center gap-1">
+                        <button type="submit" class="h-9 px-4 bg-gray-800 text-white text-xs font-semibold tracking-wide rounded-lg hover:bg-gray-900 transition shadow-sm inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             CARI
                         </button>
 
-                        <a href="{{ route('atlet.index') }}" class="h-9 px-4 bg-white border border-red-300 text-red-600 text-xs font-bold rounded-lg hover:bg-red-50 transition shadow-sm flex items-center">
+                        <a href="{{ route('atlet.index') }}" class="h-9 px-4 bg-white border border-red-300 text-red-600 text-xs font-semibold tracking-wide rounded-lg hover:bg-red-50 transition shadow-sm inline-flex items-center justify-center shrink-0 whitespace-nowrap">
                             RESET
                         </a>
                     </form>
+
+                    <a href="{{ route('atlet.create') }}" class="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold tracking-wide rounded-lg shadow-sm transition inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        TAMBAH ATLET
+                    </a>
                 </div>
 
                 {{-- TABEL --}}
@@ -79,15 +72,15 @@
                     <table class="w-full text-sm text-left">
                         <thead>
                             <tr class="bg-green-600 text-white">
-                                <th class="px-2 py-1 text-center font-semibold w-10">No</th>
-                                <th class="px-2 py-1 text-center font-semibold w-14">Foto</th>
-                                <th class="px-2 py-1 font-semibold min-w-[180px]">Nama Lengkap</th>
-                                <th class="px-2 py-1 text-center font-semibold w-20">Umur</th>
-                                <th class="px-2 py-1 text-center font-semibold w-24">Kategori</th>
-                                <th class="px-2 py-1 font-semibold min-w-[140px]">Sekolah</th>
-                                <th class="px-2 py-1 font-semibold w-36">No. HP (WA)</th>
-                                <th class="px-2 py-1 text-center font-semibold w-24">Status</th>
-                                <th class="px-2 py-1 text-center font-semibold w-40">Aksi</th>
+                                <th class="px-3 py-2.5 text-center font-semibold w-10">No</th>
+                                <th class="px-2 py-2.5 text-center font-semibold w-14">Foto</th>
+                                <th class="px-4 py-2.5 font-semibold min-w-[180px]">Nama Lengkap</th>
+                                <th class="px-3 py-2.5 text-center font-semibold w-20">Umur</th>
+                                <th class="px-3 py-2.5 text-center font-semibold w-28">Kategori</th>
+                                <th class="px-4 py-2.5 font-semibold min-w-[160px]">Sekolah</th>
+                                <th class="px-4 py-2.5 font-semibold w-36">No. HP (WA)</th>
+                                <th class="px-3 py-2.5 text-center font-semibold w-24">Status</th>
+                                <th class="px-3 py-2.5 text-center font-semibold w-40">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -115,11 +108,11 @@
                                 @endphp
                                 <tr class="hover:bg-green-50 transition-colors duration-150 {{ $loop->even ? 'bg-gray-50' : 'bg-white' }}">
                                     
-                                    <td class="px-3 py-2 text-center text-gray-500 font-medium">
+                                    <td class="px-3 py-2.5 text-center text-sm text-gray-500 font-medium tabular-nums">
                                         {{ $atlets->firstItem() + $index }}
                                     </td>
 
-                                    <td class="px-2 py-2 text-center">
+                                    <td class="px-2 py-2.5 text-center">
                                         @if ($atlet->foto_profil)
                                             <img src="{{ asset('storage/' . $atlet->foto_profil) }}" alt="Foto" class="h-10 w-10 object-cover rounded-lg mx-auto border border-gray-200 shadow-sm">
                                         @else
@@ -127,42 +120,42 @@
                                         @endif
                                     </td>
 
-                                    <td class="px-4 py-2 font-semibold text-gray-900">
+                                    <td class="px-4 py-2.5 text-sm font-semibold text-gray-900">
                                         {{ $atlet->nama_lengkap }}
                                         @if($atlet->nama_panggilan)
                                             <span class="text-gray-400 font-normal text-xs ml-1">({{ $atlet->nama_panggilan }})</span>
                                         @endif
                                     </td>
 
-                                    <td class="px-3 py-2 text-center">
+                                    <td class="px-3 py-2.5 text-center text-sm whitespace-nowrap">
                                         @php $umur = \Carbon\Carbon::parse($atlet->tanggal_lahir)->age; @endphp
-                                        <span class="font-bold text-blue-700">{{ $umur }} Thn</span>
+                                        <span class="font-semibold text-blue-700 tabular-nums whitespace-nowrap">{{ $umur }} Thn</span>
                                     </td>
 
-                                    <td class="px-3 py-2 text-center">
+                                    <td class="px-3 py-2.5 text-center">
                                         {{-- 🟢 PERBAIKAN: Tambahkan whitespace-nowrap agar boks memanjang rapi kesamping --}}
-                                        <span class="inline-block {{ $warnaKU['bg'] }} {{ $warnaKU['text'] }} text-xs font-bold px-2 py-1 rounded whitespace-nowrap">
+                                        <span class="inline-block {{ $warnaKU['bg'] }} {{ $warnaKU['text'] }} text-xs font-semibold px-2.5 py-1 rounded whitespace-nowrap">
                                             {{ $atlet->kategori ?? '-' }}
                                         </span>
                                     </td>
 
-                                    <td class="px-4 py-2 text-gray-600 text-xs whitespace-nowrap">
+                                    <td class="px-4 py-2.5 text-gray-700 text-sm whitespace-nowrap">
                                         {{-- 🟢 PERBAIKAN: Pasang warna dinamis mengikuti kategori di kirinya dan perjelas teks nama sekolah --}}
-                                        <span class="{{ $warnaKU['bg'] }} {{ $warnaKU['text'] }} px-1.5 py-0.5 rounded font-semibold text-[10px] mr-1 uppercase">
+                                        <span class="{{ $warnaKU['bg'] }} {{ $warnaKU['text'] }} px-1.5 py-0.5 rounded font-semibold text-[11px] mr-1.5 uppercase">
                                             {{ $atlet->jenjang_sekolah }}
                                         </span>
                                         <span class="text-gray-700 font-medium">{{ $atlet->nama_sekolah ?? '-' }}</span>
                                     </td>
 
-                                    <td class="px-4 py-2 font-mono text-xs text-gray-700">
+                                    <td class="px-4 py-2.5 text-sm font-medium text-gray-700 tabular-nums whitespace-nowrap">
                                         {{ $atlet->no_hp_atlet ?? '-' }}
                                     </td>
 
-                                    <td class="px-3 py-2 text-center">
+                                    <td class="px-3 py-2.5 text-center">
                                         @if($atlet->status == 'Aktif')
-                                            <span class="text-green-700 font-bold bg-green-50 px-2 py-1 rounded border border-green-200 text-[10px]">AKTIF</span>
+                                            <span class="text-green-700 font-semibold bg-green-50 px-2.5 py-1 rounded border border-green-200 text-[11px] tracking-wide">AKTIF</span>
                                         @else
-                                            <span class="text-red-700 font-bold bg-red-50 px-2 py-1 rounded border border-red-200 text-[10px] uppercase">{{ $atlet->status }}</span>
+                                            <span class="text-red-700 font-semibold bg-red-50 px-2.5 py-1 rounded border border-red-200 text-[11px] tracking-wide uppercase">{{ $atlet->status }}</span>
                                         @endif
                                     </td>
 
@@ -176,10 +169,13 @@
                                             <a href="{{ route('atlet.edit', $atlet->id) }}" class="p-1.5 bg-yellow-50 text-yellow-600 hover:bg-yellow-500 hover:text-white rounded-lg border border-yellow-200 transition shadow-sm" title="Edit Data">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                             </a>
-                                            {{-- PDF --}}
-                                            <a href="{{ route('atlet.pdf', $atlet->id) }}" class="p-1.5 bg-gray-50 text-gray-600 hover:bg-gray-600 hover:text-white rounded-lg border border-gray-200 transition shadow-sm" title="Cetak PDF">
+                                            {{-- Preview PDF Modal --}}
+                                            <button type="button"
+                                                onclick="openPdfPreview('{{ route('atlet.pdf', $atlet->id) }}', '{{ addslashes($atlet->nama_lengkap) }}')"
+                                                class="p-1.5 bg-gray-50 text-gray-600 hover:bg-gray-600 hover:text-white rounded-lg border border-gray-200 transition shadow-sm"
+                                                title="Preview & Cetak PDF">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                                            </a>
+                                            </button>
                                             
                                             {{-- Kirim Rapor WA (Fonnte) --}}
                                             <form action="{{ route('atlet.kirim-rapor', $atlet->id) }}" method="POST" onsubmit="return confirm('Kirim Rapor PDF ini ke WhatsApp Orang Tua?');" class="inline-block">

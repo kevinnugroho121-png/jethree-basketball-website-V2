@@ -1,154 +1,149 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Tambah Data Coach Baru') }}
-        </h2>
-    </x-slot>
+    <div class="py-0">
+        <div class="w-full">
+            <div class="bg-white shadow-md rounded-xl border border-gray-100 overflow-hidden">
+                <div class="p-3 sm:p-4 text-gray-900">
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border border-gray-200">
-                
-                {{-- Tampilkan Error Validasi --}}
-                @if ($errors->any())
-                    <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative">
-                        <strong class="font-bold">Terjadi Kesalahan!</strong>
-                        <ul class="mt-2 list-disc list-inside text-sm">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
-                <form action="{{ route('pelatih.store') }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    
-                    {{-- BAGIAN 1: AKUN LOGIN --}}
-                    <div class="mb-6 bg-yellow-50 p-4 rounded border border-yellow-200">
-                        <h3 class="font-bold text-lg text-yellow-800 mb-2">🔐 Buat Akun Login</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block font-medium text-sm text-gray-700">Email Login <span class="text-red-500">*</span></label>
-                                <input type="email" name="email" value="{{ old('email') }}" class="form-input rounded-md shadow-sm mt-1 block w-full border-gray-300" placeholder="contoh: coach.budi@gmail.com" required>
-                            </div>
-                            <div>
-                                <label class="block font-medium text-sm text-gray-700">Password <span class="text-red-500">*</span></label>
-                                <input type="password" name="password" class="form-input rounded-md shadow-sm mt-1 block w-full border-gray-300" placeholder="Minimal 8 karakter" required>
-                            </div>
+                    {{-- Tampilkan Error Validasi --}}
+                    @if ($errors->any())
+                        <div class="mb-3 bg-red-50 border border-red-300 text-red-700 px-3 py-2 rounded-lg text-xs">
+                            <strong class="font-semibold">Terjadi Kesalahan!</strong>
+                            <ul class="mt-1 list-disc list-inside">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
                         </div>
-                    </div>
+                    @endif
 
-                    {{-- BAGIAN 2: BIODATA --}}
-                    <div class="mb-4">
-                        <h3 class="font-bold text-lg text-gray-800 mb-2">👤 Biodata Lengkap</h3>
-                        
-                        {{-- Nama Lengkap --}}
-                        <div class="mb-4">
-                            <label class="block font-medium text-sm text-gray-700">Nama Lengkap <span class="text-red-500">*</span></label>
-                            <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap') }}" class="form-input rounded-md shadow-sm mt-1 block w-full border-gray-300" placeholder="Nama lengkap beserta gelar (jika ada)" required>
-                        </div>
+                    <form action="{{ route('pelatih.store') }}" method="POST" enctype="multipart/form-data">
+                        @csrf
 
-                        {{-- Lisensi (YANG HILANG TADI) --}}
-                        <div class="mb-4">
-                            <label class="block font-medium text-sm text-gray-700">Lisensi Melatih <span class="text-gray-400 text-xs">(Opsional)</span></label>
-                            <input type="text" name="lisensi" value="{{ old('lisensi') }}" class="form-input rounded-md shadow-sm mt-1 block w-full border-gray-300" placeholder="Contoh: Lisensi C AFC, Lisensi B Nasional">
-                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-                        {{-- TTL & No HP (SUDAH DIPERBAIKI) --}}
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                            {{-- Tempat Lahir --}}
-                            <div>
-                                <label class="block font-medium text-sm text-gray-700">Tempat Lahir <span class="text-red-500">*</span></label>
-                                <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir') }}" class="form-input rounded-md shadow-sm mt-1 block w-full border-gray-300" placeholder="Contoh: Kediri" required>
-                            </div>
+                            {{-- KOLOM KIRI: FOTO PROFIL & AKUN LOGIN --}}
+                            <div class="lg:col-span-3 space-y-3">
+                                {{-- Foto Profil --}}
+                                <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 flex flex-col items-center">
+                                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2 w-full text-center">Foto Profil</label>
 
-                            {{-- Tanggal Lahir --}}
-                            <div>
-                                <label class="block font-medium text-sm text-gray-700">Tanggal Lahir <span class="text-red-500">*</span></label>
-                                <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" class="form-input rounded-md shadow-sm mt-1 block w-full border-gray-300" required>
-                                <p class="text-[10px] text-green-600 mt-1">*Min. 17 tahun.</p>
-                            </div>
-
-                            {{-- No HP --}}
-                            <div>
-                                <label class="block font-medium text-sm text-gray-700">No. WhatsApp <span class="text-red-500">*</span></label>
-                                <input type="number" name="no_hp" value="{{ old('no_hp') }}" class="form-input rounded-md shadow-sm mt-1 block w-full border-gray-300" placeholder="08xxxxxxxxxx" required>
-                            </div>
-                        </div>
-
-                        {{-- Alamat (YANG HILANG TADI) --}}
-                        <div class="mb-4">
-                            <label class="block font-medium text-sm text-gray-700">Alamat Lengkap <span class="text-gray-400 text-xs">(Opsional)</span></label>
-                            <textarea name="alamat" rows="2" class="form-textarea rounded-md shadow-sm mt-1 block w-full border-gray-300" placeholder="Masukkan alamat domisili saat ini...">{{ old('alamat') }}</textarea>
-                        </div>
-
-                        {{-- ⚡ BARU: DROPDOWN KATEGORI & GENDER FOKUS PELATIH --}}
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                            <div>
-                                <label class="block font-medium text-sm text-gray-700">Kategori Umur Latihan <span class="text-red-500">*</span></label>
-                                <select name="kategori_fokus" class="form-select rounded-md shadow-sm mt-1 block w-full border-gray-300" required>
-                                    <option value="" disabled selected>-- Pilih Kategori Umur --</option>
-                                    <option value="KU-10" {{ old('kategori_fokus') == 'KU-10' ? 'selected' : '' }}>KU-10</option>
-                                    <option value="KU-12" {{ old('kategori_fokus') == 'KU-12' ? 'selected' : '' }}>KU-12</option>
-                                    <option value="KU-14" {{ old('kategori_fokus') == 'KU-14' ? 'selected' : '' }}>KU-14</option>
-                                    <option value="KU-16" {{ old('kategori_fokus') == 'KU-16' ? 'selected' : '' }}>KU-16</option>
-                                    <option value="Umum" {{ old('kategori_fokus') == 'Umum' ? 'selected' : '' }}>Umum / Semuanya</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block font-medium text-sm text-gray-700">Gender Fokus Latihan <span class="text-red-500">*</span></label>
-                                <select name="gender_fokus" class="form-select rounded-md shadow-sm mt-1 block w-full border-gray-300" required>
-                                    <option value="" disabled selected>-- Pilih Fokus Gender --</option>
-                                    <option value="Putra" {{ old('gender_fokus') == 'Putra' ? 'selected' : '' }}>Putra</option>
-                                    <option value="Putri" {{ old('gender_fokus') == 'Putri' ? 'selected' : '' }}>Putri</option>
-                                    <option value="Campuran" {{ old('gender_fokus') == 'Campuran' ? 'selected' : '' }}>Campuran (Putra & Putri)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        {{-- Foto & Status (DENGAN PREVIEW) --}}
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                            <div>
-                                <label class="block font-medium text-sm text-gray-700">Foto Profil <span class="text-gray-400 text-xs">(Opsional, Max 2MB)</span></label>
-                                
-                                <div class="mt-2 flex items-center gap-4">
-                                    {{-- Area Preview --}}
-                                    <div class="relative w-20 h-20 bg-gray-100 rounded-full overflow-hidden border border-gray-300 flex items-center justify-center shrink-0">
+                                    <div class="relative w-32 h-40 bg-white border-2 border-dashed border-gray-300 rounded-lg overflow-hidden flex items-center justify-center mb-2.5 shadow-sm">
                                         <img id="preview-img" src="#" alt="Preview" class="w-full h-full object-cover hidden">
-                                        <span id="preview-text" class="text-xs text-gray-400 text-center px-1">Belum ada foto</span>
+                                        <span id="preview-text" class="text-xs text-gray-400 text-center px-2">Belum ada foto</span>
                                     </div>
-                                    
-                                    <div class="flex-1">
-                                        <input type="file" name="foto_profil" id="foto_input" 
-                                            class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
-                                            onchange="previewImage(this)">
-                                        
-                                        <button type="button" id="btn-batal-foto" onclick="resetFoto()" class="mt-2 text-xs text-red-600 hover:text-red-800 font-medium hidden">
-                                            x Batalkan Foto
-                                        </button>
+
+                                    <input type="file" name="foto_profil" id="foto_input"
+                                        class="block w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                                        onchange="previewImage(this)">
+
+                                    <button type="button" id="btn-batal-foto" onclick="resetFoto()" class="mt-1.5 text-xs text-red-600 hover:text-red-800 font-medium hidden">
+                                        × Batalkan Foto
+                                    </button>
+                                </div>
+
+                                {{-- Akun Login --}}
+                                <div class="bg-blue-50/80 p-3 rounded-lg border border-blue-200 space-y-2.5">
+                                    <h3 class="text-xs font-bold text-blue-800 uppercase tracking-wider flex items-center gap-1">
+                                        🔐 Akun Login (Wajib)
+                                    </h3>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-700 mb-1">Email Login <span class="text-red-500">*</span></label>
+                                        <input type="email" name="email" value="{{ old('email') }}" class="h-9 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="contoh: coach.budi@gmail.com" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
+                                        <input type="password" name="password" class="h-9 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="Minimal 8 karakter" required>
                                     </div>
                                 </div>
                             </div>
 
-                            <div>
-                                <label class="block font-medium text-sm text-gray-700">Status <span class="text-red-500">*</span></label>
-                                <select name="status" class="form-select rounded-md shadow-sm mt-1 block w-full border-gray-300">
-                                    <option value="Aktif" selected>Aktif</option>
-                                    <option value="Non-Aktif">Non-Aktif</option>
-                                </select>
+                            {{-- KOLOM KANAN: BIODATA COACH --}}
+                            <div class="lg:col-span-9 space-y-3">
+
+                                <div>
+                                    <h3 class="font-bold text-xs text-blue-700 uppercase tracking-wide mb-2 border-b border-gray-200 pb-1">A. Biodata Lengkap Coach</h3>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2.5">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                                            <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="Nama lengkap beserta gelar (jika ada)" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-1">Lisensi Melatih <span class="text-gray-400">(Opsional)</span></label>
+                                            <input type="text" name="lisensi" value="{{ old('lisensi') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="Contoh: Lisensi C Perbasi Jawa Timur">
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-2.5">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-1">Tempat Lahir <span class="text-red-500">*</span></label>
+                                            <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="Contoh: Kediri" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal Lahir <span class="text-red-500">*</span></label>
+                                            <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
+                                            <p class="text-[10px] text-green-600 mt-0.5">*Min. 17 tahun.</p>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-1">No. WhatsApp <span class="text-red-500">*</span></label>
+                                            <input type="number" name="no_hp" value="{{ old('no_hp') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" placeholder="08xxxxxxxxxx" required>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-700 mb-1">Alamat Lengkap <span class="text-gray-400">(Opsional)</span></label>
+                                        <textarea name="alamat" rows="2" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-1.5" placeholder="Masukkan alamat domisili saat ini...">{{ old('alamat') }}</textarea>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h3 class="font-bold text-xs text-blue-700 uppercase tracking-wide mb-2 border-b border-gray-200 pb-1">B. Fokus Kelas & Status</h3>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-1">Kategori Umur Latihan <span class="text-red-500">*</span></label>
+                                            <select name="kategori_fokus" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
+                                                <option value="" disabled selected>-- Pilih Kategori Umur --</option>
+                                                <option value="KU-10" {{ old('kategori_fokus') == 'KU-10' ? 'selected' : '' }}>KU-10</option>
+                                                <option value="KU-12" {{ old('kategori_fokus') == 'KU-12' ? 'selected' : '' }}>KU-12</option>
+                                                <option value="KU-14" {{ old('kategori_fokus') == 'KU-14' ? 'selected' : '' }}>KU-14</option>
+                                                <option value="KU-16" {{ old('kategori_fokus') == 'KU-16' ? 'selected' : '' }}>KU-16</option>
+                                                <option value="Umum" {{ old('kategori_fokus') == 'Umum' ? 'selected' : '' }}>Umum / Semuanya</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-1">Gender Fokus Latihan <span class="text-red-500">*</span></label>
+                                            <select name="gender_fokus" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
+                                                <option value="" disabled selected>-- Pilih Fokus Gender --</option>
+                                                <option value="Putra" {{ old('gender_fokus') == 'Putra' ? 'selected' : '' }}>Putra</option>
+                                                <option value="Putri" {{ old('gender_fokus') == 'Putri' ? 'selected' : '' }}>Putri</option>
+                                                <option value="Campuran" {{ old('gender_fokus') == 'Campuran' ? 'selected' : '' }}>Campuran (Putra & Putri)</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-700 mb-1">Status <span class="text-red-500">*</span></label>
+                                            <select name="status" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
+                                                <option value="Aktif" selected>Aktif</option>
+                                                <option value="Non-Aktif">Non-Aktif</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- TOMBOL AKSI --}}
+                                <div class="flex justify-end items-center gap-2 pt-2 border-t border-gray-100">
+                                    <a href="{{ route('pelatih.index') }}" class="h-9 px-4 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-xs text-gray-700 uppercase tracking-wide hover:bg-gray-200 inline-flex items-center transition">
+                                        Batal
+                                    </a>
+                                    <button type="submit" class="h-9 px-5 bg-blue-600 rounded-lg font-semibold text-xs text-white uppercase tracking-wide hover:bg-blue-700 shadow-sm inline-flex items-center transition">
+                                        Simpan Data
+                                    </button>
+                                </div>
+
                             </div>
                         </div>
-                    </div>
+                    </form>
 
-                    <div class="flex items-center justify-end mt-6 gap-3">
-                        <a href="{{ route('pelatih.index') }}" class="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300">Batal</a>
-                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded font-bold hover:bg-blue-700 shadow-lg">
-                            Simpan Data
-                        </button>
-                    </div>
-
-                </form>
+                </div>
             </div>
         </div>
     </div>

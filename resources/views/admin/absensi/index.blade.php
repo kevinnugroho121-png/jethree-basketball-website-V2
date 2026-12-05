@@ -1,42 +1,31 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Absensi Kehadiran') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-3">
-        <div class="w-full px-2">
-
+    <div class="py-0">
+        <div class="w-full">
             <div class="bg-white shadow-md rounded-xl overflow-hidden">
 
-                {{-- Header Card --}}
-                <div class="bg-green-600 px-6 py-3">
-                    <h3 class="text-white font-semibold text-sm tracking-wide">📋 Pilih Jadwal Latihan</h3>
+                {{-- Info Bar Ringkas --}}
+                <div class="bg-blue-50/80 border-b border-blue-100 px-3 py-2 flex items-center justify-between gap-2">
+                    <p class="text-xs sm:text-sm text-blue-800">
+                        📋 Silakan pilih jadwal latihan di bawah ini untuk mulai mengisi <strong>Absensi &amp; Nilai</strong> atlet.
+                    </p>
                 </div>
 
-                <div class="p-4">
-                    {{-- Alert Info --}}
-                    <div class="bg-blue-50 border-l-4 border-blue-500 p-3 mb-4 rounded">
-                        <p class="text-sm text-blue-700">
-                            Silakan pilih jadwal latihan di bawah ini untuk mulai mengisi <strong>Absensi & Nilai</strong> atlet.
-                        </p>
-                    </div>
-
-                    {{-- Tabel --}}
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead>
-                                <tr class="bg-green-600 text-white">
-                                    <th class="px-4 py-3 font-semibold">Tanggal & Waktu</th>
-                                    <th class="px-4 py-3 font-semibold text-center w-28">Kategori</th>
-                                    <th class="px-4 py-3 font-semibold min-w-[200px]">Materi</th>
-                                    <th class="px-4 py-3 font-semibold min-w-[180px]">Lokasi</th>
-                                    <th class="px-4 py-3 font-semibold text-center w-36">Aksi</th>
-                                </tr>
-                            </thead>
+                {{-- Tabel --}}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead>
+                            <tr class="bg-green-600 text-white">
+                                <th class="px-2.5 py-2.5 text-center font-semibold w-10">No</th>
+                                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Tanggal</th>
+                                <th class="px-2.5 py-2.5 text-center font-semibold whitespace-nowrap">Jam</th>
+                                <th class="px-2.5 py-2.5 text-center font-semibold whitespace-nowrap">Kategori</th>
+                                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Materi</th>
+                                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Lokasi</th>
+                                <th class="px-2.5 py-2.5 text-center font-semibold w-28 whitespace-nowrap">Aksi</th>
+                            </tr>
+                        </thead>
                             <tbody class="divide-y divide-gray-100">
-                                @forelse($jadwals as $jadwal)
+                                @forelse($jadwals as $index => $jadwal)
                                     @php
                                         $warnaKU = match($jadwal->kategori) {
                                             'KU-10' => ['bg' => 'bg-red-100', 'text' => 'text-red-700'],
@@ -52,38 +41,43 @@
                                     @endphp
                                     <tr class="hover:bg-green-50 transition-colors duration-150 {{ $loop->even ? 'bg-gray-50' : 'bg-white' }}">
 
-                                        <td class="px-4 py-2">
-                                            <div class="font-bold text-gray-900 text-sm">
-                                                {{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('l, d F Y') }}
-                                            </div>
-                                            <div class="text-xs text-blue-700 font-bold mt-1 bg-blue-50 w-fit px-1.5 py-0.5 rounded border border-blue-100">
-                                                ⏰ {{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }}
-                                            </div>
+                                        <td class="px-2.5 py-2.5 text-center text-sm text-gray-500 font-medium tabular-nums">
+                                            {{ ($jadwals->firstItem() ?? 1) + $index }}
                                         </td>
 
-                                        <td class="px-4 py-2 text-center">
-                                            <span class="inline-block {{ $warnaKU['bg'] }} {{ $warnaKU['text'] }} text-xs font-bold px-2 py-1 rounded">
+                                        <td class="px-3 py-2.5 text-sm font-semibold text-gray-900 whitespace-nowrap tabular-nums">
+                                            {{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('D, d M Y') }}
+                                        </td>
+
+                                        <td class="px-2.5 py-2.5 text-center whitespace-nowrap">
+                                            <span class="inline-block text-xs text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-100 tabular-nums">
+                                                {{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }}
+                                            </span>
+                                        </td>
+
+                                        <td class="px-2.5 py-2.5 text-center whitespace-nowrap">
+                                            <span class="inline-block {{ $warnaKU['bg'] }} {{ $warnaKU['text'] }} text-xs font-semibold px-2 py-1 rounded whitespace-nowrap">
                                                 {{ $jadwal->kategori }}
                                             </span>
                                         </td>
 
-                                        <td class="px-4 py-2 text-sm text-gray-600">
+                                        <td class="px-3 py-2.5 text-sm text-gray-700 whitespace-nowrap max-w-[220px] truncate" title="{{ $jadwal->materi ?? '-' }}">
                                             {{ $jadwal->materi ?? '-' }}
                                         </td>
 
-                                        <td class="px-4 py-2 text-sm text-gray-600">
+                                        <td class="px-3 py-2.5 text-sm text-gray-600 whitespace-nowrap max-w-[220px] truncate" title="{{ $jadwal->lokasi }}">
                                             {{ $jadwal->lokasi }}
                                         </td>
 
-                                        <td class="px-4 py-2 text-center">
-                                            <a href="{{ $route }}" class="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition shadow-sm">
-                                                Input Absen
+                                        <td class="px-2.5 py-2.5 text-center whitespace-nowrap">
+                                            <a href="{{ $route }}" class="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold rounded-lg transition shadow-sm whitespace-nowrap">
+                                                INPUT ABSEN
                                             </a>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="px-6 py-10 text-center text-gray-400">
+                                        <td colspan="7" class="px-6 py-10 text-center text-gray-400">
                                             <div class="flex flex-col items-center gap-2">
                                                 <span class="text-4xl">📭</span>
                                                 <p class="font-medium">Belum ada jadwal latihan.</p>
@@ -96,10 +90,10 @@
                     </div>
 
                     {{-- Pagination --}}
-                    <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="px-4 py-3 border-t border-gray-100 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3">
                         <p class="text-xs text-gray-500">
-                            Menampilkan <span class="font-semibold text-gray-700">{{ $jadwals->firstItem() }}</span> -
-                            <span class="font-semibold text-gray-700">{{ $jadwals->lastItem() }}</span>
+                            Menampilkan <span class="font-semibold text-gray-700">{{ $jadwals->firstItem() ?? 0 }}</span> -
+                            <span class="font-semibold text-gray-700">{{ $jadwals->lastItem() ?? 0 }}</span>
                             dari <span class="font-semibold text-gray-700">{{ $jadwals->total() }}</span> data
                         </p>
 
@@ -137,8 +131,6 @@
                             @endif
                         </div>
                     </div>
-
-                </div>
             </div>
         </div>
     </div>

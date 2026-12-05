@@ -40,7 +40,7 @@ class JadwalController extends Controller
         // 4. Ambil data
         $jadwals = $query->orderBy('tanggal', 'desc')
                          ->orderBy('jam_mulai', 'asc')
-                         ->paginate(5)
+                         ->paginate($this->adaptivePerPage($request))
                          ->withQueryString(); 
 
         return view('admin.jadwal.index', compact('jadwals'));

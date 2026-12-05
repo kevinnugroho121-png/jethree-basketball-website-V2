@@ -8,8 +8,8 @@
     {{-- LOAD LIBRARY CHART.JS (Via CDN) --}}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
+    <div class="py-0">
+        <div class="w-full space-y-6">
             
             {{-- 1. WELCOME BANNER (Desain Jethree Green Premium) --}}
             <div class="rounded-2xl p-8 shadow-xl flex justify-between items-center relative overflow-hidden" 

@@ -21,7 +21,7 @@ class PelatihController extends Controller
             $query->where('nama_lengkap', 'like', '%' . $request->search . '%');
         }
 
-        $pelatihs = $query->latest()->paginate(5);
+        $pelatihs = $query->latest()->paginate($this->adaptivePerPage($request))->withQueryString();
         return view('admin.pelatih.index', compact('pelatihs'));
     }
 
@@ -46,7 +46,7 @@ class PelatihController extends Controller
             'status'          => 'required',
             'lisensi'         => 'nullable|string', // Tambahan: Lisensi
             'alamat'          => 'nullable|string', // Tambahan: Alamat
-            'foto_profil'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'foto_profil'     => 'nullable|image|mimes:jpeg,png,jpg|max:10240',
             'kategori_fokus'  => 'required|string', // ⚡ BARU: Mengunci kategori fokus pelatih
             'gender_fokus'    => 'required|string', // ⚡ BARU: Mengunci gender fokus pelatih
         ], [
@@ -70,7 +70,7 @@ class PelatihController extends Controller
             // A. Upload Foto (Jika Ada)
             $fotoPath = null;
             if ($request->hasFile('foto_profil')) {
-                $fotoPath = $request->file('foto_profil')->store('foto-pelatih', 'public');
+                $fotoPath = $this->storeCompressedImage($request->file('foto_profil'), 'foto-pelatih', 200);
             }
 
             // B. Buat User Login
@@ -131,7 +131,7 @@ class PelatihController extends Controller
             'status'        => 'required',
             'lisensi'       => 'nullable|string',
             'alamat'        => 'nullable|string',
-            'foto_profil'   => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'foto_profil'   => 'nullable|image|mimes:jpeg,png,jpg|max:10240',
             'kategori_fokus'=> 'required|string', // ⚡ BARU
             'gender_fokus'  => 'required|string',   // ⚡ BARU
         ]);
@@ -154,8 +154,8 @@ class PelatihController extends Controller
             if ($pelatih->foto_profil && Storage::disk('public')->exists($pelatih->foto_profil)) {
                 Storage::disk('public')->delete($pelatih->foto_profil);
             }
-            // Simpan foto baru
-            $fotoPath = $request->file('foto_profil')->store('foto-pelatih', 'public');
+            // Simpan foto baru (terkompres <= 200 KB)
+            $fotoPath = $this->storeCompressedImage($request->file('foto_profil'), 'foto-pelatih', 200);
         }
 
         // Update Database Pelatih
@@ -202,7 +202,7 @@ class PelatihController extends Controller
     }
 
     // === CETAK PDF (PREVIEW/STREAM) ===
-    public function cetakPdf($id)
+    public function cetakPdf(Request $request, $id)
     {
         $pelatih = Pelatih::findOrFail($id);
         
@@ -211,8 +211,13 @@ class PelatihController extends Controller
         
         // Setup ukuran kertas & orientasi
         $pdf->setPaper('a4', 'portrait');
+        $filename = 'Biodata_Coach_' . $pelatih->nama_lengkap . '.pdf';
+
+        if ($request->boolean('download')) {
+            return $pdf->download($filename);
+        }
 
         // Stream = Preview di browser (Bukan download langsung)
-        return $pdf->stream('Biodata_Coach_' . $pelatih->nama_lengkap . '.pdf');
+        return $pdf->stream($filename);
     }
 }

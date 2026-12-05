@@ -13,11 +13,12 @@ class AbsensiController extends Controller
     /**
      * Menampilkan daftar jadwal untuk dipilih mana yang mau diabsen.
      */
-    public function index()
+    public function index(Request $request)
     {
         $jadwals = Jadwal::with('pelatih')
             ->orderBy('tanggal', 'desc')
-            ->paginate(5); 
+            ->paginate($this->adaptivePerPage($request))
+            ->withQueryString(); 
 
         return view('admin.absensi.index', compact('jadwals'));
     }

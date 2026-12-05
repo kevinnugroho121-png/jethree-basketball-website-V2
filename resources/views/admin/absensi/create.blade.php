@@ -5,8 +5,8 @@
         </h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-0">
+        <div class="w-full">
             
             {{-- HEADER INFO JADWAL --}}
             <div class="mb-6 bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded shadow-sm flex flex-col md:flex-row justify-between items-center">

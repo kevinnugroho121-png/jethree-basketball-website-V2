@@ -24,6 +24,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'api/payment/callback', // Izinkan jalur ini diakses tanpa token CSRF
         ]);
 
+        // 3. Izinkan cookie j3_per_page dibaca langsung untuk paginasi adaptif layar
+        $middleware->encryptCookies(except: [
+            'j3_per_page',
+        ]);
+
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

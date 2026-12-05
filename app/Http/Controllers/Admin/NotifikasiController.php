@@ -13,10 +13,12 @@ class NotifikasiController extends Controller
     /**
      * MENAMPILKAN DAFTAR NOTIFIKASI YANG SUDAH DIKIRIM
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Menampilkan 20 notifikasi terakhir yang dikirim sistem
-        $notifikasis = Notifikasi::with('user')->orderBy('created_at', 'desc')->paginate(5);
+        $notifikasis = Notifikasi::with('user')
+            ->orderBy('created_at', 'desc')
+            ->paginate($this->adaptivePerPage($request))
+            ->withQueryString();
         return view('admin.notifikasi.index', compact('notifikasis'));
     }
 

@@ -1,12 +1,6 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard Pelatih') }}
-        </h2>
-    </x-slot>
-
     {{-- CONTAINER UTAMA: Full Height & No Scroll --}}
-    <div class="w-full h-[calc(100vh-70px)] bg-gray-50 p-4 flex flex-col gap-4 overflow-hidden">
+    <div class="w-full h-[calc(100vh-5.5rem)] flex flex-col gap-4 overflow-hidden">
 
         @if(isset($error))
             <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-sm">

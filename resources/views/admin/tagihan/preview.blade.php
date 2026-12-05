@@ -51,9 +51,9 @@
                     </td>
                 </span>
                 
-                <a href="{{ route('tagihan.cetak_pdf', array_merge(request()->query(), ['download' => 'true'])) }}" class="text-blue-600 hover:text-blue-800 text-sm font-bold underline">
+                <button type="button" onclick="savePdfFromUrl('{{ route('tagihan.cetak_pdf', request()->query()) }}', 'Laporan-Keuangan.pdf')" class="text-blue-600 hover:text-blue-800 text-sm font-bold underline">
                     Download File Asli
-                </a>
+                </button>
             </div>
 
             {{-- 

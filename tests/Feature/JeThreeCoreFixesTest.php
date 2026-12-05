@@ -178,5 +178,48 @@ test('api owner broadcast rejects pelatih role and allows owner', function () {
         ->assertJson(['success' => true]);
 });
 
+test('admin atlet store automatically compresses large profile photo to at most 200 kb', function () {
+    Storage::fake('public');
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    // Buat gambar PNG noise acak > 200 KB menggunakan GD
+    $img = imagecreatetruecolor(1200, 1200);
+    for ($y = 0; $y < 1200; $y += 4) {
+        for ($x = 0; $x < 1200; $x += 4) {
+            $color = imagecolorallocate($img, ($x * 7 + $y) % 256, ($y * 13 + $x) % 256, ($x + $y * 3) % 256);
+            imagefilledrectangle($img, $x, $y, $x + 3, $y + 3, $color);
+        }
+    }
+    $tmpPath = tempnam(sys_get_temp_dir(), 'j3img') . '.png';
+    imagepng($img, $tmpPath, 0);
+    imagedestroy($img);
+
+    expect(filesize($tmpPath))->toBeGreaterThan(200 * 1024);
+    $uploaded = new UploadedFile($tmpPath, 'besar.png', 'image/png', null, true);
+
+    $response = $this->actingAs($admin)->post(route('atlet.store'), [
+        'email' => 'atletkompres@jethree.com',
+        'password' => 'Jethree@2025',
+        'nama_lengkap' => 'Atlet Kompres',
+        'tempat_lahir' => 'Kediri',
+        'tanggal_lahir' => '2012-05-10',
+        'jenis_kelamin' => 'Laki-laki',
+        'jenjang_sekolah' => 'SMP',
+        'nama_sekolah' => 'SMPN 1 Kediri',
+        'kategori' => 'KU-14 Putra',
+        'nama_orang_tua' => 'Wali Kompres',
+        'no_hp_orang_tua' => '081299988877',
+        'foto_profil' => $uploaded,
+    ]);
+
+    $response->assertRedirect(route('atlet.index'));
+    $atlet = Atlet::where('nama_lengkap', 'Atlet Kompres')->firstOrFail();
+    expect($atlet->foto_profil)->not->toBeNull();
+    Storage::disk('public')->assertExists($atlet->foto_profil);
+    expect(Storage::disk('public')->size($atlet->foto_profil))->toBeLessThanOrEqual(200 * 1024);
+
+    @unlink($tmpPath);
+});
+
 
 

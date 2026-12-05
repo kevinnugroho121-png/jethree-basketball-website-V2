@@ -9,9 +9,12 @@ use App\Models\MasterMateri;
 class MasterMateriController extends Controller
 {
     // 1. Tampilkan semua daftar materi
-    public function index()
+    public function index(Request $request)
     {
-        $materis = MasterMateri::orderBy('kategori', 'asc')->orderBy('pertemuan_ke', 'asc')->paginate(10);
+        $materis = MasterMateri::orderBy('kategori', 'asc')
+            ->orderBy('pertemuan_ke', 'asc')
+            ->paginate($this->adaptivePerPage($request))
+            ->withQueryString();
         return view('admin.master_materi.index', compact('materis'));
     }
 

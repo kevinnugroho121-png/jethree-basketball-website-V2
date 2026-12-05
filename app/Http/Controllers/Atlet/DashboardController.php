@@ -110,7 +110,7 @@ class DashboardController extends Controller
     /**
      * FITUR CETAK RAPOR / PORTFOLIO (PDF)
      */
-    public function cetakRapor()
+    public function cetakRapor(Request $request)
     {
         $user = Auth::user();
         $atlet = Atlet::where('user_id', $user->id)->firstOrFail();
@@ -147,7 +147,12 @@ class DashboardController extends Controller
 
         $pdf->setPaper('a4', 'portrait');
 
-        return $pdf->stream('Rapor_Atlet_' . $atlet->nama_lengkap . '.pdf');
+        $filename = 'Rapor_Atlet_' . $atlet->nama_lengkap . '.pdf';
+        if ($request->boolean('download')) {
+            return $pdf->download($filename);
+        }
+
+        return $pdf->stream($filename);
     }
 
     /**

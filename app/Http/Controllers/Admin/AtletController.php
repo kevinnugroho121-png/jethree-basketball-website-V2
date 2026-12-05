@@ -35,7 +35,7 @@ class AtletController extends Controller
             $query->where('status', $request->status);
         }
 
-        $atlets = $query->latest()->paginate(10)->withQueryString();
+        $atlets = $query->latest()->paginate($this->adaptivePerPage($request))->withQueryString();
 
         return view('admin.atlet.index', compact('atlets'));
     }
@@ -69,7 +69,7 @@ class AtletController extends Controller
             'nama_orang_tua'    => 'required', 
             'no_hp_orang_tua'   => 'required', 
             
-            'foto_profil'       => 'nullable|image|max:2048',
+            'foto_profil'       => 'nullable|image|max:10240',
         ]);
 
         // 2. Logika Umur (PERTAHANKAN)
@@ -112,7 +112,7 @@ class AtletController extends Controller
         try {
             $fotoPath = null;
             if ($request->hasFile('foto_profil')) {
-                $fotoPath = $request->file('foto_profil')->store('foto-atlet', 'public');
+                $fotoPath = $this->storeCompressedImage($request->file('foto_profil'), 'foto-atlet', 200);
             }
 
             // A. Buat User Login
@@ -210,7 +210,7 @@ class AtletController extends Controller
             'nama_lengkap'    => 'required|string|max:255',
             'kategori'        => 'required|string', // BUKAN kategori_umur
             'tanggal_lahir'   => 'required|date',
-            'foto_profil'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'foto_profil'     => 'nullable|image|mimes:jpeg,png,jpg|max:10240',
         ]);
 
         $umur = Carbon::parse($request->tanggal_lahir)->age;
@@ -250,7 +250,7 @@ class AtletController extends Controller
             if ($atlet->foto_profil && Storage::disk('public')->exists($atlet->foto_profil)) {
                 Storage::disk('public')->delete($atlet->foto_profil);
             }
-            $path = $request->file('foto_profil')->store('foto-atlet', 'public');
+            $path = $this->storeCompressedImage($request->file('foto_profil'), 'foto-atlet', 200);
             $data['foto_profil'] = $path;
         }
 
@@ -285,12 +285,18 @@ class AtletController extends Controller
     }
 
     // === 6. DOWNLOAD PDF ===
-    public function downloadPDF($id)
+    public function downloadPDF(Request $request, $id)
     {
         $atlet = Atlet::findOrFail($id);
         $pdf = Pdf::loadView('admin.atlet.pdf_view', compact('atlet'));
         $pdf->setPaper('a4', 'portrait');
-        return $pdf->download('Biodata-' . $atlet->nama_lengkap . '.pdf');
+        $filename = 'Biodata-' . $atlet->nama_lengkap . '.pdf';
+
+        if ($request->boolean('download')) {
+            return $pdf->download($filename);
+        }
+
+        return $pdf->stream($filename);
     }
 
     // === 7. KIRIM RAPOR VIA WHATSAPP (SEMESTER BERJALAN + HYBRID NGROK) ===

@@ -50,8 +50,8 @@
         }
     @endphp
 
-    <div class="py-6 px-4">
-        <div class="max-w-7xl mx-auto">
+    <div class="py-0">
+        <div class="w-full">
             
             {{-- INFORMASI JADWAL --}}
             <div class="bg-white p-6 rounded-lg shadow-sm mb-6 border-l-4 border-blue-600 flex flex-col md:flex-row items-start gap-4 justify-between">

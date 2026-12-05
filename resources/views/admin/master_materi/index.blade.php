@@ -1,41 +1,38 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap justify-between items-center gap-10">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ ('Silabus Materi Latihan') }}
-            </h2>
-            <a href="{{ route('master-materi.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition">
-                + Tambah Silabus
-            </a>
-        </div>
-    </x-slot>
-
-    <div class="py-1">
-        <div class="mx-auto px-4 sm:px-2 lg:px-2">
+    <div class="py-0">
+        <div class="w-full">
 
             {{-- Notifikasi Sukses --}}
             @if(session('success'))
-                <div class="mb-4 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-sm">
-                    {{ session('success') }}
+                <div class="mb-3 bg-green-100 border-l-4 border-green-500 text-green-700 p-3 text-sm rounded shadow-sm flex justify-between items-center">
+                    <span>✅ {{ session('success') }}</span>
+                    <button onclick="this.parentElement.remove()" class="text-green-700 font-bold px-2 hover:text-green-900">×</button>
                 </div>
             @endif
 
             <div class="bg-white shadow-md rounded-xl overflow-hidden">
+                <div class="px-3 py-2.5 border-b border-gray-100 bg-gray-50 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-sm font-bold text-gray-700">Silabus Materi Latihan</span>
+                    <a href="{{ route('master-materi.create') }}" class="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold tracking-wide rounded-lg shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        TAMBAH SILABUS
+                    </a>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left">
                         <thead>
                             <tr class="bg-green-600 text-white">
-                                <th class="px-5 py-3 text-center font-semibold tracking-wide w-12">No</th>
-                                <th class="px-5 py-3 text-center font-semibold tracking-wide">Kategori</th>
-                                <th class="px-5 py-3 text-center font-semibold tracking-wide">Pertemuan Ke</th>
-                                <th class="px-5 py-3 font-semibold tracking-wide">Judul Materi Latihan</th>
-                                <th class="px-5 py-3 text-center font-semibold tracking-wide">Aksi</th>
+                                <th class="px-3 py-2.5 text-center font-semibold w-12">No</th>
+                                <th class="px-4 py-2.5 text-center font-semibold w-28">Kategori</th>
+                                <th class="px-4 py-2.5 text-center font-semibold w-32">Pertemuan Ke</th>
+                                <th class="px-4 py-2.5 font-semibold">Judul Materi Latihan</th>
+                                <th class="px-4 py-2.5 text-center font-semibold w-36">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             @forelse ($materis as $materi)
                                 <tr class="hover:bg-green-50 transition-colors duration-150 {{ $loop->even ? 'bg-gray-50' : 'bg-white' }}">
-                                    <td class="px-5 py-2 text-center text-gray-500 font-medium">{{ $materis->firstItem() + $loop->index }}</td>
+                                    <td class="px-3 py-2.5 text-center text-sm text-gray-500 font-medium tabular-nums">{{ $materis->firstItem() + $loop->index }}</td>
                                     
                                     
                                     

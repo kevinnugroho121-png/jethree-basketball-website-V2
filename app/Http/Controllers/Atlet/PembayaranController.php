@@ -93,7 +93,7 @@ class PembayaranController extends Controller
         $request->validate([
             'tagihan_ids'      => 'required|array|min:1', // Wajib Array (kumpulan ID)
             'tagihan_ids.*'    => 'exists:tagihans,id',
-            'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg|max:2048', // Maks 2MB
+            'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg|max:10240', // Maks 2MB
         ]);
 
         // Pastikan seluruh tagihan yang dikirim milik atlet yang login
@@ -112,8 +112,8 @@ class PembayaranController extends Controller
             }
         }
 
-        // 2. Upload Gambar (Cukup sekali upload untuk semua tagihan yang dipilih)
-        $path = $request->file('bukti_pembayaran')->store('bukti_bayar', 'public');
+        // 2. Upload Gambar (Kompres otomatis <= 200 KB)
+        $path = $this->storeCompressedImage($request->file('bukti_pembayaran'), 'bukti_bayar', 200, 1200);
 
         // 3. Simpan Pembayaran & update Tagihan dalam transaksi database
         DB::transaction(function () use ($tagihans, $atlet, $path) {

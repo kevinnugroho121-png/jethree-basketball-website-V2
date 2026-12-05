@@ -1,17 +1,6 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-            <h2 class="font-bold text-xl text-gray-800 leading-tight">
-                {{ __('Manajemen Keuangan & SPP') }}
-            </h2>
-            <a href="{{ route('tagihan.create') }}" class="inline-flex items-center gap-1 h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg shadow-md transition">
-                + Buat Tagihan
-            </a>
-        </div>
-    </x-slot>
-
-    <div class="py-3">
-        <div class="w-full px-2">
+    <div class="py-0">
+        <div class="w-full">
 
             {{-- Notifikasi Sukses --}}
             @if (session('success'))
@@ -23,23 +12,23 @@
 
             <div class="bg-white shadow-md rounded-xl overflow-hidden">
 
-                {{-- TOOLBAR FILTER (Diperbarui: Tambah Filter Kategori & Status) --}}
-                <div class="px-4 py-3 border-b border-gray-100 bg-gray-50 flex justify-between items-center flex-wrap gap-3">
+                {{-- TOOLBAR FILTER & AKSI --}}
+                <div class="px-3 py-2.5 border-b border-gray-100 bg-gray-50 flex flex-wrap lg:flex-nowrap items-center justify-between gap-1.5">
                     
-                    <form method="GET" action="{{ route('tagihan.index') }}" class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <form method="GET" action="{{ route('tagihan.index') }}" class="flex flex-wrap xl:flex-nowrap items-center gap-1.5 flex-1 min-w-0">
                         
                         {{-- 1. Kotak Pencarian --}}
-                        <div class="flex rounded-lg shadow-sm">
+                        <div class="flex rounded-lg shadow-sm flex-1 min-w-[160px]">
                             <input type="text" name="search" value="{{ request('search') }}"
-                                class="block w-36 sm:w-40 h-9 rounded-l-lg border border-gray-300 focus:border-green-500 focus:ring-green-500 text-xs px-3"
-                                placeholder="Cari atlet...">
-                            <button type="submit" class="bg-white border border-l-0 border-gray-300 h-9 px-2 rounded-r-lg hover:bg-gray-100 text-gray-500 transition">
+                                class="block w-full h-9 rounded-l-lg border border-gray-300 focus:border-green-500 focus:ring-green-500 text-xs sm:text-sm px-3"
+                                placeholder="Cari nama atlet...">
+                            <button type="submit" class="bg-white border border-l-0 border-gray-300 h-9 px-2.5 rounded-r-lg hover:bg-gray-100 text-gray-500 transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             </button>
                         </div>
 
-                        {{-- 2. Filter Kategori (Auto Submit saat dipilih - Nilai disamakan dengan Database) --}}
-                        <select name="kategori" onchange="this.form.submit()" class="block h-9 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-green-500 text-xs px-3 shadow-sm">
+                        {{-- 2. Filter Kategori --}}
+                        <select name="kategori" onchange="this.form.submit()" class="block h-9 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-green-500 text-xs sm:text-sm pl-2.5 pr-7 bg-white shadow-sm cursor-pointer shrink-0">
                             <option value="Semua" {{ request('kategori') == 'Semua' ? 'selected' : '' }}>Semua Kategori</option>
                             <option value="KU-10 Putra" {{ request('kategori') == 'KU-10 Putra' ? 'selected' : '' }}>KU-10 Putra</option>
                             <option value="KU-12 Putra" {{ request('kategori') == 'KU-12 Putra' ? 'selected' : '' }}>KU-12 Putra</option>
@@ -53,26 +42,34 @@
                             <option value="KU-18 Putri" {{ request('kategori') == 'KU-18 Putri' ? 'selected' : '' }}>KU-18 Putri</option>
                         </select>
 
-                        {{-- 3. Filter Status Pembayaran (Auto Submit) --}}
-                        <select name="status_bayar" onchange="this.form.submit()" class="block h-9 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-green-500 text-xs px-3 shadow-sm">
+                        {{-- 3. Filter Status Pembayaran --}}
+                        <select name="status_bayar" onchange="this.form.submit()" class="block h-9 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-green-500 text-xs sm:text-sm pl-2.5 pr-7 bg-white shadow-sm cursor-pointer shrink-0">
                             <option value="Semua" {{ request('status_bayar') == 'Semua' ? 'selected' : '' }}>Semua Status</option>
                             <option value="Menunggu Verifikasi" {{ request('status_bayar') == 'Menunggu Verifikasi' ? 'selected' : '' }}>Menunggu Verifikasi</option>
                             <option value="Nunggak" {{ request('status_bayar') == 'Nunggak' ? 'selected' : '' }}>Ada Tunggakan</option>
                             <option value="Lunas" {{ request('status_bayar') == 'Lunas' ? 'selected' : '' }}>Lunas Semua</option>
                         </select>
 
-                        {{-- Tombol Reset (Muncul jika ada filter aktif) --}}
+                        {{-- Tombol Reset --}}
                         @if(request('search') || (request('kategori') && request('kategori') != 'Semua') || (request('status_bayar') && request('status_bayar') != 'Semua'))
-                            <a href="{{ route('tagihan.index') }}" class="text-xs text-red-500 hover:underline font-bold ml-1">Reset</a>
+                            <a href="{{ route('tagihan.index') }}" class="h-9 px-3 bg-white border border-red-300 text-red-600 text-xs font-semibold tracking-wide rounded-lg hover:bg-red-50 transition shadow-sm inline-flex items-center shrink-0 whitespace-nowrap">RESET</a>
                         @endif
 
                     </form>
 
-                    {{-- Tombol Preview PDF --}}
-                    <a href="{{ route('tagihan.preview', request()->query()) }}" class="h-9 px-4 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1 w-full sm:w-auto justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                        Preview PDF
-                    </a>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button"
+                            onclick="openPdfPreview('{{ route('tagihan.cetak_pdf', request()->query()) }}', 'Preview Laporan Keuangan & SPP', 'Laporan-Keuangan-SPP.pdf')"
+                            class="h-9 px-3.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold tracking-wide rounded-lg shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            PREVIEW PDF
+                        </button>
+
+                        <a href="{{ route('tagihan.create') }}" class="h-9 px-3.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold tracking-wide rounded-lg shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                            BUAT TAGIHAN
+                        </a>
+                    </div>
                 </div>
 
                 {{-- TABEL REKAP SPP PER ATLET --}}
@@ -80,15 +77,14 @@
                     <table class="w-full text-sm text-left">
                         <thead>
                             <tr class="bg-green-600 text-white">
-                                <th class="px-3 py-3 text-center font-semibold w-10">No</th>
-                                <th class="px-4 py-3 font-semibold min-w-[180px]">Nama Atlet</th>
-                                {{-- KOLOM BARU SEBELAH KANAN NAMA --}}
-                                <th class="px-4 py-3 font-semibold text-left w-32">Kategori</th>
-                                <th class="px-4 py-3 font-semibold text-center w-32">Total Tagihan</th>
-                                <th class="px-4 py-3 font-semibold text-center w-32">Rekapitulasi</th>
-                                <th class="px-4 py-3 font-semibold text-center w-32">Nunggak</th>
-                                <th class="px-4 py-3 font-semibold text-center w-40">Bayar Terakhir</th>
-                                <th class="px-3 py-3 font-semibold text-center w-32">Aksi</th>
+                                <th class="px-2.5 py-2.5 text-center font-semibold w-10">No</th>
+                                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Nama Atlet</th>
+                                <th class="px-2.5 py-2.5 font-semibold text-center whitespace-nowrap">Kategori</th>
+                                <th class="px-2.5 py-2.5 font-semibold text-center whitespace-nowrap">Total Tagihan</th>
+                                <th class="px-2.5 py-2.5 font-semibold text-center whitespace-nowrap">Rekapitulasi</th>
+                                <th class="px-2.5 py-2.5 font-semibold text-center whitespace-nowrap">Nunggak</th>
+                                <th class="px-2.5 py-2.5 font-semibold text-center whitespace-nowrap">Bayar Terakhir</th>
+                                <th class="px-2.5 py-2.5 font-semibold text-center w-28 whitespace-nowrap">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -114,44 +110,44 @@
 
                                 <tr class="{{ $rowClass }}">
 
-                                    <td class="px-3 py-3 text-center text-gray-500 font-medium {{ $menungguVerif > 0 ? 'border-l-0' : '' }}">
+                                    <td class="px-2.5 py-2 text-center text-gray-500 font-medium tabular-nums {{ $menungguVerif > 0 ? 'border-l-0' : '' }}">
                                         {{ $atlets->firstItem() + $index }}
                                     </td>
 
                                     {{-- Kolom Nama Atlet Bersih --}}
-                                    <td class="px-4 py-3 font-semibold text-gray-800">
+                                    <td class="px-3 py-2 font-semibold text-gray-800 whitespace-nowrap">
                                         <div class="flex items-center gap-2">
-                                            {{ $atlet->nama_lengkap }}
+                                            <span>{{ $atlet->nama_lengkap }}</span>
                                             
                                             {{-- Badge "CEK PEMBAYARAN" berkedip --}}
                                             @if($menungguVerif > 0)
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-extrabold bg-red-500 text-white shadow-sm animate-pulse">
+                                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-red-500 text-white shadow-sm animate-pulse">
                                                     CEK
                                                 </span>
                                             @endif
                                         </div>
                                     </td>
 
-                                    {{-- Kolom Baru Mengambil Data Real Kategori Atlet --}}
-                                    <td class="px-4 py-3 text-sm text-gray-600 font-medium">
-                                        <span class="bg-gray-100 text-gray-700 px-2.5 py-1 rounded-md text-xs font-semibold border border-gray-200">
+                                    {{-- Kolom Kategori Atlet --}}
+                                    <td class="px-2.5 py-2 text-center text-sm text-gray-600 font-medium whitespace-nowrap">
+                                        <span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded-md text-xs font-semibold border border-gray-200 whitespace-nowrap">
                                             {{ $atlet->kategori ?? '-' }}
                                         </span>
                                     </td>
 
-                                    <td class="px-4 py-3 text-center font-bold text-gray-700">
+                                    <td class="px-2.5 py-2 text-center font-bold text-gray-700 whitespace-nowrap tabular-nums">
                                         {{ $totalTagihan }} Bulan
                                     </td>
 
-                                    <td class="px-4 py-3 text-center">
-                                        <span class="inline-block text-[11px] font-bold px-2 py-1 rounded {{ $lunas == $totalTagihan && $totalTagihan > 0 ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-blue-100 text-blue-800 border border-blue-200' }}">
+                                    <td class="px-2.5 py-2 text-center whitespace-nowrap tabular-nums">
+                                        <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded {{ $lunas == $totalTagihan && $totalTagihan > 0 ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-blue-100 text-blue-800 border border-blue-200' }}">
                                             {{ $lunas }} / {{ $totalTagihan }} Lunas
                                         </span>
                                     </td>
 
-                                    <td class="px-4 py-3 text-center">
+                                    <td class="px-2.5 py-2 text-center whitespace-nowrap tabular-nums">
                                         @if($belumLunas > 0)
-                                            <span class="inline-block text-[11px] font-bold px-2 py-1 rounded bg-red-100 text-red-800 border border-red-200 animate-pulse">
+                                            <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-200">
                                                 {{ $belumLunas }} Bulan
                                             </span>
                                         @else
@@ -159,26 +155,25 @@
                                         @endif
                                     </td>
 
-                                    <td class="px-4 py-3 text-center text-xs">
+                                    <td class="px-2.5 py-2 text-center text-xs whitespace-nowrap tabular-nums">
                                         @if($bayarTerakhir && $bayarTerakhir->tanggal_lunas)
-                                            <div class="font-semibold text-green-600">
+                                            <span class="font-semibold text-green-600">
                                                 {{ \Carbon\Carbon::parse($bayarTerakhir->tanggal_lunas)->format('d/m/Y') }}
-                                            </div>
+                                            </span>
                                         @else
                                             <span class="italic text-gray-400">Belum ada</span>
                                         @endif
                                     </td>
 
-                                    <td class="px-3 py-3 text-center">
-                                        {{-- Tombol Detail: Nanti arahnya ke halaman daftar SPP khusus atlet ini --}}
-                                        <a href="{{ route('tagihan.show', $atlet->id) }}" class="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-800 hover:bg-gray-900 text-white text-[11px] font-bold rounded-lg shadow-sm transition">
+                                    <td class="px-2.5 py-2 text-center whitespace-nowrap">
+                                        <a href="{{ route('tagihan.show', $atlet->id) }}" class="inline-flex items-center gap-1 px-3 py-1 bg-gray-800 hover:bg-gray-900 text-white text-[11px] font-bold rounded-lg shadow-sm transition whitespace-nowrap">
                                             Detail SPP
                                         </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-6 py-10 text-center text-gray-400">
+                                    <td colspan="8" class="px-6 py-10 text-center text-gray-400">
                                         <div class="flex flex-col items-center gap-2">
                                             <span class="text-4xl">📭</span>
                                             <p class="font-medium">Data atlet tidak ditemukan.</p>
@@ -191,7 +186,7 @@
                 </div>
 
                 {{-- FOOTER PAGINATION (Sistem Sliding Window Dipertahankan) --}}
-                <div class="px-5 py-3 border-t border-gray-100 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="px-4 py-2.5 border-t border-gray-100 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-2">
                     <p class="text-xs text-gray-500">
                         Menampilkan <span class="font-semibold text-gray-700">{{ $atlets->firstItem() ?? 0 }}</span> -
                         <span class="font-semibold text-gray-700">{{ $atlets->lastItem() ?? 0 }}</span>

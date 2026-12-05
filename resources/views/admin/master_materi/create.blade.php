@@ -5,8 +5,8 @@
         </h2>
     </x-slot>
 
-    <div class="py-3">
-        <div class="w-full px-4">
+    <div class="py-0">
+        <div class="w-full">
 
             {{-- Error Validasi --}}
             @if ($errors->any())

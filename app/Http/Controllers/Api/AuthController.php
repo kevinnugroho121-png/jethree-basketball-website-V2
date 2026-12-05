@@ -88,19 +88,14 @@ class AuthController extends Controller
     {
         // REVISI POIN 19: Ubah 'file' menjadi 'image' agar Laravel mengecek header asli gambar (Anti-Shell Bypass)
         $request->validate([
-            'foto_profil' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'foto_profil' => 'required|image|mimes:jpeg,png,jpg|max:10240',
         ]);
 
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        // REVISI POIN 19: Ambil file dan paksa rename total format nama filenya agar steril & seragam
-        $file = $request->file('foto_profil');
-        $extension = $file->getClientOriginalExtension();
-        $safeName = 'avatar_' . time() . '_' . uniqid() . '.' . $extension;
-
-        // Simpan menggunakan storeAs dengan nama yang sudah disterilkan
-        $path = $file->storeAs('foto-profil', $safeName, 'public');
+        // Simpan gambar dengan kompresi otomatis <= 200 KB & nama steril
+        $path = $this->storeCompressedImage($request->file('foto_profil'), 'foto-profil', 200, 900, 'avatar_');
 
         // Skenario A: Jika yang login adalah Atlet
         if ($user->role == 'atlet') {

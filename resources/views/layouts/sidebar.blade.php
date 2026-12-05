@@ -7,10 +7,11 @@
         toggleSidebar() {
             this.sidebarOpen = !this.sidebarOpen;
             localStorage.setItem('sidebarOpen', this.sidebarOpen);
+            document.documentElement.classList.toggle('sidebar-collapsed', !this.sidebarOpen);
         }
     }"
     :class="sidebarOpen ? 'w-56' : 'w-20'" 
-    class="bg-white border-r border-gray-200 hidden md:flex flex-col h-full shadow-xl fixed md:relative z-30 transition-all duration-300 ease-in-out font-sans"
+    class="j3-sidebar bg-white border-r border-gray-200 hidden md:flex flex-col h-full shadow-xl fixed md:relative z-30 transition-all duration-300 ease-in-out font-sans"
 >
     
     {{-- =================================== --}}
@@ -56,7 +57,7 @@
     {{-- =================================== --}}
     {{-- MENU SIDEBAR (SCROLLABLE) --}}
     {{-- =================================== --}}
-    <div class="flex-1 overflow-y-auto overflow-x-hidden bg-white px-3 space-y-1.5 pb-10">
+    <div id="j3-sidebar-scroll" class="flex-1 overflow-y-auto overflow-x-hidden bg-white px-3 space-y-1.5 pb-6">
 
         {{-- =================================== --}}
         {{-- 1. MENU KHUSUS ADMIN --}}
@@ -323,3 +324,27 @@
         </form>
     </div>
 </aside>
+<script>
+    (function () {
+        const el = document.getElementById('j3-sidebar-scroll');
+        if (!el) return;
+
+        // Scroll Restoration: kembalikan posisi scroll sidebar sebelum browser paint
+        const saved = sessionStorage.getItem('j3_sidebar_scroll');
+        if (saved !== null) {
+            el.scrollTop = parseInt(saved, 10) || 0;
+        }
+
+        const saveScroll = () => {
+            sessionStorage.setItem('j3_sidebar_scroll', String(el.scrollTop));
+        };
+
+        el.addEventListener('scroll', saveScroll, { passive: true });
+        el.addEventListener('click', (e) => {
+            if (e.target.closest('a[href]')) {
+                saveScroll();
+                sessionStorage.setItem('j3_nav_origin', 'sidebar');
+            }
+        });
+    })();
+</script>

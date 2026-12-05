@@ -65,7 +65,7 @@ class TagihanController extends Controller
         $atlets = $query->orderBy('has_pending_verification', 'desc')
                         ->orderBy('tagihans_max_tanggal_lunas', 'desc')
                         ->orderBy('nama_lengkap', 'asc')
-                        ->paginate(10)
+                        ->paginate($this->adaptivePerPage($request))
                         ->withQueryString();
 
         return view('admin.tagihan.index', compact('atlets'));
@@ -143,7 +143,7 @@ class TagihanController extends Controller
         $request->validate([
             'status'            => 'required|in:Lunas,Belum Lunas',
             'metode_pembayaran' => 'nullable|string',
-            'bukti_pembayaran'  => 'nullable|image|mimes:jpeg,png,jpg|max:2048', 
+            'bukti_pembayaran'  => 'nullable|image|mimes:jpeg,png,jpg|max:10240', 
             'keterangan'        => 'nullable|string',
             'catatan_penolakan' => 'nullable|string', // 💡 TAMBAHAN: Validasi alasan penolakan dari admin web
         ]);
@@ -170,10 +170,7 @@ class TagihanController extends Controller
                 if ($tagihan->bukti_pembayaran) {
                     Storage::disk('public')->delete($tagihan->bukti_pembayaran);
                 }
-                $file = $request->file('bukti_pembayaran');
-                $extension = $file->getClientOriginalExtension();
-                $safeName = 'bukti_adm_' . time() . '_' . uniqid() . '.' . $extension;
-                $path = $file->storeAs('bukti-bayar', $safeName, 'public');
+                $path = $this->storeCompressedImage($request->file('bukti_pembayaran'), 'bukti-bayar', 200, 1200, 'bukti_adm_');
                 $data['bukti_pembayaran'] = $path;
             }
 
@@ -329,6 +326,10 @@ class TagihanController extends Controller
             'laporan' => $laporan, 'bulan' => $bulan, 'tahun' => $tahun, 'total' => $totalPemasukan
         ]);
         $pdf->setPaper('A4', 'portrait');
+
+        if ($request->boolean('download')) {
+            return $pdf->download('Laporan-Keuangan.pdf');
+        }
 
         return $pdf->stream('Laporan-Keuangan.pdf');
     }

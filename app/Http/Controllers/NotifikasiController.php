@@ -13,13 +13,14 @@ class NotifikasiController extends Controller
      * Menampilkan daftar notifikasi (History/Riwayat)
      * Ini menjawab request: "Disimpan di riwayat saja tanpa hilang"
      */
-    public function index()
+    public function index(Request $request)
     {
         // Kita ambil SEMUA notifikasi (Baik yang sudah dibaca maupun belum)
         // Jadi history-nya tidak akan hilang.
         $notifikasis = Notifikasi::where('user_id', Auth::id())
                                 ->orderBy('created_at', 'desc')
-                                ->paginate(6);
+                                ->paginate($this->adaptivePerPage($request))
+                                ->withQueryString();
 
         // Arahkan ke view pengumuman
         if (view()->exists('atlet.notifikasi.index')) {
