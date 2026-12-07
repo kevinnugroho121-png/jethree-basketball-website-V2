@@ -23,9 +23,15 @@ class JadwalController extends Controller
             $q->withTrashed(); 
         }]);
 
-        // 2. Filter Kategori (Jika ada)
+        // 2. Filter Kategori, Pelatih, Status (Jika ada)
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->kategori);
+        }
+        if ($request->filled('pelatih_id')) {
+            $query->where('pelatih_id', $request->pelatih_id);
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
         }
 
         // 3. Filter Rentang Tanggal
@@ -347,6 +353,19 @@ class JadwalController extends Controller
         
         return redirect()->route('jadwal.index')
             ->with('success', 'Data jadwal berhasil dihapus.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:jadwals,id'],
+        ])['ids'];
+
+        $count = Jadwal::whereIn('id', $ids)->delete();
+
+        return redirect()->route('jadwal.index')
+            ->with('success', "{$count} data jadwal berhasil dihapus.");
     }
 
     /**

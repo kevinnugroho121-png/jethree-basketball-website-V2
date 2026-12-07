@@ -168,10 +168,10 @@ requestAnimationFrame(() => {
         if (finalSize < originalSize) {
             const origKb = Math.round(originalSize / 1024);
             badge.className = 'j3-compress-info text-[11px] font-semibold text-green-700 mt-1';
-            badge.textContent = `✅ Otomatis dikompres: ${origKb} KB → ${finalKb} KB (ringan)`;
+            badge.textContent = `Otomatis dikompres: ${origKb} KB → ${finalKb} KB (ringan)`;
         } else {
             badge.className = 'j3-compress-info text-[11px] font-medium text-green-700 mt-1';
-            badge.textContent = `✅ Ukuran gambar siap: ${finalKb} KB`;
+            badge.textContent = `Ukuran gambar siap: ${finalKb} KB`;
         }
     };
 
@@ -198,4 +198,151 @@ requestAnimationFrame(() => {
 
         showCompressionBadge(input, originalSize, compressed.size);
     }, true);
+})();
+
+/**
+ * Global Auto-Search untuk semua form GET yang memiliki input[name="search"].
+ * Otomatis submit setelah jeda 450ms mengetik sambil menjaga tombol search tetap berfungsi,
+ * dan memulihkan fokus + posisi kursor setelah halaman selesai reload.
+ */
+(function () {
+    const STORAGE_KEY = 'j3_auto_search_state';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const searchInputs = document.querySelectorAll('form[method="GET"] input[name="search"], form:not([method]) input[name="search"]');
+        if (!searchInputs.length) return;
+
+        // Pulihkan fokus kursor jika baru saja auto-submit
+        try {
+            const saved = sessionStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                sessionStorage.removeItem(STORAGE_KEY);
+                const state = JSON.parse(saved);
+                if (state && state.path === window.location.pathname) {
+                    const target = Array.from(searchInputs).find(el => el.form && (el.form.getAttribute('action') || window.location.href).includes(state.actionPath || '')) || searchInputs[0];
+                    if (target) {
+                        target.focus({ preventScroll: true });
+                        const pos = typeof state.pos === 'number' ? state.pos : target.value.length;
+                        try { target.setSelectionRange(pos, pos); } catch (_) {}
+                    }
+                }
+            }
+        } catch (_) {}
+
+        searchInputs.forEach((input) => {
+            const form = input.form;
+            if (!form) return;
+
+            let timer = null;
+            let lastSubmitted = input.value;
+
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                    if (input.value === lastSubmitted) return;
+                    lastSubmitted = input.value;
+
+                    try {
+                        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+                            path: window.location.pathname,
+                            actionPath: (form.getAttribute('action') || '').split('?')[0],
+                            pos: input.selectionStart ?? input.value.length,
+                        }));
+                    } catch (_) {}
+
+                    if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit();
+                    } else {
+                        form.submit();
+                    }
+                }, 450);
+            });
+        });
+    });
+})();
+
+/**
+ * Global Bulk Select & Delete untuk semua tabel dengan wrapper [data-bulk-table].
+ * Mengelola tombol PILIH/BATAL, kolom centang paling kanan, Select All, dan form HAPUS (N).
+ */
+(function () {
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-bulk-table]').forEach((root) => {
+            const toggleBtn = root.querySelector('[data-bulk-toggle]');
+            const toggleLabel = root.querySelector('[data-bulk-toggle-label]');
+            const selectAll = root.querySelector('[data-bulk-select-all]');
+            const bulkForm = root.querySelector('[data-bulk-form]');
+            const bulkIds = root.querySelector('[data-bulk-ids]');
+            const bulkLabel = root.querySelector('[data-bulk-label]');
+            const bulkCols = Array.from(root.querySelectorAll('[data-bulk-col]'));
+            const rowCheckboxes = Array.from(root.querySelectorAll('[data-bulk-row]'));
+            const confirmMsg = root.dataset.bulkConfirm || 'Yakin ingin menghapus {count} data terpilih?';
+
+            if (!toggleBtn || !selectAll || !bulkForm || rowCheckboxes.length === 0) return;
+
+            let selectionMode = false;
+
+            function syncBulkUI() {
+                const checked = rowCheckboxes.filter(cb => cb.checked);
+                const count = checked.length;
+
+                bulkLabel.textContent = `HAPUS (${count})`;
+                bulkForm.classList.toggle('hidden', !selectionMode || count === 0);
+
+                selectAll.checked = count > 0 && count === rowCheckboxes.length;
+                selectAll.indeterminate = count > 0 && count < rowCheckboxes.length;
+
+                rowCheckboxes.forEach(cb => {
+                    const tr = cb.closest('tr');
+                    if (tr) tr.classList.toggle('bg-red-50/70', cb.checked);
+                });
+            }
+
+            toggleBtn.addEventListener('click', () => {
+                selectionMode = !selectionMode;
+                bulkCols.forEach(col => col.classList.toggle('hidden', !selectionMode));
+
+                if (selectionMode) {
+                    toggleLabel.textContent = 'BATAL';
+                    toggleBtn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100');
+                    toggleBtn.classList.add('bg-gray-200', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-300');
+                } else {
+                    toggleLabel.textContent = 'PILIH';
+                    toggleBtn.classList.add('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100');
+                    toggleBtn.classList.remove('bg-gray-200', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-300');
+                    selectAll.checked = false;
+                    selectAll.indeterminate = false;
+                    rowCheckboxes.forEach(cb => { cb.checked = false; });
+                }
+                syncBulkUI();
+            });
+
+            selectAll.addEventListener('change', () => {
+                rowCheckboxes.forEach(cb => { cb.checked = selectAll.checked; });
+                syncBulkUI();
+            });
+
+            rowCheckboxes.forEach(cb => cb.addEventListener('change', syncBulkUI));
+
+            bulkForm.addEventListener('submit', (e) => {
+                const checked = rowCheckboxes.filter(cb => cb.checked);
+                if (checked.length === 0) {
+                    e.preventDefault();
+                    return;
+                }
+                if (!confirm(confirmMsg.replace('{count}', String(checked.length)))) {
+                    e.preventDefault();
+                    return;
+                }
+                bulkIds.innerHTML = '';
+                checked.forEach(cb => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'ids[]';
+                    input.value = cb.value;
+                    bulkIds.appendChild(input);
+                });
+            });
+        });
+    });
 })();

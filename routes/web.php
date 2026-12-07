@@ -87,12 +87,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     // Manajemen Data (CRUD)
     // --- TAMBAHKAN 1 BARIS INI UNTUK AJAX WA ORANG TUA ---
     Route::post('/atlet/check-wa', [AtletController::class, 'checkHpOrtu'])->name('atlet.checkWa'); // AJAX WA orang tua
+    Route::delete('/atlet/bulk-destroy', [AtletController::class, 'bulkDestroy'])->name('atlet.bulk-destroy');
     Route::resource('atlet', AtletController::class);
     Route::get('atlet/{id}/pdf', [AtletController::class, 'downloadPDF'])->name('atlet.pdf');
     Route::post('/atlet/{id}/kirim-rapor', [\App\Http\Controllers\Admin\AtletController::class, 'kirimRaporWA'])->name('atlet.kirim-rapor');
 
     // --- MANAJEMEN JADWAL ---
     Route::post('jadwal/generate', [JadwalController::class, 'generate'])->name('jadwal.generate'); // ⚡ BARU: Proses generate massal
+    Route::delete('/jadwal/bulk-destroy', [JadwalController::class, 'bulkDestroy'])->name('jadwal.bulk-destroy');
     Route::resource('jadwal', JadwalController::class);
     
     // --- ABSENSI (Admin side) ---
@@ -103,6 +105,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     // --- MANAJEMEN PELATIH (PERBAIKAN DISINI) ---
     // 1. Route PDF (Wajib ditaruh SEBELUM resource agar tidak tertimpa)
     Route::get('/pelatih/{id}/cetak-pdf', [PelatihController::class, 'cetakPdf'])->name('pelatih.cetakPdf');
+    Route::delete('/pelatih/bulk-destroy', [PelatihController::class, 'bulkDestroy'])->name('pelatih.bulk-destroy');
     
     // 2. Route Resource (CRUD)
     Route::resource('pelatih', PelatihController::class);
@@ -117,6 +120,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::resource('tagihan', TagihanController::class);
     Route::get('backup-database', [BackupController::class, 'downloadBackup'])->name('backup.database'); // <--- TAMBAHKAN INI
     
+    Route::delete('/notifikasi/bulk-destroy', [AdminNotifikasiController::class, 'bulkDestroy'])->name('notifikasi.bulk-destroy');
     Route::resource('notifikasi', AdminNotifikasiController::class);
 
     // Route untuk AJAX tarik data materi otomatis
@@ -126,6 +130,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/master-materi/get-existing-pertemuan', [MasterMateriController::class, 'getExistingPertemuan'])->name('master-materi.getExistingPertemuan');
 
     // Route untuk Master Materi Latihan
+    Route::delete('/master-materi/bulk-destroy', [MasterMateriController::class, 'bulkDestroy'])->name('master-materi.bulk-destroy');
     Route::resource('master-materi', MasterMateriController::class);
 
     // Route Rekap Pelatih

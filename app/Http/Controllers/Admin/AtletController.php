@@ -34,10 +34,26 @@ class AtletController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
+        if ($request->filled('jenjang')) {
+            $query->where('jenjang_sekolah', $request->jenjang);
+        }
+        if ($request->filled('umur') && is_numeric($request->umur)) {
+            $umur = (int) $request->umur;
+            $maxBirthDate = Carbon::today()->subYears($umur)->toDateString();
+            $minBirthDate = Carbon::today()->subYears($umur + 1)->addDay()->toDateString();
+            $query->whereBetween('tanggal_lahir', [$minBirthDate, $maxBirthDate]);
+        }
+
+        $daftarUmur = Atlet::whereNotNull('tanggal_lahir')
+            ->pluck('tanggal_lahir')
+            ->map(fn ($tgl) => Carbon::parse($tgl)->age)
+            ->unique()
+            ->sort()
+            ->values();
 
         $atlets = $query->latest()->paginate($this->adaptivePerPage($request))->withQueryString();
 
-        return view('admin.atlet.index', compact('atlets'));
+        return view('admin.atlet.index', compact('atlets', 'daftarUmur'));
     }
 
     public function create()
@@ -282,6 +298,31 @@ class AtletController extends Controller
         }
 
         return redirect()->route('atlet.index')->with('success', 'Data atlet dan akun login berhasil dihapus.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:atlets,id'],
+        ])['ids'];
+
+        $atlets = Atlet::with('user')->whereIn('id', $ids)->get();
+        $count = 0;
+
+        foreach ($atlets as $atlet) {
+            $user = $atlet->user;
+            if ($atlet->foto_profil) {
+                Storage::disk('public')->delete($atlet->foto_profil);
+            }
+            $atlet->delete();
+            if ($user) {
+                $user->delete();
+            }
+            $count++;
+        }
+
+        return redirect()->route('atlet.index')->with('success', "{$count} data atlet dan akun login berhasil dihapus.");
     }
 
     // === 6. DOWNLOAD PDF ===

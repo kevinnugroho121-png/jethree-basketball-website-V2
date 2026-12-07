@@ -2,8 +2,8 @@
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('Input Absensi & Penilaian Performa') }}
-        </h2>
-    </x-slot>
+</h2>
+</x-slot>
 
     <div class="py-0">
         <div class="w-full">
@@ -13,20 +13,20 @@
                 <div>
                     <h3 class="text-lg font-bold text-gray-800">
                         {{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('l, d F Y') }}
-                    </h3>
+</h3>
                     <p class="text-gray-600">
                         Kategori: <span class="font-bold">{{ $jadwal->kategori }}</span> | 
                         Coach: <span class="font-bold">{{ $jadwal->pelatih->nama_lengkap ?? '-' }}</span>
-                    </p>
+</p>
                     <p class="text-xs text-gray-500 mt-1">
                         Pukul {{ \Carbon\Carbon::parse($jadwal->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') }} WIB
-                    </p>
-                </div>
+</p>
+</div>
                 <div class="text-right mt-2 md:mt-0">
                     <span class="text-xs font-bold text-gray-500 uppercase">Mode Penilaian</span>
                     <p class="text-sm font-semibold text-indigo-700">Evaluasi Skill (0-100) & IQ Basket</p>
-                </div>
-            </div>
+</div>
+</div>
 
             {{-- FORM PENILAIAN --}}
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
@@ -40,23 +40,23 @@
                 <div class="mb-6 flex flex-col gap-4">
                     <div>
                         <label for="deskripsi_latihan" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                            📝 Ringkasan Menu / Deskripsi Latihan Hari Ini <span class="text-red-500">*Wajib</span>
-                        </label>
+                            Ringkasan Menu / Deskripsi Latihan Hari Ini <span class="text-red-500">*Wajib</span>
+</label>
                         <textarea id="deskripsi_latihan" name="deskripsi_latihan" rows="2" required
                             class="w-full text-sm rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                             placeholder="Contoh: Drill transisi defense to offense, evaluasi stamina, dan materi core strength..."></textarea>
-                    </div>
+</div>
 
                     <div class="flex justify-start">
                         <button type="button" onclick="setSemuaHadirUtuh()" 
                             class="h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition shadow-sm flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-                            </svg>
+</svg>
                             SET SEMUA ATLET HADIR (STANDBY LOKAL)
-                        </button>
-                    </div>
-                </div>
+</button>
+</div>
+</div>
 
                 <div class="overflow-x-auto">
                         <table class="min-w-full border border-gray-200">
@@ -76,8 +76,8 @@
                                     <th class="px-2 py-3 text-center text-xs uppercase w-20 bg-yellow-700 text-white">IQ/Att <br><span class="text-[10px] text-gray-200">(0-100)</span></th>
                                     
                                     <th class="px-3 py-3 text-left text-xs uppercase">Catatan Coach</th>
-                                </tr>
-                            </thead>
+</tr>
+</thead>
 
                             {{-- ISI TABEL --}}
                             <tbody class="divide-y divide-gray-200 text-sm">
@@ -94,17 +94,17 @@
                                         <td class="px-3 py-4 font-bold text-gray-700">
                                             {{ $atlet->nama_lengkap }}
                                             <div class="text-xs text-gray-400 font-normal">{{ $atlet->posisi ?? '-' }}</div>
-                                        </td>
+</td>
 
                                         {{-- 1. KEHADIRAN (Dropdown) --}}
                                         <td class="px-3 py-4">
                                             <select name="absensi[{{ $atlet->id }}][status]" class="w-full text-xs rounded border-gray-300 focus:ring-indigo-500">
-                                                <option value="Hadir" {{ ($absen->status ?? '') == 'Hadir' ? 'selected' : '' }}>Hadir ✅</option>
-                                                <option value="Sakit" {{ ($absen->status ?? '') == 'Sakit' ? 'selected' : '' }}>Sakit 🤒</option>
-                                                <option value="Izin"  {{ ($absen->status ?? '') == 'Izin' ? 'selected' : '' }}>Izin 📩</option>
-                                                <option value="Alpha" {{ ($absen->status ?? '') == 'Alpha' ? 'selected' : '' }}>Alpha ❌</option>
-                                            </select>
-                                        </td>
+                                                <option value="Hadir" {{ ($absen->status ?? '') == 'Hadir' ? 'selected' : '' }}>Hadir</option>
+                                                <option value="Sakit" {{ ($absen->status ?? '') == 'Sakit' ? 'selected' : '' }}>Sakit</option>
+                                                <option value="Izin"  {{ ($absen->status ?? '') == 'Izin' ? 'selected' : '' }}>Izin</option>
+                                                <option value="Alpha" {{ ($absen->status ?? '') == 'Alpha' ? 'selected' : '' }}>Alpha</option>
+</select>
+</td>
 
                                         {{-- 2. INPUT NILAI SKILL --}}
                                         {{-- Dribble --}}
@@ -112,44 +112,44 @@
                                             <input type="number" min="0" max="100" name="absensi[{{ $atlet->id }}][nilai_dribbling]" 
                                                 value="{{ $absen->nilai_dribbling ?? '' }}" 
                                                 class="w-full text-center text-xs rounded border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" placeholder="-">
-                                        </td>
+</td>
                                         {{-- Passing --}}
                                         <td class="px-2 py-4">
                                             <input type="number" min="0" max="100" name="absensi[{{ $atlet->id }}][nilai_passing]" 
                                                 value="{{ $absen->nilai_passing ?? '' }}" 
                                                 class="w-full text-center text-xs rounded border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" placeholder="-">
-                                        </td>
+</td>
                                         {{-- Shooting --}}
                                         <td class="px-2 py-4">
                                             <input type="number" min="0" max="100" name="absensi[{{ $atlet->id }}][nilai_shooting]" 
                                                 value="{{ $absen->nilai_shooting ?? '' }}" 
                                                 class="w-full text-center text-xs rounded border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" placeholder="-">
-                                        </td>
+</td>
                                         {{-- IQ Basket / Attitude (Warna beda biar notice) --}}
                                         <td class="px-2 py-4 bg-yellow-50">
                                             <input type="number" min="0" max="100" name="absensi[{{ $atlet->id }}][nilai_perilaku]" 
                                                 value="{{ $absen->nilai_perilaku ?? '' }}" 
                                                 class="w-full text-center text-xs rounded border-yellow-400 focus:border-yellow-600 font-bold text-yellow-700 focus:ring-yellow-500" placeholder="-">
-                                        </td>
+</td>
 
                                         {{-- 3. CATATAN --}}
                                         <td class="px-3 py-4">
                                             <input type="text" name="absensi[{{ $atlet->id }}][catatan]" 
                                                 value="{{ $absen->catatan ?? '' }}" 
                                                 class="w-full text-xs rounded border-gray-300 shadow-sm focus:border-indigo-500" placeholder="Evaluasi singkat...">
-                                        </td>
-                                    </tr>
+</td>
+</tr>
                                 @empty
                                     <tr>
                                         <td colspan="8" class="text-center py-6 text-gray-500 italic">
                                             Tidak ada atlet aktif di kategori <strong>{{ $jadwal->kategori }}</strong>.<br>
                                             Silakan tambahkan atlet terlebih dahulu.
-                                        </td>
-                                    </tr>
+</td>
+</tr>
                                 @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+</tbody>
+</table>
+</div>
 
 
 
@@ -158,22 +158,22 @@
                         <a href="{{ route('jadwal.index') }}" 
                             class="h-10 px-5 inline-flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-bold text-xs uppercase tracking-wider transition">
                             Batal
-                        </a>
+</a>
 
                         @if($atlets->count() > 0)
                             <button type="submit" 
                                 class="h-10 px-6 inline-flex items-center justify-center bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold text-xs uppercase tracking-wider shadow-md transition">
-                                💾 SIMPAN PENILAIAN & ABSENSI
-                            </button>
+                                SIMPAN PENILAIAN & ABSENSI
+</button>
                         @endif
-                    </div>
+</div>
 
 
 
-                </form>
-            </div>
-        </div>
-    </div>
+</form>
+</div>
+</div>
+</div>
 
     {{-- JAVASCRIPT LOGIKA SAKTI MASSAL STANDBY --}}
     <script>
@@ -183,7 +183,7 @@
             dropdowns.forEach(select => {
                 select.value = 'Hadir'; // Set standby ke opsi Hadir sesuai nilai value option kamu
             });
-            alert('Seluruh status kehadiran atlet berhasil dialihkan ke Hadir (Standby) 🟢');
+            alert('Seluruh status kehadiran atlet berhasil dialihkan ke Hadir (Standby) ');
         }
-    </script>
+</script>
 </x-app-layout>

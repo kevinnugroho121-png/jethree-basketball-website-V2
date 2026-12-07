@@ -20,6 +20,18 @@ class PelatihController extends Controller
         if ($request->filled('search')) {
             $query->where('nama_lengkap', 'like', '%' . $request->search . '%');
         }
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('kategori')) {
+            $parts = explode(' ', trim($request->kategori), 2);
+            if (!empty($parts[0])) {
+                $query->where('kategori_fokus', $parts[0]);
+            }
+            if (!empty($parts[1])) {
+                $query->where('gender_fokus', $parts[1]);
+            }
+        }
 
         $pelatihs = $query->latest()->paginate($this->adaptivePerPage($request))->withQueryString();
         return view('admin.pelatih.index', compact('pelatihs'));
@@ -199,6 +211,31 @@ class PelatihController extends Controller
         }
         
         return redirect()->route('pelatih.index')->with('success', 'Data coach dan akun login berhasil dihapus.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:pelatihs,id'],
+        ])['ids'];
+
+        $pelatihs = Pelatih::with('user')->whereIn('id', $ids)->get();
+        $count = 0;
+
+        foreach ($pelatihs as $pelatih) {
+            if ($pelatih->foto_profil && Storage::disk('public')->exists($pelatih->foto_profil)) {
+                Storage::disk('public')->delete($pelatih->foto_profil);
+            }
+            $user = $pelatih->user;
+            $pelatih->delete();
+            if ($user) {
+                $user->delete();
+            }
+            $count++;
+        }
+
+        return redirect()->route('pelatih.index')->with('success', "{$count} data coach dan akun login berhasil dihapus.");
     }
 
     // === CETAK PDF (PREVIEW/STREAM) ===

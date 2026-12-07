@@ -2,8 +2,8 @@
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('Tambah Silabus Materi Baru') }}
-        </h2>
-    </x-slot>
+</h2>
+</x-slot>
 
     <div class="py-0">
         <div class="w-full">
@@ -15,8 +15,8 @@
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
-                    </ul>
-                </div>
+</ul>
+</div>
             @endif
 
             <div class="bg-white shadow-md rounded-xl overflow-hidden">
@@ -24,7 +24,7 @@
                 {{-- Header Card --}}
                 <div class="bg-green-600 px-6 py-3">
                     <h3 class="text-white font-semibold text-sm tracking-wide">Form Tambah Silabus</h3>
-                </div>
+</div>
 
                 {{-- Form Body --}}
                 <div class="p-6">
@@ -44,8 +44,8 @@
                                     <option value="KU-16">KU-16 (SMA)</option>
                                     <option value="KU-18">KU-18 (SMA Akhir)</option>
                                     
-                                </select>
-                            </div>
+</select>
+</div>
 
                             {{-- Pertemuan --}}
                             <div>
@@ -53,10 +53,10 @@
                                 <select name="pertemuan_ke" id="pertemuan_select" required disabled
                                     class="w-full rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-sm shadow-sm cursor-not-allowed transition">
                                     <option value="">-- Pilih Kategori Dulu --</option>
-                                </select>
+</select>
                                 <p class="text-xs text-gray-400 mt-1">Hanya pertemuan yang kosong yang bisa dipilih.</p>
-                            </div>
-                        </div>
+</div>
+</div>
 
                         {{-- Judul Materi --}}
                         <div class="mb-6">
@@ -65,25 +65,25 @@
                                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-green-500 transition"
                                 placeholder="Contoh: Ball Handling Dasar & Dribbling">
                             <p class="text-xs text-gray-400 mt-1">Materi ini akan muncul otomatis saat admin membuat jadwal.</p>
-                        </div>
+</div>
 
                         {{-- Tombol Aksi --}}
                         <div class="flex justify-end gap-3 border-t border-gray-100 pt-4">
                             <a href="{{ route('master-materi.index') }}"
                                 class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 font-semibold text-sm transition">
                                 Batal
-                            </a>
+</a>
                             <button type="submit"
                                 class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold text-sm transition shadow-md">
                                 Simpan Silabus
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+</button>
+</div>
+</form>
+</div>
+</div>
 
-        </div>
-    </div>
+</div>
+</div>
 
     {{-- AJAX: Fungsi cek pertemuan yang sudah ada (TIDAK DIUBAH) --}}
     <script>
@@ -92,7 +92,7 @@
             let pertemuanSelect = document.getElementById('pertemuan_select');
 
             if (kategori) {
-                pertemuanSelect.innerHTML = '<option value="">⏳ Mengecek data...</option>';
+                pertemuanSelect.innerHTML = '<option value="">Mengecek data...</option>';
                 pertemuanSelect.disabled = true;
 
                 fetch(`{{ url('admin/master-materi/get-existing-pertemuan') }}?kategori=${kategori}`)
@@ -102,9 +102,9 @@
                         
                         for(let i = 1; i <= 24; i++) {
                             if(existing.includes(i)) {
-                                pertemuanSelect.innerHTML += `<option value="${i}" disabled class="bg-gray-200 text-red-500 font-bold">❌ Pertemuan ${i} (Sudah Terisi)</option>`;
+                                pertemuanSelect.innerHTML += `<option value="${i}" disabled class="bg-gray-200 text-red-500 font-bold">Pertemuan ${i} (Sudah Terisi)</option>`;
                             } else {
-                                pertemuanSelect.innerHTML += `<option value="${i}" class="text-green-600 font-bold">✅ Pertemuan ${i}</option>`;
+                                pertemuanSelect.innerHTML += `<option value="${i}" class="text-green-600 font-bold">Pertemuan ${i}</option>`;
                             }
                         }
                         
@@ -113,7 +113,7 @@
                     })
                     .catch(error => {
                         console.error('Error:', error);
-                        pertemuanSelect.innerHTML = '<option value="">⚠️ Gagal memuat data</option>';
+                        pertemuanSelect.innerHTML = '<option value="">Gagal memuat data</option>';
                     });
             } else {
                 pertemuanSelect.innerHTML = '<option value="">-- Pilih Kategori Dulu --</option>';
@@ -121,5 +121,5 @@
                 pertemuanSelect.classList.add('bg-gray-100', 'cursor-not-allowed');
             }
         });
-    </script>
+</script>
 </x-app-layout>

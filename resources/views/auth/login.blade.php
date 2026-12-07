@@ -32,7 +32,7 @@
                 }
             }
         }
-    </script>
+</script>
 
     <style>
         body { 
@@ -61,7 +61,7 @@
         /* ANIMASI MUNCUL */
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
-    </style>
+</style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 overflow-x-hidden">
 
@@ -76,15 +76,15 @@
     <img src="{{ secure_asset('images/logo_j3.png') }}" alt="Logo Jethree" class="w-24 h-24 md:w-28 md:h-28 object-contain mb-4 drop-shadow-md">
             <h1 class="font-montserrat text-2xl font-black text-jethree-navy tracking-tight uppercase">
                 Jethree <span class="text-jethree-600">Academy</span>
-            </h1>
+</h1>
             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Sistem Informasi Manajemen</p>
-        </div>
+</div>
 
         {{-- PESAN STATUS (Jika ada) --}}
         @if (session('status'))
             <div class="mb-6 text-center bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm font-bold shadow-sm">
                 {{ session('status') }}
-            </div>
+</div>
         @endif
 
         {{-- FORM INPUT --}}
@@ -98,11 +98,11 @@
                        placeholder="Email" />
                 <label for="email" class="absolute left-4 -top-2.5 bg-white px-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-sm peer-placeholder-shown:text-slate-400 peer-placeholder-shown:font-semibold peer-placeholder-shown:normal-case peer-focus:-top-2.5 peer-focus:text-[10px] peer-focus:text-jethree-600 peer-focus:font-black peer-focus:uppercase peer-focus:tracking-widest rounded">
                     Email / Username
-                </label>
+</label>
                 @if ($errors->has('email'))
-                    <p class="mt-1.5 text-xs text-red-600 font-bold ml-1">🚫 {{ $errors->first('email') }}</p>
+                    <p class="mt-1.5 text-xs text-red-600 font-bold ml-1">{{ $errors->first('email') }}</p>
                 @endif
-            </div>
+</div>
 
             {{-- INPUT PASSWORD (Floating Label Style) --}}
             <div class="relative">
@@ -111,17 +111,17 @@
                        placeholder="Password" />
                 <label for="password" class="absolute left-4 -top-2.5 bg-white px-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-sm peer-placeholder-shown:text-slate-400 peer-placeholder-shown:font-semibold peer-placeholder-shown:normal-case peer-focus:-top-2.5 peer-focus:text-[10px] peer-focus:text-jethree-600 peer-focus:font-black peer-focus:uppercase peer-focus:tracking-widest rounded">
                     Password
-                </label>
+</label>
                 
                 {{-- Toggle Password (Diganti pakai SVG biar profesional) --}}
                 <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-4 flex items-center text-slate-400 hover:text-jethree-600 transition" title="Lihat / Sembunyikan Password">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                </button>
+</button>
 
                 @if ($errors->has('password'))
-                    <p class="mt-1.5 text-xs text-red-600 font-bold ml-1">🚫 {{ $errors->first('password') }}</p>
+                    <p class="mt-1.5 text-xs text-red-600 font-bold ml-1">{{ $errors->first('password') }}</p>
                 @endif
-            </div>
+</div>
 
             {{-- INGAT SAYA & LUPA PASSWORD --}}
             <div class="flex items-center justify-between text-sm px-1 pt-1">
@@ -130,24 +130,24 @@
                 @if (Route::has('password.request'))
                     <a href="{{ route('password.request') }}" class="text-jethree-600 hover:text-jethree-navy font-bold transition">
                         Lupa password?
-                    </a>
+</a>
                 @endif
-            </div>
+</div>
 
             {{-- TOMBOL SUBMIT & KEMBALI --}}
             <div class="pt-4">
                 <button type="submit" class="btn-glow w-full py-4 rounded-xl bg-gradient-to-r from-jethree-600 to-jethree-700 text-white font-black tracking-widest hover:from-jethree-700 hover:to-jethree-800 transition transform hover:-translate-y-1 mb-4 uppercase text-sm">
                     Masuk Aplikasi
-                </button>
+</button>
 
                 <a href="/" class="flex justify-center items-center gap-2 w-full py-4 rounded-xl text-center border-2 border-slate-100 bg-white text-slate-500 font-bold tracking-wide hover:bg-slate-50 hover:text-jethree-navy hover:border-slate-200 transition text-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     Kembali ke Beranda
-                </a>
-            </div>
+</a>
+</div>
 
-        </form>
-    </div>
+</form>
+</div>
 
     {{-- Script Lihat Password --}}
     <script>
@@ -155,7 +155,7 @@
             const input = document.getElementById('password');
             input.type = input.type === 'password' ? 'text' : 'password';
         }
-    </script>
+</script>
 
 </body>
 </html>

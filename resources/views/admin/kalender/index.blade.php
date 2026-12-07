@@ -122,7 +122,7 @@
             color: #1d4ed8;
             padding: 0 4px;
         }
-    </style>
+</style>
 
     <div class="py-0 w-full">
         <div class="bg-white shadow-md rounded-xl overflow-hidden border border-gray-100">
@@ -130,36 +130,36 @@
             {{-- TOOLBAR ATAS RINGKAS & SEJAJAR --}}
             <div class="px-3 py-2.5 border-b border-gray-100 bg-gray-50 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-3">
-                    <span class="text-sm font-bold text-gray-800 whitespace-nowrap">📅 Kalender Latihan</span>
+                    <span class="text-sm font-bold text-gray-800 whitespace-nowrap">Kalender Latihan</span>
                     <div class="hidden sm:flex items-center gap-3 text-xs font-semibold text-gray-600 border-l border-gray-200 pl-3">
                         <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
                             <span class="w-3.5 h-3.5 rounded bg-[#dcfce7] border border-green-300"></span> Hari Ini
-                        </span>
+</span>
                         <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
                             <span class="w-3.5 h-3.5 rounded bg-[#dbeafe] border border-blue-300"></span> Ada Latihan
-                        </span>
+</span>
                         <span class="hidden xl:inline text-[11px] text-gray-400 font-normal">
                             (Klik tanggal biru untuk detail / tambah jadwal)
-                        </span>
-                    </div>
-                </div>
+</span>
+</div>
+</div>
 
                 <div class="flex items-center gap-2 shrink-0">
                     @if(Auth::user()->role === 'admin')
                         <a href="{{ route('jadwal.create') }}" class="h-9 inline-flex items-center gap-1.5 px-3.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-xs font-semibold text-white tracking-wide shadow-sm transition whitespace-nowrap">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                             TAMBAH JADWAL
-                        </a>
+</a>
                     @endif
-                </div>
-            </div>
+</div>
+</div>
 
             {{-- AREA KALENDER --}}
             <div class="p-3 sm:p-4 bg-white">
                 <div id='calendar'></div>
-            </div>
-        </div>
-    </div>
+</div>
+</div>
+</div>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -220,12 +220,12 @@
                                             <span class="col-span-2 font-medium">${props.lokasi}</span>
                                             <span class="font-bold text-gray-500">Coach:</span>
                                             <span class="col-span-2 font-medium">${props.pelatih}</span>
-                                        </div>
+</div>
                                         <div class="mt-4 p-3 bg-gray-50 rounded-lg border border-gray-200 text-gray-700">
                                             <strong class="block mb-1 text-xs uppercase text-gray-400">Materi Latihan:</strong>
                                             <p>${props.materi}</p>
-                                        </div>
-                                    </div>
+</div>
+</div>
                                 `,
                                 confirmButtonText: 'Tutup',
                                 confirmButtonColor: '#166534'
@@ -244,7 +244,7 @@
                                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
                                         <span class="font-bold text-gray-800">${arg.event.title}</span>
                                         <span class="text-xs text-gray-500">${props.jam_text || ''} · ${props.lokasi || ''} · ${props.pelatih || ''}</span>
-                                    </div>
+</div>
                                 `
                             };
                         }
@@ -254,8 +254,8 @@
                                 <div class="fc-event-main-frame flex items-center w-full px-1.5 py-0.5">
                                     <div class="text-[10px] font-semibold text-white overflow-hidden text-ellipsis whitespace-nowrap">
                                         ${arg.event.title}
-                                    </div>
-                                </div>
+</div>
+</div>
                             `
                         };
                     },
@@ -273,5 +273,5 @@
                 calendar.render();
             }
         });
-    </script>
+</script>
 </x-app-layout>

@@ -12,8 +12,8 @@
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
-                            </ul>
-                        </div>
+</ul>
+</div>
                     @endif
 
                     {{-- FORM UTAMA --}}
@@ -33,37 +33,37 @@
                                         <div id="placeholder-foto" class="text-center p-2">
                                             <svg class="mx-auto h-8 w-8 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
                                                 <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                            </svg>
+</svg>
                                             <p class="mt-1 text-[11px] font-medium text-gray-500">Foto 3x4</p>
                                             <p class="text-[10px] text-gray-400">Max 2MB</p>
-                                        </div>
-                                    </div>
+</div>
+</div>
 
                                     <input type="file" name="foto_profil" id="foto_profil" accept="image/*"
                                         class="block w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
                                         onchange="previewImage(event)">
-                                </div>
+</div>
 
                                 {{-- Akun Login (Wajib) --}}
                                 <div class="bg-blue-50/80 p-3 rounded-lg border border-blue-200 space-y-2.5">
                                     <h3 class="text-xs font-bold text-blue-800 uppercase tracking-wider flex items-center gap-1">
-                                        🔐 Akun Login (Wajib)
-                                    </h3>
+                                        Akun Login (Wajib)
+</h3>
                                     <div>
                                         <label class="block text-xs font-medium text-gray-700 mb-1">Email Login <span class="text-red-500">*</span></label>
                                         <input type="email" name="email" value="{{ old('email') }}" required
                                             class="h-9 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
                                             placeholder="Contoh: kevin@gmail.com">
-                                    </div>
+</div>
                                     <div>
                                         <label class="block text-xs font-medium text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
                                         <input type="text" name="password" required
                                             class="h-9 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
                                             placeholder="Minimal 8 karakter">
                                         <p class="text-[11px] text-gray-500 mt-1">Saran: Jethree@2025</p>
-                                    </div>
-                                </div>
-                            </div>
+</div>
+</div>
+</div>
 
                             {{-- KOLOM KANAN: SELURUH DATA ATLET --}}
                             <div class="lg:col-span-9 space-y-2.5">
@@ -76,42 +76,42 @@
                                         <div>
                                             <label class="block text-xs font-medium text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
                                             <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
-                                        </div>
+</div>
                                         <div>
                                             <label class="block text-xs font-medium text-gray-700 mb-1">Nama Panggilan</label>
                                             <input type="text" name="nama_panggilan" value="{{ old('nama_panggilan') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
-                                        </div>
+</div>
                                         <div>
                                             <label class="block text-xs font-medium text-gray-700 mb-1">Jenis Kelamin <span class="text-red-500">*</span></label>
                                             <select name="jenis_kelamin" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
                                                 <option value="">-- Pilih --</option>
                                                 <option value="Laki-laki" {{ old('jenis_kelamin') == 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
                                                 <option value="Perempuan" {{ old('jenis_kelamin') == 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
-                                            </select>
-                                        </div>
-                                    </div>
+</select>
+</div>
+</div>
 
                                     <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 mb-2">
                                         <div>
                                             <label class="block text-xs font-medium text-gray-700 mb-1">Tempat Lahir <span class="text-red-500">*</span></label>
                                             <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
-                                        </div>
+</div>
                                         <div>
                                             <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal Lahir <span class="text-red-500">*</span></label>
                                             <input type="date" name="tanggal_lahir" id="tanggal_lahir" value="{{ old('tanggal_lahir') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
                                             <div id="info-umur" class="mt-1 text-xs p-1.5 rounded hidden"></div>
-                                        </div>
+</div>
                                         <div>
                                             <label class="block text-xs font-medium text-gray-700 mb-1">No. HP Atlet (WA)</label>
                                             <input type="number" name="no_hp_atlet" value="{{ old('no_hp_atlet') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
-                                        </div>
-                                    </div>
+</div>
+</div>
 
                                     <div>
                                         <label class="block text-xs font-medium text-gray-700 mb-1">Alamat Lengkap</label>
                                         <textarea name="alamat" rows="1" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-1.5">{{ old('alamat') }}</textarea>
-                                    </div>
-                                </div>
+</div>
+</div>
 
                                 {{-- BAGIAN B (SEKOLAH) & D (ORANG TUA) SEJAJAR --}}
                                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
@@ -127,14 +127,14 @@
                                                     <option value="SMP" {{ old('jenjang_sekolah') == 'SMP' ? 'selected' : '' }}>SMP / MTs</option>
                                                     <option value="SMA" {{ old('jenjang_sekolah') == 'SMA' ? 'selected' : '' }}>SMA / SMK / MA</option>
                                                     <option value="Kuliah" {{ old('jenjang_sekolah') == 'Kuliah' ? 'selected' : '' }}>Kuliah</option>
-                                                </select>
-                                            </div>
+</select>
+</div>
                                             <div>
                                                 <label class="block text-xs font-medium text-gray-700 mb-1">Nama Sekolah <span class="text-red-500">*</span></label>
                                                 <input type="text" name="nama_sekolah" value="{{ old('nama_sekolah') }}" id="nama_sekolah_input" placeholder="Contoh: SMAN 2 Kediri" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
-                                            </div>
-                                        </div>
-                                    </div>
+</div>
+</div>
+</div>
 
                                     {{-- BAGIAN D: DATA ORANG TUA --}}
                                     <div>
@@ -143,14 +143,14 @@
                                             <div>
                                                 <label class="block text-xs font-medium text-gray-700 mb-1">No. HP Ortu (WA) <span class="text-red-500">*</span></label>
                                                 <input type="number" name="no_hp_orang_tua" value="{{ old('no_hp_orang_tua') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
-                                            </div>
+</div>
                                             <div>
                                                 <label class="block text-xs font-medium text-gray-700 mb-1">Nama Orang Tua <span class="text-red-500">*</span></label>
                                                 <input type="text" name="nama_orang_tua" value="{{ old('nama_orang_tua') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+</div>
+</div>
+</div>
+</div>
 
                                 {{-- BAGIAN C: DATA AKADEMI --}}
                                 <div>
@@ -170,9 +170,9 @@
                                                 <option value="KU-16 Putri" {{ old('kategori') == 'KU-16 Putri' ? 'selected' : '' }}>KU-16 Putri</option>
                                                 <option value="KU-18 Putra" {{ old('kategori') == 'KU-18 Putra' ? 'selected' : '' }}>KU-18 Putra</option>
                                                 <option value="KU-18 Putri" {{ old('kategori') == 'KU-18 Putri' ? 'selected' : '' }}>KU-18 Putri</option>
-                                            </select>
+</select>
                                             <p class="text-[11px] text-gray-500 mt-1">*Otomatis dari Tgl Lahir & Jenis Kelamin.</p>
-                                        </div>
+</div>
                                         <div>
                                             <label class="block text-xs font-medium text-gray-700 mb-1">Posisi</label>
                                             <select name="posisi" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
@@ -182,37 +182,37 @@
                                                 <option value="Small Forward" {{ old('posisi') == 'Small Forward' ? 'selected' : '' }}>Small Forward</option>
                                                 <option value="Power Forward" {{ old('posisi') == 'Power Forward' ? 'selected' : '' }}>Power Forward</option>
                                                 <option value="Center" {{ old('posisi') == 'Center' ? 'selected' : '' }}>Center</option>
-                                            </select>
-                                        </div>
+</select>
+</div>
                                         <div>
                                             <label class="block text-xs font-medium text-gray-700 mb-1">Status <span class="text-red-500">*</span></label>
                                             <select name="status" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
                                                 <option value="Aktif" selected>Aktif</option>
                                                 <option value="Non-Aktif">Non-Aktif</option>
                                                 <option value="Keluar">Keluar</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
+</select>
+</div>
+</div>
+</div>
 
                                 {{-- TOMBOL AKSI --}}
                                 <div class="flex justify-end items-center gap-2 pt-2 border-t border-gray-100">
                                     <a href="{{ route('atlet.index') }}" class="h-9 px-4 bg-gray-100 border border-gray-300 rounded-lg font-semibold text-xs text-gray-700 uppercase tracking-wide hover:bg-gray-200 inline-flex items-center transition">
                                         Batal
-                                    </a>
+</a>
                                     <button type="submit" class="h-9 px-5 bg-blue-600 rounded-lg font-semibold text-xs text-white uppercase tracking-wide hover:bg-blue-700 shadow-sm inline-flex items-center transition">
                                         Simpan Data & Buat Akun
-                                    </button>
-                                </div>
+</button>
+</div>
 
-                            </div>
-                        </div>
-                    </form>
+</div>
+</div>
+</form>
 
-                </div>
-            </div>
-        </div>
-    </div>
+</div>
+</div>
+</div>
+</div>
 
     {{-- SCRIPT JAVASCRIPT --}}
     <script>
@@ -237,7 +237,7 @@
         // maka kita tidak perlu Javascript untuk menggabungkannya.
 
         // 2. Script Validasi Umur & Kategori (Logika Mas Kevin Tetap Ada)
-        // 2. ⚡ PERBAIKAN: Fungsi Hitung Kategori Reaktif (Tanggal Lahir + Jenis Kelamin)
+        // 2. PERBAIKAN: Fungsi Hitung Kategori Reaktif (Tanggal Lahir + Jenis Kelamin)
         function hitungKategoriOtomatis() {
             var tglLahirInput = document.getElementById('tanggal_lahir').value;
             var jkInput = document.querySelector('select[name="jenis_kelamin"]').value;
@@ -259,7 +259,7 @@
             if (dob > today) {
                 infoDiv.classList.remove('hidden');
                 infoDiv.className = "mt-2 text-sm p-2 bg-red-100 border border-red-300 rounded text-red-800";
-                infoDiv.innerHTML = '❌ <strong>Error:</strong> Tanggal lahir tidak boleh di masa depan.';
+                infoDiv.innerHTML = '<strong>Error:</strong> Tanggal lahir tidak boleh di masa depan.';
                 kategoriSelect.value = ""; 
                 return;
             }
@@ -279,12 +279,12 @@
 
             if (age < 5) {
                 kelasWarna = "bg-red-50 border border-red-200 text-red-800";
-                pesanHtml += '<br><span class="font-bold">⛔ Belum Cukup Umur (Minimal 5 Tahun).</span>';
+                pesanHtml += '<br><span class="font-bold">Belum Cukup Umur (Minimal 5 Tahun).</span>';
                 kategoriSelect.value = ""; 
             } 
             else if (age > 18) {
                 kelasWarna = "bg-red-50 border border-red-200 text-red-800";
-                pesanHtml += '<br><span class="font-bold">⛔ Usia Melebihi Batas Akademi (Maksimal 18 Tahun).</span>';
+                pesanHtml += '<br><span class="font-bold">Usia Melebihi Batas Akademi (Maksimal 18 Tahun).</span>';
                 kategoriSelect.value = ""; 
             }
             else {
@@ -301,7 +301,7 @@
                 var nilaiFinal = kuBase + " " + genderSuffix;
                 kategoriSelect.value = nilaiFinal;
 
-                pesanHtml += '<br><span class="text-green-700 font-bold">✅ Rekomendasi Sistem: Masuk ' + nilaiFinal + '</span>';
+                pesanHtml += '<br><span class="text-green-700 font-bold">Rekomendasi Sistem: Masuk ' + nilaiFinal + '</span>';
             }
 
             infoDiv.className = "mt-2 text-sm p-2 rounded " + kelasWarna;
@@ -309,11 +309,11 @@
             infoDiv.classList.remove('hidden');
         }
 
-        // ⚡ PASANG DI KEDUA ELEMENT: Biar saling memicu update secara real-time
+        // PASANG DI KEDUA ELEMENT: Biar saling memicu update secara real-time
         document.getElementById('tanggal_lahir').addEventListener('change', hitungKategoriOtomatis);
         document.querySelector('select[name="jenis_kelamin"]').addEventListener('change', hitungKategoriOtomatis);
 
-    </script>
+</script>
 
     {{-- TAMBAHKAN SCRIPT JQUERY UNTUK AJAX --}}
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -366,5 +366,5 @@
                 }
             });
         });
-    </script>
+</script>
 </x-app-layout>

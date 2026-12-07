@@ -11,7 +11,16 @@ class MasterMateriController extends Controller
     // 1. Tampilkan semua daftar materi
     public function index(Request $request)
     {
-        $materis = MasterMateri::orderBy('kategori', 'asc')
+        $query = MasterMateri::query();
+
+        if ($request->filled('search')) {
+            $query->where('judul_materi', 'like', '%' . $request->search . '%');
+        }
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->kategori);
+        }
+
+        $materis = $query->orderBy('kategori', 'asc')
             ->orderBy('pertemuan_ke', 'asc')
             ->paginate($this->adaptivePerPage($request))
             ->withQueryString();
@@ -70,6 +79,19 @@ class MasterMateriController extends Controller
 
         return redirect()->route('master-materi.index')
             ->with('success', 'Data silabus berhasil dihapus.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:master_materis,id'],
+        ])['ids'];
+
+        $count = MasterMateri::whereIn('id', $ids)->delete();
+
+        return redirect()->route('master-materi.index')
+            ->with('success', "{$count} data silabus berhasil dihapus.");
     }
 
     // --- FUNGSI KHUSUS UNTUK AJAX ---

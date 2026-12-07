@@ -23,7 +23,7 @@
         
         .footer { margin-top: 40px; text-align: right; }
         .ttd-area { margin-top: 60px; margin-right: 30px; }
-    </style>
+</style>
 </head>
 <body>
 
@@ -31,12 +31,12 @@
         <h1>Jethree Basketball Academy</h1>
         <p>Laporan Pemasukan Keuangan</p>
         <p>Periode: {{ $bulan ? DateTime::createFromFormat('!m', $bulan)->format('F') : 'Semua Bulan' }} {{ $tahun }}</p>
-    </div>
+</div>
 
     <div class="meta">
         <strong>Dicetak Oleh:</strong> {{ Auth::user()->name }} <br>
         <strong>Tanggal Cetak:</strong> {{ date('d F Y') }}
-    </div>
+</div>
 
     <table>
         <thead>
@@ -47,43 +47,43 @@
                 <th width="15%">Kategori</th>
                 <th width="20%">Keterangan (Bulan)</th>
                 <th width="20%">Nominal</th>
-            </tr>
-        </thead>
+</tr>
+</thead>
         <tbody>
             @forelse($laporan as $index => $item)
                 <tr>
                     <td class="text-center">{{ $index + 1 }}</td>
-                    {{-- 💡 Opsional Peningkatan: Menggunakan kolom tanggal_lunas real agar lebih akurat --}}
+                    {{-- Opsional Peningkatan: Menggunakan kolom tanggal_lunas real agar lebih akurat --}}
                     <td class="text-center">{{ $item->tanggal_lunas ? \Carbon\Carbon::parse($item->tanggal_lunas)->format('d/m/Y') : $item->updated_at->format('d/m/Y') }}</td>
                     <td>{{ $item->atlet->nama_lengkap ?? ($item->atlet->user->name ?? '-') }}</td>
                     
-                    {{-- 💡 Perbaikan Utama: Ubah kategori_umur menjadi kategori sesuai kolom DB SQLyog --}}
+                    {{-- Perbaikan Utama: Ubah kategori_umur menjadi kategori sesuai kolom DB SQLyog --}}
                     <td class="text-center">{{ $item->atlet->kategori ?? '-' }}</td>
                     
                     <td>SPP {{ $item->bulan }} {{ $item->tahun }}</td>
                     <td class="text-right">Rp {{ number_format($item->nominal, 0, ',', '.') }}</td>
-                </tr>
+</tr>
             @empty
                 <tr>
                     <td colspan="6" class="text-center">Tidak ada data pemasukan pada periode ini.</td>
-                </tr>
+</tr>
             @endforelse
-        </tbody>
+</tbody>
         <tfoot>
             <tr class="total-row">
                 <td colspan="5" class="text-right">TOTAL PEMASUKAN</td>
                 <td class="text-right">Rp {{ number_format($total, 0, ',', '.') }}</td>
-            </tr>
-        </tfoot>
-    </table>
+</tr>
+</tfoot>
+</table>
 
     <div class="footer">
         <p>Kediri, {{ date('d F Y') }}</p>
         <p>Mengetahui,</p>
         <div class="ttd-area">
             ( Admin Keuangan )
-        </div>
-    </div>
+</div>
+</div>
 
 </body>
 </html>

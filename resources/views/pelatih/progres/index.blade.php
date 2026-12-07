@@ -3,9 +3,9 @@
 
         @if(session('success'))
             <div class="mb-4 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-sm flex justify-between items-center">
-                <p class="font-bold">✅ {{ session('success') }}</p>
+                <p class="font-bold">{{ session('success') }}</p>
                 <button onclick="this.parentElement.remove()" class="text-green-600 hover:text-green-800">&times;</button>
-            </div>
+</div>
         @endif
 
         <div class="bg-white border border-gray-200 rounded-xl shadow-sm flex flex-col h-full overflow-hidden">
@@ -17,7 +17,7 @@
                     {{-- Judul (Hanya muncul di desktop biar rapi) --}}
                     <div class="hidden md:block mr-2">
                         <h3 class="font-bold text-gray-800 text-sm">Filter Atlet</h3>
-                    </div>
+</div>
 
                     {{-- 1. Filter Kategori --}}
                     <div class="w-full md:w-40">
@@ -29,34 +29,32 @@
                             <option value="KU-14" {{ request('kategori') == 'KU-14' ? 'selected' : '' }}>KU-14</option>
                             <option value="KU-16" {{ request('kategori') == 'KU-16' ? 'selected' : '' }}>KU-16</option>
                             <option value="KU-18" {{ request('kategori') == 'KU-18' ? 'selected' : '' }}>KU-18</option>
-                        </select>
-                    </div>
+</select>
+</div>
 
-                    {{-- 2. Pencarian Nama --}}
-                    <div class="w-full md:w-64">
+                    {{-- 2. Pencarian Nama + Kaca Lup + Reset --}}
+                    <div class="w-full md:w-72">
                         <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Cari Atlet</label>
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Nama atlet..."
-                               class="w-full h-9 rounded-lg border-gray-300 text-xs focus:ring-green-500 focus:border-green-500 shadow-sm">
-                    </div>
-
-                    {{-- 3. Tombol Aksi --}}
-                    <div class="flex gap-2 w-full md:w-auto">
-                        <button type="submit" class="flex-1 md:flex-none h-9 px-6 bg-gray-800 hover:bg-gray-900 text-white text-xs font-bold rounded-lg transition shadow-md">
-                            Cari
-                        </button>
-                        @if(request('search') || request('kategori'))
-                            <a href="{{ route('pelatih.progres.index') }}" class="h-9 px-4 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold rounded-lg flex items-center transition">
-                                Reset
+                        <div class="flex items-center h-9 rounded-lg border border-gray-300 bg-white shadow-sm overflow-hidden focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-500">
+                            <input type="text" name="search" value="{{ request('search') }}" placeholder="Nama atlet..."
+                                class="flex-1 min-w-[100px] h-full border-0 focus:ring-0 text-xs px-2.5 placeholder-gray-400">
+                            <button type="submit" title="Cari" aria-label="Cari"
+                                class="h-full px-2.5 bg-gray-800 hover:bg-gray-900 text-white transition inline-flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            </button>
+                            <a href="{{ route('pelatih.progres.index') }}" title="Reset Filter"
+                                class="h-full px-2.5 bg-red-50 hover:bg-red-100 text-red-600 border-l border-gray-200 text-xs font-semibold transition inline-flex items-center justify-center shrink-0">
+                                RESET
                             </a>
-                        @endif
+                        </div>
                     </div>
-                </form>
-            </div>
+</form>
+</div>
 
                 <div class="hidden md:block">
                     <h3 class="font-bold text-gray-800 text-lg">Daftar Atlet Binaan</h3>
                     <p class="text-xs text-gray-500">Pilih atlet untuk mengisi rapor</p>
-                </div>
+</div>
 
                 <form action="{{ route('pelatih.progres.index') }}" method="GET" class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
 
@@ -67,27 +65,22 @@
                         <option value="KU-14" {{ request('kategori') == 'KU-14' ? 'selected' : '' }}>KU-14</option>
                         <option value="KU-16" {{ request('kategori') == 'KU-16' ? 'selected' : '' }}>KU-16</option>
                         <option value="KU-18" {{ request('kategori') == 'KU-18' ? 'selected' : '' }}>KU-18</option>
-                    </select>
+</select>
 
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                        </div>
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atlet"
-                               class="pl-10 rounded-lg border-gray-300 text-sm focus:ring-green-500 focus:border-green-500 w-full sm:w-64">
-                    </div>
-
-                    <button type="submit" class="bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-bold transition shadow-sm">
-                        Cari
-                    </button>
-
-                    @if(request('search') || request('kategori'))
-                        <a href="{{ route('pelatih.progres.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 rounded-lg text-sm font-bold text-center transition">
-                            Reset
+                    <div class="flex items-center h-9 rounded-lg border border-gray-300 bg-white shadow-sm overflow-hidden focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-500 w-full sm:w-72">
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atlet..."
+                            class="flex-1 min-w-[100px] h-full border-0 focus:ring-0 text-sm px-2.5 placeholder-gray-400">
+                        <button type="submit" title="Cari" aria-label="Cari"
+                            class="h-full px-2.5 bg-gray-800 hover:bg-gray-900 text-white transition inline-flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </button>
+                        <a href="{{ route('pelatih.progres.index') }}" title="Reset Filter"
+                            class="h-full px-2.5 bg-red-50 hover:bg-red-100 text-red-600 border-l border-gray-200 text-xs font-semibold transition inline-flex items-center justify-center shrink-0">
+                            RESET
                         </a>
-                    @endif
-                </form>
-            </div>
+                    </div>
+</form>
+</div>
 
             {{-- TABEL --}}
             <div class="flex-1 overflow-y-auto">
@@ -99,8 +92,8 @@
                             <th class="px-6 py-3">Kategori</th>
                             <th class="px-6 py-3">Posisi</th>
                             <th class="px-6 py-3 text-center w-40">Aksi</th>
-                        </tr>
-                    </thead>
+</tr>
+</thead>
                     <tbody class="divide-y divide-gray-100 bg-white">
                         @forelse($atlets as $index => $atlet)
                             @php
@@ -117,45 +110,44 @@
 
                                 <td class="px-6 py-3 text-center font-medium text-gray-900">
                                     {{ $atlets->firstItem() + $index }}
-                                </td>
+</td>
 
                                 <td class="px-6 py-3">
                                     <div class="font-bold text-gray-800">{{ $atlet->nama_lengkap }}</div>
                                     <div class="text-xs text-gray-400">Gender: {{ $atlet->jenis_kelamin }}</div>
-                                </td>
+</td>
 
                                 <td class="px-6 py-3">
                                     <span class="inline-block {{ $warnaKU['bg'] }} {{ $warnaKU['text'] }} text-xs font-bold px-2 py-1 rounded">
                                         {{ $atlet->kategori }}
-                                    </span>
-                                </td>
+</span>
+</td>
 
                                 <td class="px-6 py-3 text-gray-600">
                                     {{ $atlet->posisi ?? 'Belum Ditentukan' }}
-                                </td>
+</td>
 
                                 <td class="px-6 py-3 text-center">
                                     <a href="{{ route('pelatih.progres.create', $atlet->id) }}"
                                        class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition shadow-md transform hover:scale-105">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                                         Rapor
-                                    </a>
-                                </td>
-                            </tr>
+</a>
+</td>
+</tr>
                         @empty
                             <tr>
                                 <td colspan="5" class="px-6 py-12 text-center text-gray-400">
                                     <div class="flex flex-col items-center gap-2">
-                                        <span class="text-4xl">📭</span>
-                                        <p class="font-semibold">Atlet tidak ditemukan.</p>
+<p class="font-semibold">Atlet tidak ditemukan.</p>
                                         <p class="text-sm">Coba ubah kata kunci pencarian atau filter.</p>
-                                    </div>
-                                </td>
-                            </tr>
+</div>
+</td>
+</tr>
                         @endforelse
-                    </tbody>
-                </table>
-            </div>
+</tbody>
+</table>
+</div>
 
             {{-- FOOTER PAGINATION (Sudah Diperbarui) --}}
             <div class="px-5 py-3 border-t border-gray-100 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -163,7 +155,7 @@
                     Menampilkan <span class="font-semibold text-gray-700">{{ $atlets->firstItem() ?? 0 }}</span> -
                     <span class="font-semibold text-gray-700">{{ $atlets->lastItem() ?? 0 }}</span>
                     dari <span class="font-semibold text-gray-700">{{ $atlets->total() }}</span> data
-                </p>
+</p>
 
                 <div class="flex items-center gap-1">
                     {{-- Tombol Sebelumnya (Prev) --}}
@@ -212,9 +204,9 @@
                     @else
                         <span class="px-3 py-1.5 text-xs text-gray-300 bg-white border border-gray-200 rounded-lg cursor-not-allowed">&raquo;</span>
                     @endif
-                </div>
-            </div>
+</div>
+</div>
 
-        </div>
-    </div>
+</div>
+</div>
 </x-app-layout>

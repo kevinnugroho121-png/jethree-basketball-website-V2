@@ -6,9 +6,9 @@
                 {{-- Info Bar Ringkas --}}
                 <div class="bg-blue-50/80 border-b border-blue-100 px-3 py-2 flex items-center justify-between gap-2">
                     <p class="text-xs sm:text-sm text-blue-800">
-                        📋 Silakan pilih jadwal latihan di bawah ini untuk mulai mengisi <strong>Absensi &amp; Nilai</strong> atlet.
-                    </p>
-                </div>
+                        Silakan pilih jadwal latihan di bawah ini untuk mulai mengisi <strong>Absensi &amp; Nilai</strong> atlet.
+</p>
+</div>
 
                 {{-- Tabel --}}
                 <div class="overflow-x-auto">
@@ -18,12 +18,15 @@
                                 <th class="px-2.5 py-2.5 text-center font-semibold w-10">No</th>
                                 <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Tanggal</th>
                                 <th class="px-2.5 py-2.5 text-center font-semibold whitespace-nowrap">Jam</th>
-                                <th class="px-2.5 py-2.5 text-center font-semibold whitespace-nowrap">Kategori</th>
+                                <th class="px-2.5 py-2.5 text-center font-semibold whitespace-nowrap">
+                                    <x-col-filter label="Kategori" param="kategori" route="absensi.index" allLabel="Semua Kategori" width="w-36"
+                                        :options="['KU-10' => 'KU-10', 'KU-12' => 'KU-12', 'KU-14' => 'KU-14', 'KU-16' => 'KU-16', 'KU-18' => 'KU-18']" />
+                                </th>
                                 <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Materi</th>
                                 <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Lokasi</th>
                                 <th class="px-2.5 py-2.5 text-center font-semibold w-28 whitespace-nowrap">Aksi</th>
-                            </tr>
-                        </thead>
+</tr>
+</thead>
                             <tbody class="divide-y divide-gray-100">
                                 @forelse($jadwals as $index => $jadwal)
                                     @php
@@ -43,51 +46,50 @@
 
                                         <td class="px-2.5 py-2.5 text-center text-sm text-gray-500 font-medium tabular-nums">
                                             {{ ($jadwals->firstItem() ?? 1) + $index }}
-                                        </td>
+</td>
 
                                         <td class="px-3 py-2.5 text-sm font-semibold text-gray-900 whitespace-nowrap tabular-nums">
                                             {{ \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('D, d M Y') }}
-                                        </td>
+</td>
 
                                         <td class="px-2.5 py-2.5 text-center whitespace-nowrap">
                                             <span class="inline-block text-xs text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-100 tabular-nums">
                                                 {{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }}
-                                            </span>
-                                        </td>
+</span>
+</td>
 
                                         <td class="px-2.5 py-2.5 text-center whitespace-nowrap">
                                             <span class="inline-block {{ $warnaKU['bg'] }} {{ $warnaKU['text'] }} text-xs font-semibold px-2 py-1 rounded whitespace-nowrap">
                                                 {{ $jadwal->kategori }}
-                                            </span>
-                                        </td>
+</span>
+</td>
 
                                         <td class="px-3 py-2.5 text-sm text-gray-700 whitespace-nowrap max-w-[220px] truncate" title="{{ $jadwal->materi ?? '-' }}">
                                             {{ $jadwal->materi ?? '-' }}
-                                        </td>
+</td>
 
                                         <td class="px-3 py-2.5 text-sm text-gray-600 whitespace-nowrap max-w-[220px] truncate" title="{{ $jadwal->lokasi }}">
                                             {{ $jadwal->lokasi }}
-                                        </td>
+</td>
 
                                         <td class="px-2.5 py-2.5 text-center whitespace-nowrap">
                                             <a href="{{ $route }}" class="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold rounded-lg transition shadow-sm whitespace-nowrap">
                                                 INPUT ABSEN
-                                            </a>
-                                        </td>
-                                    </tr>
+</a>
+</td>
+</tr>
                                 @empty
                                     <tr>
                                         <td colspan="7" class="px-6 py-10 text-center text-gray-400">
                                             <div class="flex flex-col items-center gap-2">
-                                                <span class="text-4xl">📭</span>
-                                                <p class="font-medium">Belum ada jadwal latihan.</p>
-                                            </div>
-                                        </td>
-                                    </tr>
+<p class="font-medium">Belum ada jadwal latihan.</p>
+</div>
+</td>
+</tr>
                                 @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+</tbody>
+</table>
+</div>
 
                     {{-- Pagination --}}
                     <div class="px-4 py-3 border-t border-gray-100 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -95,7 +97,7 @@
                             Menampilkan <span class="font-semibold text-gray-700">{{ $jadwals->firstItem() ?? 0 }}</span> -
                             <span class="font-semibold text-gray-700">{{ $jadwals->lastItem() ?? 0 }}</span>
                             dari <span class="font-semibold text-gray-700">{{ $jadwals->total() }}</span> data
-                        </p>
+</p>
 
                         <div class="flex items-center gap-1">
                             @if ($jadwals->onFirstPage())
@@ -129,9 +131,9 @@
                             @else
                                 <span class="px-3 py-1.5 text-xs text-gray-300 bg-white border border-gray-200 rounded-lg cursor-not-allowed">&raquo;</span>
                             @endif
-                        </div>
-                    </div>
-            </div>
-        </div>
-    </div>
+</div>
+</div>
+</div>
+</div>
+</div>
 </x-app-layout>

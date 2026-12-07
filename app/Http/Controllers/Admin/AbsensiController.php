@@ -15,8 +15,13 @@ class AbsensiController extends Controller
      */
     public function index(Request $request)
     {
-        $jadwals = Jadwal::with('pelatih')
-            ->orderBy('tanggal', 'desc')
+        $query = Jadwal::with('pelatih');
+
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->kategori);
+        }
+
+        $jadwals = $query->orderBy('tanggal', 'desc')
             ->paginate($this->adaptivePerPage($request))
             ->withQueryString(); 
 

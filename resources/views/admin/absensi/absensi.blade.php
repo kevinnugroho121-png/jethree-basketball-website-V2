@@ -2,8 +2,8 @@
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             Input Penilaian & Absensi
-        </h2>
-    </x-slot>
+</h2>
+</x-slot>
 
     {{-- CSS TAMBAHAN --}}
     <style>
@@ -23,7 +23,7 @@
         
         .disabled { opacity: 0.6; cursor: not-allowed !important; pointer-events: none; }
         .bg-disabled { background-color: #f3f4f6; color: #9ca3af; }
-    </style>
+</style>
 
     @php
         $userRole = Auth::user()->role;
@@ -59,18 +59,18 @@
                     <div class="bg-blue-600 text-white font-bold p-3 rounded text-center min-w-[80px]">
                         <span class="text-xs block uppercase">Kategori</span>
                         <span class="text-xl">{{ $jadwal->kategori }}</span>
-                    </div>
+</div>
                     <div>
                         <h3 class="text-lg font-bold text-gray-800">
                             {{ \Carbon\Carbon::parse($jadwal->tanggal)->isoFormat('dddd, D MMMM Y') }}
-                        </h3>
+</h3>
                         <div class="text-gray-600 text-sm mt-1 flex flex-wrap gap-4">
-                            <span class="flex items-center gap-1">⏰ {{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }}</span>
-                            <span class="flex items-center gap-1">📍 {{ $jadwal->lokasi }}</span>
-                            <span class="flex items-center gap-1">👤 Coach: {{ $jadwal->pelatih->nama_lengkap ?? 'Tanpa Pelatih' }}</span>
-                        </div>
-                    </div>
-                </div>
+                            <span class="flex items-center gap-1">{{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }}</span>
+                            <span class="flex items-center gap-1">{{ $jadwal->lokasi }}</span>
+                            <span class="flex items-center gap-1">Coach: {{ $jadwal->pelatih->nama_lengkap ?? 'Tanpa Pelatih' }}</span>
+</div>
+</div>
+</div>
 
                 <div>
                     {{-- Indikator Status Absensi --}}
@@ -78,15 +78,15 @@
                         <div class="px-4 py-2 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 text-sm font-bold flex items-center gap-2">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
                             DATA TERKUNCI
-                        </div>
+</div>
                     @else
                         <div class="px-4 py-2 bg-yellow-100 text-yellow-800 rounded-lg border border-yellow-200 text-sm font-bold flex items-center gap-2">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             MODE PENGISIAN
-                        </div>
+</div>
                     @endif
-                </div>
-            </div>
+</div>
+</div>
 
             {{-- NOTIFIKASI PERINGATAN MASA TENGGANG --}}
             @if($isPelatih)
@@ -96,16 +96,16 @@
                         <div>
                             <strong class="block text-base">WAKTU HABIS!</strong> 
                             Anda telah melewati batas 7 hari masa pengisian. Akses ini telah dikunci oleh sistem. Silakan hubungi Admin jika ingin melakukan pengisian susulan.
-                        </div>
-                    </div>
+</div>
+</div>
                 @elseif(!$sudahDiabsen && $selisihHari >= 0)
                     <div class="mb-6 px-5 py-4 bg-orange-50 text-orange-800 rounded-lg border-l-4 border-orange-500 text-sm flex items-center gap-3 shadow-sm">
                         <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <div>
                             <strong class="block text-base">Peringatan Masa Tenggang!</strong> 
                             Batas waktu pengisian sisa <b>{{ $sisaHari }} hari</b> lagi. Pastikan Anda menyimpan data absensi sebelum sistem menguncinya otomatis.
-                        </div>
-                    </div>
+</div>
+</div>
                 @endif
             @endif
 
@@ -113,7 +113,7 @@
                 <div class="mb-6 px-5 py-3 bg-blue-50 text-blue-800 rounded-lg border border-blue-200 text-sm flex items-center gap-2 shadow-sm">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <strong>God Mode:</strong> Jadwal ini sudah expired untuk pelatih, namun Anda dapat mengubahnya sebagai Admin.
-                </div>
+</div>
             @endif
 
             <form action="{{ $actionUrl }}" method="POST" id="absensiForm">
@@ -128,9 +128,9 @@
                             <button type="button" onclick="setAllPresent()" class="w-full md:w-auto px-4 py-2 bg-green-600 text-white text-sm font-bold rounded hover:bg-green-700 transition flex items-center justify-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                 Set Semua Hadir
-                            </button>
+</button>
                         @endif
-                    </div>
+</div>
 
                     {{-- TABLE --}}
                     <div class="overflow-x-auto">
@@ -145,8 +145,8 @@
                                     <th class="px-2 py-3 text-center bg-indigo-900 w-20 text-white" title="Wajib diisi jika Hadir">Shoot*</th>
                                     <th class="px-2 py-3 text-center bg-yellow-600 text-black w-20 text-white" title="Wajib diisi jika Hadir">IQ/ATT*</th>
                                     <th class="px-4 py-3 min-w-[200px]">Catatan Coach</th>
-                                </tr>
-                            </thead>
+</tr>
+</thead>
                             <tbody id="atletTable">
                                 @forelse($atlets as $index => $atlet)
                                     @php
@@ -161,10 +161,10 @@
                                             
                                             @if($old)
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-800 mt-1 uppercase border border-green-200">
-                                                    ✓ Terabsen
-                                                </span>
+                                                    Terabsen
+</span>
                                             @endif
-                                        </td>
+</td>
                                         
                                         <td class="px-4 py-4">
                                             <div class="flex justify-center gap-1">
@@ -178,78 +178,78 @@
                                                                {{ $isLocked ? 'disabled' : '' }}
                                                                onchange="toggleInputs({{ $atlet->id }}, '{{ $s }}')">
                                                         <div class="radio-label {{ $isLocked ? 'disabled' : '' }}">{{ $s }}</div>
-                                                    </label>
+</label>
                                                 @endforeach
-                                            </div>
-                                        </td>
+</div>
+</td>
 
                                         <td class="px-2 py-4">
                                             <input type="number" name="data[{{ $atlet->id }}][dribble]" value="{{ $old->nilai_dribble ?? '' }}" 
                                                    min="0" max="100" class="w-full text-center text-xs border-gray-300 rounded bg-indigo-50 p-1 score-input {{ $isLocked ? 'bg-disabled' : '' }}" 
                                                    placeholder="-" {{ $isLocked ? 'readonly' : '' }}>
-                                        </td>
+</td>
                                         <td class="px-2 py-4">
                                             <input type="number" name="data[{{ $atlet->id }}][pass]" value="{{ $old->nilai_pass ?? '' }}" 
                                                    min="0" max="100" class="w-full text-center text-xs border-gray-300 rounded bg-indigo-50 p-1 score-input {{ $isLocked ? 'bg-disabled' : '' }}" 
                                                    placeholder="-" {{ $isLocked ? 'readonly' : '' }}>
-                                        </td>
+</td>
                                         <td class="px-2 py-4">
                                             <input type="number" name="data[{{ $atlet->id }}][shoot]" value="{{ $old->nilai_shoot ?? '' }}" 
                                                    min="0" max="100" class="w-full text-center text-xs border-gray-300 rounded bg-indigo-50 p-1 score-input {{ $isLocked ? 'bg-disabled' : '' }}" 
                                                    placeholder="-" {{ $isLocked ? 'readonly' : '' }}>
-                                        </td>
+</td>
                                         <td class="px-2 py-4">
                                             <input type="number" name="data[{{ $atlet->id }}][iq]" value="{{ $old->nilai_iq ?? '' }}" 
                                                    min="0" max="100" class="w-full text-center text-xs border-gray-300 rounded bg-yellow-50 p-1 score-input {{ $isLocked ? 'bg-disabled' : '' }}" 
                                                    placeholder="-" {{ $isLocked ? 'readonly' : '' }}>
-                                        </td>
+</td>
                                         
                                         <td class="px-4 py-4">
                                             <input type="text" name="data[{{ $atlet->id }}][catatan]" value="{{ $old->catatan ?? '' }}" 
                                                    class="w-full text-xs border-gray-300 rounded {{ $isLocked ? 'bg-disabled' : '' }}" 
                                                    placeholder="Evaluasi..." {{ $isLocked ? 'readonly' : '' }}>
-                                        </td>
-                                    </tr>
+</td>
+</tr>
                                 @empty
                                     <tr><td colspan="8" class="text-center py-8 text-gray-500">Tidak ada atlet di kategori ini.</td></tr>
                                 @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+</tbody>
+</table>
+</div>
 
                     {{-- FOOTER TOMBOL --}}
                     <div class="p-4 bg-gray-50 border-t border-gray-200 flex justify-end gap-3 sticky bottom-0 z-10">
                         <a href="{{ $cancelUrl }}" class="px-5 py-2.5 bg-white text-gray-700 font-medium rounded border border-gray-300 hover:bg-gray-100 transition">
                             Kembali
-                        </a>
+</a>
                         
                         @if($isLocked)
                             @if($isPelatih && $isExpired)
                                 {{-- JIKA PELATIH DAN SUDAH EXPIRED, TOMBOL EDIT DIHILANGKAN --}}
                                 <span class="px-5 py-2.5 bg-gray-200 text-gray-500 font-bold rounded cursor-not-allowed border border-gray-300">
-                                    🔒 AKSES DITUTUP
-                                </span>
+                                    AKSES DITUTUP
+</span>
                             @else
                                 {{-- TOMBOL EDIT (Hanya Muncul Jika Terkunci Normal / Admin) --}}
                                 <a href="?edit=true" class="px-5 py-2.5 bg-blue-600 text-white font-bold rounded shadow-md hover:bg-blue-700 transition flex items-center gap-2">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                    </svg>
+</svg>
                                     EDIT DATA ABSENSI
-                                </a>
+</a>
                             @endif
                         @else
                             {{-- TOMBOL SIMPAN --}}
                             <button type="submit" class="px-5 py-2.5 bg-indigo-700 text-white font-bold rounded shadow-md hover:bg-indigo-800 transition flex items-center gap-2">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                                 {{ $isEditMode ? 'SIMPAN PERUBAHAN' : 'SIMPAN DATA' }}
-                            </button>
+</button>
                         @endif
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+</div>
+</div>
+</form>
+</div>
+</div>
 
     {{-- SCRIPTS --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -314,5 +314,5 @@
         @if(session('error'))
             Swal.fire({ icon: 'error', title: 'Gagal!', text: "{{ session('error') }}" });
         @endif
-    </script>
+</script>
 </x-app-layout>

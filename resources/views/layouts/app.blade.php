@@ -23,7 +23,7 @@
                     document.documentElement.classList.add('sidebar-collapsed');
                 }
             })();
-        </script>
+</script>
 
         {{-- [LIBRARY] SweetAlert2 (defer agar tidak memblokir render awal) --}}
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
@@ -151,8 +151,8 @@
                 background: #cbd5e1;
                 border-radius: 9999px;
             }
-        </style>
-    </head>
+</style>
+</head>
     
     <body class="antialiased text-slate-800">
         
@@ -179,16 +179,16 @@
                     @if (isset($header))
                         <div class="mb-3">
                             {{ $header }}
-                        </div>
+</div>
                     @endif
 
                     {{-- Render Konten --}}
                     {{ $slot ?? '' }}
                     @yield('content')
                     
-                </main>
-            </div>
-        </div>
+</main>
+</div>
+</div>
 
         {{-- GLOBAL PRE-PAINT SCROLL RESTORATION (Semua role, menu, tabel, & kontainer scroll) --}}
         <script>
@@ -308,7 +308,7 @@
                     resizeTimer = setTimeout(syncPerPage, 250);
                 });
             })();
-        </script>
+</script>
 
         {{-- ========================================================== --}}
         {{-- LOGIC POP-UP NOTIFIKASI OTOMATIS (TETAP AMAN) --}}
@@ -351,7 +351,7 @@
                             }
                         });
                     });
-                </script>
+</script>
             @endif
         @endauth
 
@@ -360,27 +360,27 @@
             <div class="bg-white w-full max-w-5xl h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-gray-200">
                 <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between gap-3 shrink-0">
                     <div class="flex items-center gap-2 min-w-0">
-                        <span class="text-red-600 font-bold text-base">📄</span>
+                        <span class="text-red-600 font-bold text-base"></span>
                         <h3 id="pdfPreviewTitle" class="text-sm font-bold text-gray-800 truncate">Preview Biodata PDF</h3>
-                    </div>
+</div>
                     <div class="flex items-center gap-2 shrink-0">
                         <button id="pdfDownloadBtn" type="button" onclick="savePdfWithDialog()" class="h-8 px-3.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition shadow-sm">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                             Download PDF
-                        </button>
+</button>
                         <button type="button" onclick="closePdfPreview()" class="h-8 px-3.5 bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 text-xs font-semibold rounded-lg transition">
                             Tutup
-                        </button>
-                    </div>
-                </div>
+</button>
+</div>
+</div>
                 <div class="relative flex-1 bg-gray-100 min-h-0">
                     <div id="pdfPreviewLoading" class="absolute inset-0 flex items-center justify-center text-sm font-medium text-gray-500">
                         Memuat preview PDF...
-                    </div>
+</div>
                     <iframe id="pdfPreviewFrame" src="" class="relative z-10 w-full h-full border-0" onload="document.getElementById('pdfPreviewLoading').classList.add('hidden')"></iframe>
-                </div>
-            </div>
-        </div>
+</div>
+</div>
+</div>
 
         <script>
             window._currentPdfUrl = '';
@@ -450,7 +450,7 @@
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') window.closePdfPreview();
             });
-        </script>
+</script>
 
-    </body>
+</body>
 </html>

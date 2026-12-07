@@ -15,8 +15,20 @@ class NotifikasiController extends Controller
      */
     public function index(Request $request)
     {
-        $notifikasis = Notifikasi::with('user')
-            ->orderBy('created_at', 'desc')
+        $query = Notifikasi::with(['user', 'sender']);
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('judul', 'like', "%{$s}%")
+                  ->orWhere('pesan', 'like', "%{$s}%");
+            });
+        }
+        if ($request->filled('is_read') && in_array($request->is_read, ['0', '1'], true)) {
+            $query->where('is_read', (int) $request->is_read);
+        }
+
+        $notifikasis = $query->orderBy('created_at', 'desc')
             ->paginate($this->adaptivePerPage($request))
             ->withQueryString();
         return view('admin.notifikasi.index', compact('notifikasis'));
@@ -148,6 +160,19 @@ class NotifikasiController extends Controller
         
         return redirect()->route('notifikasi.index')
             ->with('success', 'Notifikasi berhasil dihapus.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:notifikasis,id'],
+        ])['ids'];
+
+        $count = Notifikasi::whereIn('id', $ids)->delete();
+
+        return redirect()->route('notifikasi.index')
+            ->with('success', "{$count} riwayat pengumuman berhasil dihapus.");
     }
     
     // CATATAN: Fitur Edit/Update ditiadakan untuk pengumuman Broadcast 

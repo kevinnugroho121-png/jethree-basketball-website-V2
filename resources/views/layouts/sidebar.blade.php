@@ -17,7 +17,7 @@
     {{-- =================================== --}}
     {{-- HEADER: LOGO & HAMBURGER TOGGLE --}}
     {{-- =================================== --}}
-    <div class="h-20 flex items-center justify-between bg-white px-4 shrink-0 mb-2">
+    <div class="h-14 flex items-center justify-between bg-white px-4 border-b border-gray-100 shrink-0 mb-1.5">
         
         {{-- Brand & Logo --}}
         <a href="{{ route('dashboard') }}" class="flex items-center gap-2 overflow-hidden whitespace-nowrap transition-all" 
@@ -25,12 +25,12 @@
             
             {{-- Logo --}}
             <img src="{{ asset('images/logo_j3.png') }}" alt="Logo" class="object-contain transition-all duration-300"
-                 :class="sidebarOpen ? 'w-8 h-8' : 'w-9 h-9'">
+                 :class="sidebarOpen ? 'w-7 h-7' : 'w-8 h-8'">
             
             {{-- Teks App --}}
             <div x-show="sidebarOpen" class="transition-opacity duration-300 flex flex-col">
-                <span class="font-bold text-lg text-gray-800 tracking-tight leading-none">
-                    J3 <span class="text-green-600"> App</span>
+                <span class="font-bold text-base text-gray-800 tracking-tight leading-none">
+                    J3 <span class="text-green-600">App</span>
                 </span>
             </div>
         </a>
@@ -38,7 +38,7 @@
         {{-- Tombol Hamburger (Strip 3) --}}
         <button x-show="sidebarOpen" @click="toggleSidebar()" 
                 class="p-1.5 rounded-md text-gray-400 hover:bg-green-50 hover:text-green-600 transition focus:outline-none">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
         </button>
@@ -46,9 +46,9 @@
 
     {{-- Tombol Pembuka (Saat Sidebar Tertutup) --}}
     <button x-show="!sidebarOpen" @click="toggleSidebar()" 
-            class="mx-auto w-10 h-10 flex items-center justify-center text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition mb-4"
+            class="mx-auto w-10 h-10 flex items-center justify-center text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition mb-2"
             title="Buka Menu">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
     </button>
@@ -57,7 +57,7 @@
     {{-- =================================== --}}
     {{-- MENU SIDEBAR (SCROLLABLE) --}}
     {{-- =================================== --}}
-    <div id="j3-sidebar-scroll" class="flex-1 overflow-y-auto overflow-x-hidden bg-white px-3 space-y-1.5 pb-6">
+    <div id="j3-sidebar-scroll" class="flex-1 overflow-y-auto overflow-x-hidden bg-white px-2.5 space-y-1 pb-2">
 
         {{-- =================================== --}}
         {{-- 1. MENU KHUSUS ADMIN --}}
@@ -66,124 +66,124 @@
             
             {{-- Dashboard --}}
             <a href="{{ route('admin.dashboard') }}" 
-               class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
+               class="flex items-center w-full py-2 px-3 rounded-lg border transition-all duration-150 group
                       {{ request()->routeIs('admin.dashboard') 
-                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-md shadow-green-200' 
+                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-sm' 
                           : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
                :class="!sidebarOpen ? 'justify-center' : ''">
-                <span x-show="sidebarOpen" class="text-sm tracking-wide">Dashboard Admin</span>
-                <span x-show="!sidebarOpen" class="text-lg font-bold">D</span>
+                <span x-show="sidebarOpen" class="text-[13px] tracking-wide">Dashboard Admin</span>
+                <span x-show="!sidebarOpen" class="text-base font-bold">D</span>
             </a>
 
             {{-- Label Kategori --}}
-            <div x-show="sidebarOpen" class="mt-4 mb-2 px-2 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">
+            <div x-show="sidebarOpen" class="pt-2 pb-0.5 px-2 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">
                 Master Data
             </div>
-            <div x-show="!sidebarOpen" class="my-3 h-px bg-gray-100 mx-2"></div>
+            <div x-show="!sidebarOpen" class="my-2 h-px bg-gray-100 mx-2"></div>
 
             {{-- Atlet --}}
             <a href="{{ route('atlet.index') }}" 
-               class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
+               class="flex items-center w-full py-2 px-3 rounded-lg border transition-all duration-150 group
                       {{ request()->routeIs('atlet.*') 
-                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-md shadow-green-200' 
+                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-sm' 
                           : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
                :class="!sidebarOpen ? 'justify-center' : ''">
-                <span x-show="sidebarOpen" class="text-sm tracking-wide">Data Atlet</span>
-                <span x-show="!sidebarOpen" class="text-lg font-bold">A</span>
+                <span x-show="sidebarOpen" class="text-[13px] tracking-wide">Data Atlet</span>
+                <span x-show="!sidebarOpen" class="text-base font-bold">A</span>
             </a>
 
             {{-- Pelatih --}}
             <a href="{{ route('pelatih.index') }}" 
-               class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
+               class="flex items-center w-full py-2 px-3 rounded-lg border transition-all duration-150 group
                       {{ request()->routeIs('pelatih.*') 
-                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-md shadow-green-200' 
+                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-sm' 
                           : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
                :class="!sidebarOpen ? 'justify-center' : ''">
-                <span x-show="sidebarOpen" class="text-sm tracking-wide">Data Pelatih</span>
-                <span x-show="!sidebarOpen" class="text-lg font-bold">P</span>
+                <span x-show="sidebarOpen" class="text-[13px] tracking-wide">Data Pelatih</span>
+                <span x-show="!sidebarOpen" class="text-base font-bold">P</span>
             </a>
 
             {{-- Master Materi --}}
             <a href="{{ route('master-materi.index') }}" 
-               class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
+               class="flex items-center w-full py-2 px-3 rounded-lg border transition-all duration-150 group
                       {{ request()->routeIs('master-materi.*') 
-                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-md shadow-green-200' 
+                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-sm' 
                           : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
                :class="!sidebarOpen ? 'justify-center' : ''">
-                <span x-show="sidebarOpen" class="text-sm tracking-wide">Master Materi</span>
-                <span x-show="!sidebarOpen" class="text-lg font-bold">M</span>
+                <span x-show="sidebarOpen" class="text-[13px] tracking-wide">Master Materi</span>
+                <span x-show="!sidebarOpen" class="text-base font-bold">M</span>
             </a>
 
             {{-- Jadwal --}}
             <a href="{{ route('jadwal.index') }}" 
-               class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
+               class="flex items-center w-full py-2 px-3 rounded-lg border transition-all duration-150 group
                       {{ request()->routeIs('jadwal.*') 
-                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-md shadow-green-200' 
+                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-sm' 
                           : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
                :class="!sidebarOpen ? 'justify-center' : ''">
-                <span x-show="sidebarOpen" class="text-sm tracking-wide">Manajemen Jadwal</span>
-                <span x-show="!sidebarOpen" class="text-lg font-bold">J</span>
+                <span x-show="sidebarOpen" class="text-[13px] tracking-wide">Manajemen Jadwal</span>
+                <span x-show="!sidebarOpen" class="text-base font-bold">J</span>
             </a>
 
             {{-- Absensi Kehadiran --}}
             <a href="{{ route('absensi.index') }}" 
-               class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group mt-2
+               class="flex items-center w-full py-2 px-3 rounded-lg border transition-all duration-150 group
                       {{ request()->routeIs('absensi.*')
-                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-md shadow-green-200' 
+                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-sm' 
                           : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
                :class="!sidebarOpen ? 'justify-center' : ''">
-                <span x-show="sidebarOpen" class="text-sm tracking-wide">Absensi Kehadiran</span>
-                <span x-show="!sidebarOpen" class="text-lg font-bold">A</span>
+                <span x-show="sidebarOpen" class="text-[13px] tracking-wide">Absensi Kehadiran</span>
+                <span x-show="!sidebarOpen" class="text-base font-bold">A</span>
             </a>
 
             {{-- Rekap Pelatih --}}
             <a href="{{ route('admin.rekap-pelatih') }}" 
-            class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
-                   {{ request()->routeIs('admin.rekap-pelatih*') 
-                       ? 'bg-green-600 text-white font-bold border-green-600 shadow-md shadow-green-200' 
-                       : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
-            :class="!sidebarOpen ? 'justify-center' : ''">
-                <span x-show="sidebarOpen" class="text-sm tracking-wide">Rekap Pelatih</span>
-                <span x-show="!sidebarOpen" class="text-lg font-bold">R</span>
+               class="flex items-center w-full py-2 px-3 rounded-lg border transition-all duration-150 group
+                      {{ request()->routeIs('admin.rekap-pelatih*') 
+                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-sm' 
+                          : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
+               :class="!sidebarOpen ? 'justify-center' : ''">
+                <span x-show="sidebarOpen" class="text-[13px] tracking-wide">Rekap Pelatih</span>
+                <span x-show="!sidebarOpen" class="text-base font-bold">R</span>
             </a>
 
             {{-- Label Kategori --}}
-            <div x-show="sidebarOpen" class="mt-4 mb-2 px-2 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">
-                Keuangan & Sistem
+            <div x-show="sidebarOpen" class="pt-2 pb-0.5 px-2 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">
+                Keuangan &amp; Sistem
             </div>
-            <div x-show="!sidebarOpen" class="my-3 h-px bg-gray-100 mx-2"></div>
+            <div x-show="!sidebarOpen" class="my-2 h-px bg-gray-100 mx-2"></div>
 
             {{-- Keuangan --}}
             <a href="{{ route('tagihan.index') }}" 
-               class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
+               class="flex items-center w-full py-2 px-3 rounded-lg border transition-all duration-150 group
                       {{ request()->routeIs('tagihan.*') 
-                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-md shadow-green-200' 
+                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-sm' 
                           : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
                :class="!sidebarOpen ? 'justify-center' : ''">
-                <span x-show="sidebarOpen" class="text-sm tracking-wide">Keuangan (SPP)</span>
-                <span x-show="!sidebarOpen" class="text-lg font-bold">K</span>
+                <span x-show="sidebarOpen" class="text-[13px] tracking-wide">Keuangan (SPP)</span>
+                <span x-show="!sidebarOpen" class="text-base font-bold">K</span>
             </a>
 
             {{-- Broadcast --}}
             <a href="{{ route('notifikasi.index') }}" 
-               class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
+               class="flex items-center w-full py-2 px-3 rounded-lg border transition-all duration-150 group
                       {{ request()->routeIs('notifikasi.*') 
-                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-md shadow-green-200' 
+                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-sm' 
                           : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
                :class="!sidebarOpen ? 'justify-center' : ''">
-                <span x-show="sidebarOpen" class="text-sm tracking-wide">Broadcast Info</span>
-                <span x-show="!sidebarOpen" class="text-lg font-bold">B</span>
+                <span x-show="sidebarOpen" class="text-[13px] tracking-wide">Broadcast Info</span>
+                <span x-show="!sidebarOpen" class="text-base font-bold">B</span>
             </a>
 
             {{-- Menu Kalender --}}
             <a href="{{ route('kalender.index') }}" 
-            class="mt-1 flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
-                   {{ request()->routeIs('kalender.*') 
-                       ? 'bg-green-600 text-white font-bold border-green-600 shadow-md shadow-green-200' 
-                       : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
-            :class="!sidebarOpen ? 'justify-center' : ''">
-                <span x-show="sidebarOpen" class="text-sm tracking-wide">Kalender Latihan</span>
-                <span x-show="!sidebarOpen" class="text-lg font-bold">K</span>
+               class="flex items-center w-full py-2 px-3 rounded-lg border transition-all duration-150 group
+                      {{ request()->routeIs('kalender.*') 
+                          ? 'bg-green-600 text-white font-bold border-green-600 shadow-sm' 
+                          : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
+               :class="!sidebarOpen ? 'justify-center' : ''">
+                <span x-show="sidebarOpen" class="text-[13px] tracking-wide">Kalender Latihan</span>
+                <span x-show="!sidebarOpen" class="text-base font-bold">K</span>
             </a>
 
         {{-- =================================== --}}
@@ -307,15 +307,15 @@
     {{-- =================================== --}}
     {{-- LOGOUT BUTTON --}}
     {{-- =================================== --}}
-    <div class="border-t border-gray-200 bg-gray-50 p-3">
+    <div class="border-t border-gray-200 bg-gray-50 p-2">
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" 
                     title="Keluar Aplikasi"
-                    class="flex items-center w-full py-3 px-3 text-red-600 hover:bg-red-100 hover:text-red-700 hover:border-red-200 border border-transparent rounded-xl transition-colors duration-200 group font-bold"
+                    class="flex items-center w-full py-2 px-3 text-red-600 hover:bg-red-100 hover:text-red-700 hover:border-red-200 border border-transparent rounded-lg transition-colors duration-150 group font-bold"
                     :class="!sidebarOpen ? 'justify-center' : ''">
                 
-                <span x-show="sidebarOpen" class="text-sm font-bold tracking-wide">KELUAR APLIKASI</span>
+                <span x-show="sidebarOpen" class="text-xs font-bold tracking-wide">KELUAR APLIKASI</span>
                 
                 <span x-show="!sidebarOpen" class="font-bold text-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>

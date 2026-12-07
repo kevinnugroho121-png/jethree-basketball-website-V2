@@ -23,7 +23,7 @@
             background-color: #c6f6d5; color: #22543d; 
             padding: 4px 8px; border-radius: 4px; font-size: 10pt; font-weight: bold;
         }
-    </style>
+</style>
 </head>
 <body>
 
@@ -31,7 +31,7 @@
     <div class="header">
         <h1>JETHREE BASKETBALL ACADEMY</h1>
         <p>Data Profil Pelatih Resmi</p>
-    </div>
+</div>
 
     {{-- FOTO PROFIL --}}
     <div class="photo-container">
@@ -43,18 +43,18 @@
         @endif
         <h2 style="margin-top: 10px; margin-bottom: 5px;">{{ $pelatih->nama_lengkap }}</h2>
         <span class="status-badge">{{ strtoupper($pelatih->status) }}</span>
-    </div>
+</div>
 
     {{-- TABEL BIODATA --}}
     <table>
         <tr>
             <th>Email Login</th>
             <td>{{ $pelatih->user->email ?? '-' }}</td>
-        </tr>
+</tr>
         <tr>
             <th>Nomor WhatsApp</th>
             <td>{{ $pelatih->no_hp }}</td>
-        </tr>
+</tr>
         <tr>
             <th>Tempat, Tanggal Lahir</th>
             <td>
@@ -62,30 +62,30 @@
                 {{ \Carbon\Carbon::parse($pelatih->tanggal_lahir)->translatedFormat('d F Y') }}
                 <br>
                 <small style="color: #777">({{ \Carbon\Carbon::parse($pelatih->tanggal_lahir)->age }} Tahun)</small>
-            </td>
-        </tr>
+</td>
+</tr>
         <tr>
             <th>Lisensi Melatih</th>
             <td>{{ $pelatih->lisensi ?? 'Belum ada lisensi' }}</td>
-        </tr>
-        {{-- ⚡ BARU: DATA FOKUS KELAS DAN GENDER PADA CETAKAN PDF --}}
+</tr>
+        {{-- BARU: DATA FOKUS KELAS DAN GENDER PADA CETAKAN PDF --}}
         <tr>
             <th>Kategori Umur Latihan</th>
             <td>{{ $pelatih->kategori_fokus ?? '-' }}</td>
-        </tr>
+</tr>
         <tr>
             <th>Gender Fokus Latihan</th>
             <td>{{ $pelatih->gender_fokus ?? '-' }}</td>
-        </tr>
+</tr>
         <tr>
             <th>Alamat Domisili</th>
             <td>{{ $pelatih->alamat ?? '-' }}</td>
-        </tr>
+</tr>
         <tr>
             <th>Terdaftar Sejak</th>
             <td>{{ $pelatih->created_at->translatedFormat('d F Y, H:i') }}</td>
-        </tr>
-    </table>
+</tr>
+</table>
 
     {{-- TANDA TANGAN (Opsional) --}}
     <div class="footer">
@@ -95,8 +95,8 @@
             <p>Mengetahui,</p>
             <div class="ttd-line"></div>
             <p>Admin Jethree</p>
-        </div>
-    </div>
+</div>
+</div>
 
 </body>
 </html>

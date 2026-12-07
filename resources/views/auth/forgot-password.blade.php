@@ -31,7 +31,7 @@
                 }
             }
         }
-    </script>
+</script>
 
     <style>
         body { 
@@ -60,7 +60,7 @@
         /* ANIMASI MUNCUL */
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
-    </style>
+</style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 overflow-x-hidden">
 
@@ -75,20 +75,20 @@
             <img src="{{ asset('images/logo_j3.png') }}" alt="Logo Jethree" class="h-16 w-auto object-contain mb-4 drop-shadow-md" onerror="this.onerror=null; this.src='https://via.placeholder.com/100?text=J3';">
             <h1 class="font-montserrat text-2xl font-black text-jethree-navy tracking-tight uppercase">
                 Lupa Password?
-            </h1>
+</h1>
             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Jethree Academy</p>
-        </div>
+</div>
 
         {{-- TEKS PETUNJUK (Translated & Styled) --}}
         <div class="mb-6 text-sm text-slate-500 font-medium leading-relaxed text-center px-2">
             Masukkan alamat email Anda yang terdaftar. Kami akan mengirimkan tautan untuk mengatur ulang sandi Anda.
-        </div>
+</div>
 
         {{-- PESAN STATUS (Jika Email Berhasil Dikirim) --}}
         @if (session('status'))
             <div class="mb-6 text-center bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm font-bold shadow-sm">
                 {{ session('status') }}
-            </div>
+</div>
         @endif
 
         {{-- FORM INPUT --}}
@@ -102,27 +102,27 @@
                        placeholder="Email" />
                 <label for="email" class="absolute left-4 -top-2.5 bg-white px-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-sm peer-placeholder-shown:text-slate-400 peer-placeholder-shown:font-semibold peer-placeholder-shown:normal-case peer-focus:-top-2.5 peer-focus:text-[10px] peer-focus:text-jethree-600 peer-focus:font-black peer-focus:uppercase peer-focus:tracking-widest rounded">
                     Alamat Email
-                </label>
+</label>
                 @if ($errors->has('email'))
-                    <p class="mt-1.5 text-xs text-red-600 font-bold ml-1">🚫 {{ $errors->first('email') }}</p>
+                    <p class="mt-1.5 text-xs text-red-600 font-bold ml-1">{{ $errors->first('email') }}</p>
                 @endif
-            </div>
+</div>
 
             {{-- TOMBOL SUBMIT --}}
             <button type="submit" class="btn-glow w-full py-4 rounded-xl bg-gradient-to-r from-jethree-600 to-jethree-700 text-white font-black tracking-widest hover:from-jethree-700 hover:to-jethree-800 transition transform hover:-translate-y-1 mt-6 uppercase text-sm">
                 Kirim Link Reset Password
-            </button>
+</button>
 
             {{-- TOMBOL KEMBALI --}}
             <div class="pt-6 mt-4 border-t border-slate-100 text-center">
                 <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 text-slate-400 hover:text-jethree-navy font-bold transition text-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     Kembali ke Halaman Login
-                </a>
-            </div>
+</a>
+</div>
             
-        </form>
-    </div>
+</form>
+</div>
 
 </body>
 </html>

@@ -2,8 +2,8 @@
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('Kotak Masuk Pengumuman') }}
-        </h2>
-    </x-slot>
+</h2>
+</x-slot>
 
     <div class="py-0">
         <div class="w-full">
@@ -21,54 +21,54 @@
                                 <div class="shrink-0 mt-1">
                                     @if($notif->tipe == 'tagihan')
                                         <div class="h-10 w-10 rounded-full bg-red-100 flex items-center justify-center text-red-600">
-                                            💰
-                                        </div>
+                                            
+</div>
                                     @elseif($notif->tipe == 'sukses')
                                         <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                                            ✅
-                                        </div>
+                                            
+</div>
                                     @else
                                         <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-                                            📢
-                                        </div>
+                                            
+</div>
                                     @endif
-                                </div>
+</div>
 
                                 {{-- Konten Pesan --}}
                                 <div class="flex-1">
                                     <div class="flex justify-between items-start">
                                         <h4 class="font-bold text-gray-800">{{ $notif->judul }}</h4>
                                         <span class="text-xs text-gray-500">{{ $notif->created_at->diffForHumans() }}</span>
-                                    </div>
+</div>
                                     <p class="text-gray-600 text-sm mt-1">{{ $notif->pesan }}</p>
                                     
                                     @if($notif->link)
                                         <a href="{{ $notif->link }}" class="inline-block mt-2 text-sm text-blue-600 hover:underline font-semibold">
                                             Lihat Detail →
-                                        </a>
+</a>
                                     @endif
-                                </div>
+</div>
                                 
                                 {{-- Status Baca --}}
                                 <div>
                                     @if(!$notif->is_read)
                                         <span class="h-3 w-3 bg-red-500 rounded-full block" title="Belum Dibaca"></span>
                                     @endif
-                                </div>
-                            </div>
+</div>
+</div>
                         @empty
                             <div class="text-center py-10 text-gray-500">
                                 <p>Belum ada notifikasi masuk.</p>
-                            </div>
+</div>
                         @endforelse
-                    </div>
+</div>
 
                     <div class="mt-6">
                         {{ $notifikasis->links() }}
-                    </div>
+</div>
 
-                </div>
-            </div>
-        </div>
-    </div>
+</div>
+</div>
+</div>
+</div>
 </x-app-layout>
