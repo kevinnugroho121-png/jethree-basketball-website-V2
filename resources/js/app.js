@@ -304,12 +304,12 @@ requestAnimationFrame(() => {
 
                 if (selectionMode) {
                     toggleLabel.textContent = 'BATAL';
-                    toggleBtn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100');
-                    toggleBtn.classList.add('bg-gray-200', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-300');
+                    toggleBtn.classList.remove('bg-red-600', 'text-white', 'hover:bg-red-700');
+                    toggleBtn.classList.add('bg-gray-200', 'text-gray-800', 'hover:bg-gray-300');
                 } else {
-                    toggleLabel.textContent = 'PILIH';
-                    toggleBtn.classList.add('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100');
-                    toggleBtn.classList.remove('bg-gray-200', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-300');
+                    toggleLabel.textContent = 'HAPUS BANYAK';
+                    toggleBtn.classList.add('bg-red-600', 'text-white', 'hover:bg-red-700');
+                    toggleBtn.classList.remove('bg-gray-200', 'text-gray-800', 'hover:bg-gray-300');
                     selectAll.checked = false;
                     selectAll.indeterminate = false;
                     rowCheckboxes.forEach(cb => { cb.checked = false; });

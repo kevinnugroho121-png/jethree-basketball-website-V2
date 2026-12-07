@@ -51,11 +51,10 @@
 </form>
 
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" id="atlet-bulk-toggle-btn"
-                            class="h-9 px-3 bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 text-xs font-semibold tracking-wide rounded-lg shadow-sm transition inline-flex items-center justify-center gap-1 whitespace-nowrap">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                            <span id="atlet-bulk-toggle-label">PILIH</span>
-                        </button>
+                        <a href="{{ route('atlet.create') }}" class="h-9 px-3.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold tracking-wide rounded-lg shadow-sm transition inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                            TAMBAH ATLET
+                        </a>
 
                         <form id="atlet-bulk-delete-form" action="{{ route('atlet.bulk-destroy') }}" method="POST" class="hidden">
                             @csrf
@@ -68,10 +67,10 @@
                             </button>
                         </form>
 
-                        <a href="{{ route('atlet.create') }}" class="h-9 px-3.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold tracking-wide rounded-lg shadow-sm transition inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-                            TAMBAH ATLET
-                        </a>
+                        <button type="button" id="atlet-bulk-toggle-btn"
+                            class="h-9 px-3 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold tracking-wide rounded-lg shadow-sm transition inline-flex items-center justify-center whitespace-nowrap">
+                            <span id="atlet-bulk-toggle-label">HAPUS BANYAK</span>
+                        </button>
                     </div>
 </div>
 
@@ -410,12 +409,12 @@
 
                 if (selectionMode) {
                     toggleLabel.textContent = 'BATAL';
-                    toggleBtn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100');
-                    toggleBtn.classList.add('bg-gray-200', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-300');
+                    toggleBtn.classList.remove('bg-red-600', 'text-white', 'hover:bg-red-700');
+                    toggleBtn.classList.add('bg-gray-200', 'text-gray-800', 'hover:bg-gray-300');
                 } else {
-                    toggleLabel.textContent = 'PILIH';
-                    toggleBtn.classList.add('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100');
-                    toggleBtn.classList.remove('bg-gray-200', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-300');
+                    toggleLabel.textContent = 'HAPUS BANYAK';
+                    toggleBtn.classList.add('bg-red-600', 'text-white', 'hover:bg-red-700');
+                    toggleBtn.classList.remove('bg-gray-200', 'text-gray-800', 'hover:bg-gray-300');
                     selectAll.checked = false;
                     selectAll.indeterminate = false;
                     rowCheckboxes.forEach(cb => { cb.checked = false; });
