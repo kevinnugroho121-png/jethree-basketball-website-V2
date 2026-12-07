@@ -54,7 +54,7 @@
 </select>
 </div>
 
-                            {{-- Gender Latihan (Menggantikan Dropdown Pelatih Lama) --}}
+                            {{-- Gender Latihan --}}
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Gender Latihan</label>
                                 <select name="gender" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" required>
@@ -65,6 +65,30 @@
 </select>
 </div>
 </div>
+
+                        {{-- 2B. PELATIH PENANGGUNG JAWAB & MATERI SILABUS (OPSIONAL) --}}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Pelatih (Opsional)</label>
+                                <select name="pelatih_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                    <option value="">-- Terbuka (Semua Coach Freelance Bisa Hadir) --</option>
+                                    @foreach($pelatihs as $p)
+                                        <option value="{{ $p->id }}" {{ old('pelatih_id') == $p->id ? 'selected' : '' }}>
+                                            Coach {{ $p->nama_lengkap }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <p class="text-xs text-gray-500 mt-1">*Kosongkan jika jadwal terbuka untuk coach mana saja yang datang.</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Materi dari Silabus (Opsional)</label>
+                                <select name="materi" id="materi_select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                    <option value="">-- Biarkan Diisi oleh Coach di Lapangan --</option>
+                                </select>
+                                <p class="text-xs text-gray-500 mt-1">*Otomatis memuat daftar pertemuan dari menu Master Materi.</p>
+                            </div>
+                        </div>
 
                         {{-- 3. INPUT JAM --}}
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -181,37 +205,46 @@
 
     {{-- SCRIPT AJAX UNTUK MATERI OTOMATIS --}}
     <script>
-        document.getElementById('kategori_select').addEventListener('change', function() {
-            let kategori = this.value;
-            let materiSelect = document.getElementById('materi_select');
+        function loadSilabusMateri() {
+            const kategoriEl = document.getElementById('kategori_select');
+            const genderEl = document.querySelector('select[name="gender"]');
+            const materiSelect = document.getElementById('materi_select');
+            const kategori = kategoriEl ? kategoriEl.value : '';
+            const genderRaw = genderEl ? genderEl.value : '';
+            const gender = (genderRaw === 'Putra' || genderRaw === 'Putri') ? genderRaw : '';
 
-            // Kosongkan dan beri pesan loading
             materiSelect.innerHTML = '<option value="">Sedang memuat materi...</option>';
 
-            if (kategori) {
-                // Tarik data dari server (Gudang Silabus) secara diam-diam
-                fetch(`{{ url('admin/master-materi/get-by-kategori') }}?kategori=${kategori}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        materiSelect.innerHTML = '<option value="">-- Pilih Materi Dari Silabus --</option>';
-                        
-                        if(data.length > 0) {
-                            data.forEach(materi => {
-                                // Teks yang akan disimpan ke database (Contoh: "Pertemuan 1 - Ball Handling")
-                                let optionText = `Pertemuan ${materi.pertemuan_ke} - ${materi.judul_materi}`;
-                                materiSelect.innerHTML += `<option value="${optionText}">${optionText}</option>`;
-                            });
-                        } else {
-                            materiSelect.innerHTML = '<option value="">Silabus belum dibuat untuk kategori ini</option>';
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        materiSelect.innerHTML = '<option value="">Gagal memuat data materi</option>';
-                    });
-            } else {
-                materiSelect.innerHTML = '<option value="">-- Pilih Kategori Umur Terlebih Dahulu --</option>';
+            if (!kategori) {
+                materiSelect.innerHTML = '<option value="">-- Biarkan Diisi oleh Coach di Lapangan --</option>';
+                return;
             }
-        });
+
+            const params = new URLSearchParams({ kategori });
+            if (gender) params.append('gender', gender);
+
+            fetch(`{{ url('admin/master-materi/get-by-kategori') }}?${params.toString()}`)
+                .then(response => response.json())
+                .then(data => {
+                    materiSelect.innerHTML = '<option value="">-- Biarkan Diisi oleh Coach di Lapangan --</option>';
+                    data.forEach(materi => {
+                        const prefixParts = [];
+                        if (materi.bulan) prefixParts.push(materi.bulan);
+                        if (materi.gender) prefixParts.push(materi.gender);
+                        const prefix = prefixParts.length ? `[${prefixParts.join(' · ')}] ` : '';
+                        const optionText = `${prefix}Pertemuan ${materi.pertemuan_ke} - ${materi.judul_materi}`;
+                        const opt = document.createElement('option');
+                        opt.value = materi.judul_materi;
+                        opt.textContent = optionText;
+                        materiSelect.appendChild(opt);
+                    });
+                })
+                .catch(() => {
+                    materiSelect.innerHTML = '<option value="">-- Biarkan Diisi oleh Coach di Lapangan --</option>';
+                });
+        }
+
+        document.getElementById('kategori_select')?.addEventListener('change', loadSilabusMateri);
+        document.querySelector('select[name="gender"]')?.addEventListener('change', loadSilabusMateri);
 </script>
 </x-app-layout>

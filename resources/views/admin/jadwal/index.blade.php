@@ -120,15 +120,15 @@
                                         str_contains($jadwal->kategori, 'KU-10') => ['bg' => 'bg-sky-100 border border-sky-200', 'text' => 'text-sky-800'],
                                         
                                         str_contains($jadwal->kategori, 'KU-12') && (str_contains($jadwal->gender ?? '', 'Putri') || str_contains($jadwal->kategori, 'Putri')) => ['bg' => 'bg-rose-100 border border-rose-200', 'text' => 'text-rose-800'],
-                                        str_contains($jadwal->kategori, 'KU-12') => ['bg' => 'bg-emerald-100 border border-emerald-200', 'text' => 'text-emerald-800'],
+                                        str_contains($jadwal->kategori, 'KU-12') => ['bg' => 'bg-blue-100 border border-blue-200', 'text' => 'text-blue-800'],
                                         
-                                        str_contains($jadwal->kategori, 'KU-14') && (str_contains($jadwal->gender ?? '', 'Putri') || str_contains($jadwal->kategori, 'Putri')) => ['bg' => 'bg-purple-100 border border-purple-200', 'text' => 'text-purple-800'],
+                                        str_contains($jadwal->kategori, 'KU-14') && (str_contains($jadwal->gender ?? '', 'Putri') || str_contains($jadwal->kategori, 'Putri')) => ['bg' => 'bg-fuchsia-100 border border-fuchsia-200', 'text' => 'text-fuchsia-800'],
                                         str_contains($jadwal->kategori, 'KU-14') => ['bg' => 'bg-indigo-100 border border-indigo-200', 'text' => 'text-indigo-800'],
                                         
-                                        str_contains($jadwal->kategori, 'KU-16') && (str_contains($jadwal->gender ?? '', 'Putri') || str_contains($jadwal->kategori, 'Putri')) => ['bg' => 'bg-fuchsia-100 border border-fuchsia-200', 'text' => 'text-fuchsia-800'],
-                                        str_contains($jadwal->kategori, 'KU-16') => ['bg' => 'bg-amber-100 border border-amber-200', 'text' => 'text-amber-800'],
+                                        str_contains($jadwal->kategori, 'KU-16') && (str_contains($jadwal->gender ?? '', 'Putri') || str_contains($jadwal->kategori, 'Putri')) => ['bg' => 'bg-purple-100 border border-purple-200', 'text' => 'text-purple-800'],
+                                        str_contains($jadwal->kategori, 'KU-16') => ['bg' => 'bg-teal-100 border border-teal-200', 'text' => 'text-teal-800'],
                                         
-                                        str_contains($jadwal->kategori, 'KU-18') && (str_contains($jadwal->gender ?? '', 'Putri') || str_contains($jadwal->kategori, 'Putri')) => ['bg' => 'bg-teal-100 border border-teal-200', 'text' => 'text-teal-800'],
+                                        str_contains($jadwal->kategori, 'KU-18') && (str_contains($jadwal->gender ?? '', 'Putri') || str_contains($jadwal->kategori, 'Putri')) => ['bg' => 'bg-violet-100 border border-violet-200', 'text' => 'text-violet-800'],
                                         str_contains($jadwal->kategori, 'KU-18') => ['bg' => 'bg-slate-200 border border-slate-300', 'text' => 'text-slate-800'],
                                         
                                         default => ['bg' => 'bg-gray-100 border border-gray-200', 'text' => 'text-gray-700'],
@@ -160,11 +160,13 @@
 </span>
 </td>
 
-                                    <td class="px-3 py-2.5 whitespace-nowrap text-sm">
-                                        @if($jadwal->pelatih)
+                                    <td class="px-3 py-2.5 whitespace-nowrap text-sm max-w-[190px] truncate" title="{{ $jadwal->pelatihHadirs->isNotEmpty() ? $jadwal->pelatihHadirs->pluck('nama_lengkap')->implode(', ') : ($jadwal->pelatih->nama_lengkap ?? 'Terbuka (Freelance)') }}">
+                                        @if($jadwal->pelatihHadirs->isNotEmpty())
+                                            <span class="font-semibold text-gray-900">{{ $jadwal->pelatihHadirs->map(fn ($p) => 'Coach ' . $p->nama_lengkap)->implode(', ') }}</span>
+                                        @elseif($jadwal->pelatih)
                                             <span class="font-semibold text-gray-900">Coach {{ $jadwal->pelatih->nama_lengkap }}</span>
                                         @else
-                                            <span class="text-red-400 italic text-xs">Belum ditentukan</span>
+                                            <span class="inline-block text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 text-xs">Terbuka (Freelance)</span>
                                         @endif
 </td>
 

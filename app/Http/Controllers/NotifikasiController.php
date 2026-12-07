@@ -15,12 +15,22 @@ class NotifikasiController extends Controller
      */
     public function index(Request $request)
     {
-        // Kita ambil SEMUA notifikasi (Baik yang sudah dibaca maupun belum)
-        // Jadi history-nya tidak akan hilang.
-        $notifikasis = Notifikasi::where('user_id', Auth::id())
-                                ->orderBy('created_at', 'desc')
-                                ->paginate($this->adaptivePerPage($request))
-                                ->withQueryString();
+        $user = Auth::user();
+
+        $notifikasis = Notifikasi::where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere(function ($sub) use ($user) {
+                      $sub->whereNull('user_id')
+                          ->where(function ($roleQ) use ($user) {
+                              $roleQ->whereNull('target_role')
+                                    ->orWhere('target_role', 'semua')
+                                    ->orWhere('target_role', $user->role);
+                          });
+                  });
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate($this->adaptivePerPage($request))
+            ->withQueryString();
 
         // Arahkan ke view pengumuman
         if (view()->exists('atlet.notifikasi.index')) {
@@ -31,12 +41,16 @@ class NotifikasiController extends Controller
     }
 
     /**
-     * Menandai notifikasi sudah dibaca (Agar Pop-up BERHENTI MUNCUL)
+     * Menandai notifikasi sudah dibaca & arahkan ke halaman tujuan jika ada.
      */
-    public function markAsRead($id)
+    public function markAsRead(Request $request, $id)
     {
+        $user = Auth::user();
         $notif = Notifikasi::where('id', $id)
-            ->where('user_id', Auth::id())
+            ->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhereNull('user_id');
+            })
             ->first();
 
         if (!$notif) {
@@ -46,7 +60,39 @@ class NotifikasiController extends Controller
         $notif->is_read = 1;
         $notif->save();
 
-        // Redirect back agar halaman refresh dan pop-up hilang
+        $redirectTo = $request->query('redirect');
+        if ($redirectTo && str_starts_with($redirectTo, '/') && !str_starts_with($redirectTo, '//')) {
+            return redirect($redirectTo);
+        }
+
         return redirect()->back()->with('success', 'Notifikasi ditandai sudah dibaca.');
+    }
+
+    /**
+     * Menandai semua notifikasi user sebagai sudah dibaca.
+     */
+    public function markAllRead(Request $request)
+    {
+        $user = Auth::user();
+
+        Notifikasi::where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere(function ($sub) use ($user) {
+                      $sub->whereNull('user_id')
+                          ->where(function ($roleQ) use ($user) {
+                              $roleQ->whereNull('target_role')
+                                    ->orWhere('target_role', 'semua')
+                                    ->orWhere('target_role', $user->role);
+                          });
+                  });
+            })
+            ->where('is_read', false)
+            ->update(['is_read' => 1]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true]);
+        }
+
+        return redirect()->back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }
 }

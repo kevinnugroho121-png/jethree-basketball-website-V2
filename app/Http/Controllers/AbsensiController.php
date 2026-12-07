@@ -18,9 +18,14 @@ class AbsensiController extends Controller
         $user = Auth::user();
         $today = \Carbon\Carbon::today()->toDateString();
         
-        // 1. Kueri Dasar: Ambil jadwal milik pelatih ini saja
+        // 1. Kueri Dasar: Jadwal milik pelatih ini ATAU jadwal terbuka (freelance)
         if ($user->role === 'pelatih' && $user->pelatih) {
-            $query = Jadwal::where('pelatih_id', $user->pelatih->id);
+            $pelatihId = $user->pelatih->id;
+            $query = Jadwal::where(function ($q) use ($pelatihId) {
+                $q->where('pelatih_id', $pelatihId)
+                  ->orWhereNull('pelatih_id')
+                  ->orWhereHas('pelatihHadirs', fn ($sub) => $sub->where('pelatihs.id', $pelatihId));
+            });
         } else {
             $query = Jadwal::query(); // Fallback untuk admin
         }
@@ -98,9 +103,30 @@ class AbsensiController extends Controller
 
         // 4. LOGIKA KUNCI TOMBOL (Sama seperti Admin)
         $sudahDiabsen = $existingAbsensi->count() > 0;
+        $allPelatihs = \App\Models\Pelatih::where('status', 'Aktif')->orderBy('nama_lengkap')->get();
+        $selectedPelatihIds = $jadwal->pelatihHadirs()->pluck('pelatihs.id')->toArray();
+        if (empty($selectedPelatihIds)) {
+            $userPelatihId = (Auth::user()->role === 'pelatih' && Auth::user()->pelatih) ? Auth::user()->pelatih->id : null;
+            if ($userPelatihId) {
+                $selectedPelatihIds = [$userPelatihId];
+            } elseif ($jadwal->pelatih_id) {
+                $selectedPelatihIds = [$jadwal->pelatih_id];
+            }
+        }
+
+        $silabusMateris = \App\Models\MasterMateri::where('kategori', explode(' ', $jadwal->kategori)[0])
+            ->when(in_array($jadwal->gender, ['Putra', 'Putri']), function ($q) use ($jadwal) {
+                $q->where(function ($sub) use ($jadwal) {
+                    $sub->where('gender', $jadwal->gender)->orWhereNull('gender');
+                });
+            })
+            ->orderByRaw('bulan IS NULL ASC')
+            ->orderBy('bulan', 'desc')
+            ->orderBy('pertemuan_ke', 'asc')
+            ->get();
 
         // PENTING: Return ke 'admin.absensi.absensi' agar desainnya 100% sama dengan Admin
-        return view('admin.absensi.absensi', compact('jadwal', 'atlets', 'existingAbsensi', 'sudahDiabsen'));
+        return view('admin.absensi.absensi', compact('jadwal', 'atlets', 'existingAbsensi', 'sudahDiabsen', 'allPelatihs', 'selectedPelatihIds', 'silabusMateris'));
     }
 
     /**
@@ -122,6 +148,15 @@ class AbsensiController extends Controller
         
         // REVISI POIN 13 & 15: Kunci materi harian langsung ke record jadwal kelas terkait
         $jadwal->update(['materi' => $request->materi]);
+
+        // Catat semua pelatih yang hadir melatih pada sesi ini (bisa > 1 pelatih)
+        $pelatihHadirIds = array_filter((array) $request->input('pelatih_hadir_ids', []));
+        if (empty($pelatihHadirIds) && Auth::user()->role === 'pelatih' && Auth::user()->pelatih) {
+            $pelatihHadirIds = [Auth::user()->pelatih->id];
+        }
+        if (!empty($pelatihHadirIds)) {
+            $jadwal->pelatihHadirs()->sync($pelatihHadirIds);
+        }
 
         
 

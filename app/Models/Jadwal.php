@@ -13,7 +13,8 @@ class Jadwal extends Model
     protected $fillable = [
         'tanggal',      // Pengganti 'hari'
         'kategori',
-        'pelatih_id',   // Wajib ada biar bisa disimpan
+        'gender',
+        'pelatih_id',   // Opsional (null = terbuka / freelance)
         'jam_mulai',
         'jam_selesai',
         'lokasi',
@@ -39,6 +40,14 @@ class Jadwal extends Model
     public function pelatih()
     {
         return $this->belongsTo(Pelatih::class, 'pelatih_id');
+    }
+
+    // Relasi banyak-ke-banyak untuk pelatih yang hadir melatih di sesi ini (sistem freelance / multi-coach)
+    public function pelatihHadirs()
+    {
+        return $this->belongsToMany(Pelatih::class, 'jadwal_pelatih_hadir', 'jadwal_id', 'pelatih_id')
+            ->withPivot('peran')
+            ->withTimestamps();
     }
 
     // Relasi ke Absensi

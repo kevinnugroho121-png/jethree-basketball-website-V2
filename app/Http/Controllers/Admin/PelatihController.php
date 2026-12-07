@@ -53,16 +53,16 @@ class PelatihController extends Controller
             
             // Data Pelatih
             'nama_lengkap'    => 'required|string|max:255',
-            'tanggal_lahir'   => 'required|date|before:-17 years', // Minimal 17/18 Tahun
+            'tanggal_lahir'   => 'required|date|before:-15 years', // Minimal 15 Tahun
             'no_hp'           => 'required|numeric',
             'status'          => 'required',
             'lisensi'         => 'nullable|string', // Tambahan: Lisensi
             'alamat'          => 'nullable|string', // Tambahan: Alamat
             'foto_profil'     => 'nullable|image|mimes:jpeg,png,jpg|max:10240',
-            'kategori_fokus'  => 'required|string', // ⚡ BARU: Mengunci kategori fokus pelatih
-            'gender_fokus'    => 'required|string', // ⚡ BARU: Mengunci gender fokus pelatih
+            'kategori_fokus'  => 'nullable|string',
+            'gender_fokus'    => 'nullable|string',
         ], [
-            'tanggal_lahir.before' => 'Maaf, Umur Coach minimal harus 17 tahun.',
+            'tanggal_lahir.before' => 'Maaf, Umur Coach minimal harus 15 tahun.',
             'foto_profil.max'      => 'Ukuran foto maksimal 2MB.',
         ]);
 
@@ -138,14 +138,14 @@ class PelatihController extends Controller
     {
         $request->validate([
             'nama_lengkap'  => 'required|string|max:255',
-            'tanggal_lahir' => 'required|date|before:-17 years',
+            'tanggal_lahir' => 'required|date|before:-15 years',
             'no_hp'         => 'required|numeric',
             'status'        => 'required',
             'lisensi'       => 'nullable|string',
             'alamat'        => 'nullable|string',
             'foto_profil'   => 'nullable|image|mimes:jpeg,png,jpg|max:10240',
-            'kategori_fokus'=> 'required|string', // ⚡ BARU
-            'gender_fokus'  => 'required|string',   // ⚡ BARU
+            'kategori_fokus'=> 'nullable|string',
+            'gender_fokus'  => 'nullable|string',
         ]);
 
         // Simpan path foto lama dulu sebagai default

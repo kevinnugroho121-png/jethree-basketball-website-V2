@@ -82,7 +82,6 @@
                                         <div>
                                             <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal Lahir <span class="text-red-500">*</span></label>
                                             <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" class="h-9 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" required>
-                                            <p class="text-[10px] text-green-600 mt-0.5">*Min. 17 tahun.</p>
 </div>
                                         <div>
                                             <label class="block text-xs font-medium text-gray-700 mb-1">No. WhatsApp <span class="text-red-500">*</span></label>

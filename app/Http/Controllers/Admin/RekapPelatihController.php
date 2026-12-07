@@ -27,49 +27,66 @@ class RekapPelatihController extends Controller
         $hariIni = Carbon::today();
 
         foreach ($pelatihs as $pelatih) {
-            // A. Jadwal asli yang ditugaskan ke pelatih ini
-            $jadwals = Jadwal::where('pelatih_id', $pelatih->id)
-                             ->whereMonth('tanggal', $bulan)
-                             ->whereYear('tanggal', $tahun)
-                             ->get();
+            // A. Jadwal di mana pelatih ini tercatat hadir di tabel multi-coach (jadwal_pelatih_hadir)
+            $hadirPivotIds = Jadwal::whereMonth('tanggal', $bulan)
+                ->whereYear('tanggal', $tahun)
+                ->whereHas('pelatihHadirs', function ($q) use ($pelatih) {
+                    $q->where('pelatihs.id', $pelatih->id);
+                })
+                ->pluck('id')
+                ->toArray();
 
-            $hadir = 0; $hangus = 0; $belumMulai = 0;
+            // B. Jadwal khusus yang ditugaskan ke pelatih ini (fallback kompatibilitas data lama)
+            $jadwals = Jadwal::where('pelatih_id', $pelatih->id)
+                ->whereMonth('tanggal', $bulan)
+                ->whereYear('tanggal', $tahun)
+                ->get();
+
+            $hadirLegacyIds = [];
+            $hangus = 0;
+            $belumMulai = 0;
 
             foreach ($jadwals as $jadwal) {
+                if (in_array($jadwal->id, $hadirPivotIds)) {
+                    continue;
+                }
                 $absensi = Absensi::where('jadwal_id', $jadwal->id)->first();
                 if ($absensi) {
-                    // Jika jadwal ini di-takeover oleh pelatih lain / owner, pelatih asli TIDAK dihitung hadir
                     if ($jadwal->is_takeover || ($absensi->pelatih_hadir_id && $absensi->pelatih_hadir_id != $pelatih->id)) {
                         $hangus++;
                     } else {
-                        $hadir++;
+                        $hadirLegacyIds[] = $jadwal->id;
                     }
                 } else {
                     Carbon::parse($jadwal->tanggal)->isBefore($hariIni) ? $hangus++ : $belumMulai++;
                 }
             }
 
-            // B. Tambahkan sesi di mana pelatih ini MENJADI PENGGANTI (Takeover sesi kelas pelatih lain)
-            $sesiMenggantikan = Jadwal::where('pelatih_id', '!=', $pelatih->id)
+            // C. Sesi pengganti / takeover lama (fallback jika belum masuk jadwal_pelatih_hadir)
+            $takeoverIds = Jadwal::where(function ($q) use ($pelatih) {
+                    $q->where('pelatih_id', '!=', $pelatih->id)->orWhereNull('pelatih_id');
+                })
                 ->whereMonth('tanggal', $bulan)
                 ->whereYear('tanggal', $tahun)
-                ->whereHas('absensis', function($q) use ($pelatih) {
+                ->whereHas('absensis', function ($q) use ($pelatih) {
                     $q->where('pelatih_hadir_id', $pelatih->id);
                 })
-                ->count();
+                ->pluck('id')
+                ->toArray();
 
-            $hadir += $sesiMenggantikan;
-            $totalKewajiban = $jadwals->count() + $sesiMenggantikan;
-            $persentase = $totalKewajiban > 0 ? round(($hadir / $totalKewajiban) * 100) : 0;
+            $allHadirIds = array_unique(array_merge($hadirPivotIds, $hadirLegacyIds, $takeoverIds));
+            $hadir = count($allHadirIds);
+            $totalJadwal = $hadir + $hangus + $belumMulai;
+            $persentase = $totalJadwal > 0 ? round(($hadir / $totalJadwal) * 100) : 0;
 
             $rekapData[] = [
-                'id'           => $pelatih->id, // PENTING: Untuk parameter URL cetak PDF
+                'id'           => $pelatih->id,
                 'nama'         => $pelatih->nama_lengkap,
-                'total_jadwal' => $jadwals->count() + $sesiMenggantikan,
+                'total_jadwal' => $totalJadwal,
                 'hadir'        => $hadir,
                 'hangus'       => $hangus,
                 'belum_mulai'  => $belumMulai,
-                'persentase'   => $persentase
+                'persentase'   => $persentase,
             ];
         }
         return $rekapData;

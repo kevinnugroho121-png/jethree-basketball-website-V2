@@ -48,93 +48,145 @@
                 {{-- B. PEMBATAS --}}
                 <div class="h-6 w-px bg-gray-200"></div>
 
-                {{-- C. LONCENG NOTIFIKASI (LOGIKA 24 JAM - MENDUKUNG BROADCAST GLOBAL) --}}
+                {{-- C. LONCENG NOTIFIKASI (TERSINKRON KE SEMUA ROLE) --}}
                 @php
-                    // 1. Hitung Badge Merah (Milik Sendiri ATAU Pengumuman Umum yang belum dibaca)
-                    $notifCount = \App\Models\Notifikasi::where(function($query) {
-                                                            $query->where('user_id', Auth::id())
-                                                                  ->orWhereNull('user_id');
-                                                        })
-                                                        ->where('is_read', false)
-                                                        ->count();
+                    $authUser = Auth::user();
+                    $notifScope = function ($query) use ($authUser) {
+                        $query->where('user_id', $authUser->id)
+                              ->orWhere(function ($sub) use ($authUser) {
+                                  $sub->whereNull('user_id')
+                                      ->where(function ($roleQ) use ($authUser) {
+                                          $roleQ->whereNull('target_role')
+                                                ->orWhere('target_role', 'semua')
+                                                ->orWhere('target_role', $authUser->role);
+                                      });
+                              });
+                    };
 
-                    // 2. Ambil List Dropdown (Milik Sendiri ATAU Pengumuman Umum dalam 24 Jam Terakhir)
-                    $listNotifs = \App\Models\Notifikasi::where(function($query) {
-                                                            $query->where('user_id', Auth::id())
-                                                                  ->orWhereNull('user_id');
-                                                        })
-                                                        ->where(function($query) {
-                                                            $query->where('created_at', '>=', \Carbon\Carbon::now()->subHours(24))
-                                                                  ->orWhere('is_read', false);
-                                                        })
-                                                        ->orderBy('created_at', 'desc')
-                                                        ->take(10) // Maksimal 10 biar nggak kepanjangan
-                                                        ->get();
+                    $notifCount = \App\Models\Notifikasi::where($notifScope)
+                        ->where('is_read', false)
+                        ->count();
 
-                    // Logika Route Tombol "Lihat Semua" Berdasarkan Role
-                    $notifRoute = '#';
-                    if(Auth::user()->role == 'admin') {
-                        $notifRoute = route('notifikasi.index'); 
-                    } elseif(Auth::user()->role == 'atlet') {
-                        $notifRoute = route('notifikasi.index.user'); 
-                    }
+                    $listNotifs = \App\Models\Notifikasi::where($notifScope)
+                        ->orderBy('is_read', 'asc')
+                        ->orderBy('created_at', 'desc')
+                        ->take(10)
+                        ->get();
+
+                    $notifRoute = in_array($authUser->role, ['admin', 'owner'])
+                        ? route('notifikasi.index')
+                        : route('notifikasi.index.user');
+
+                    $resolveNotifUrl = function ($notif) use ($authUser, $notifRoute) {
+                        $kat = strtolower((string) ($notif->kategori ?? ''));
+                        if (in_array($authUser->role, ['admin', 'owner'])) {
+                            if (in_array($kat, ['pembayaran', 'tagihan'])) return route('tagihan.index', [], false);
+                            if ($kat === 'jadwal') return route('jadwal.index', [], false);
+                            if ($kat === 'atlet') return route('atlet.index', [], false);
+                            return route('notifikasi.index', [], false);
+                        }
+                        if ($authUser->role === 'pelatih') {
+                            if ($kat === 'jadwal') return route('pelatih.absensi.index', [], false);
+                            return route('notifikasi.index.user', [], false);
+                        }
+                        if ($authUser->role === 'atlet') {
+                            if (in_array($kat, ['tagihan', 'pembayaran'])) return route('atlet.tagihan.index', [], false);
+                            if ($kat === 'jadwal') return route('atlet.dashboard', [], false);
+                            return route('notifikasi.index.user', [], false);
+                        }
+                        return parse_url($notifRoute, PHP_URL_PATH) ?: '/';
+                    };
                 @endphp
 
                 <x-dropdown align="right" width="96">
                     <x-slot name="trigger">
-                        <button class="relative p-2 text-gray-500 hover:text-green-600 focus:outline-none transition rounded-full hover:bg-gray-100">
-                            {{-- Ikon Lonceng --}}
+                        <button type="button" aria-label="Notifikasi" class="relative p-2 text-gray-500 hover:text-green-600 focus:outline-none transition rounded-full hover:bg-gray-100">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                            
-                            {{-- Badge Angka Merah --}}
+
                             @if($notifCount > 0)
-                                <span class="absolute top-1 right-1 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-600 rounded-full animate-bounce">
-                                    {{ $notifCount }}
-</span>
+                                <span id="notifBellBadge" class="absolute top-0.5 right-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold leading-none text-white bg-red-600 rounded-full ring-2 ring-white">
+                                    {{ $notifCount > 99 ? '99+' : $notifCount }}
+                                </span>
                             @endif
-</button>
-</x-slot>
+                        </button>
+                    </x-slot>
 
                     <x-slot name="content">
-                        {{-- DIV PEMBUNGKUS BARU UNTUK MELEBARKAN KOTAK NOTIFIKASI --}}
-                        <div class="w-80 sm:w-96">
-                            
-                            <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                                <h3 class="font-bold text-sm text-gray-700">Aktivitas Terbaru</h3>
-                                <span class="text-[10px] text-gray-400 font-medium shrink-0">24 Jam Terakhir</span>
-</div>
-                            
-                            <div class="max-h-72 overflow-y-auto custom-scroll">
+                        <div class="w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg bg-white">
+                            {{-- Header --}}
+                            <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-2 bg-gray-50/90">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <h3 class="font-bold text-sm text-gray-800 truncate">Notifikasi</h3>
+                                    @if($notifCount > 0)
+                                        <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-100 text-red-700 shrink-0">{{ $notifCount }} baru</span>
+                                    @endif
+                                </div>
+                                @if($notifCount > 0)
+                                    <form action="{{ route('notifikasi.markAllRead') }}" method="POST" class="shrink-0">
+                                        @csrf
+                                        <button type="submit" class="text-[11px] font-semibold text-green-600 hover:text-green-800 hover:underline whitespace-nowrap">
+                                            Tandai Dibaca
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="text-[11px] text-gray-400 font-medium shrink-0">Terbaru</span>
+                                @endif
+                            </div>
+
+                            {{-- List Notifikasi --}}
+                            <div class="max-h-80 overflow-y-auto custom-scroll divide-y divide-gray-100">
                                 @forelse($listNotifs as $notif)
-                                    {{-- Visual Beda untuk Notif Belum Dibaca vs Sudah Dibaca --}}
-                                    <a href="{{ $notifRoute }}" class="block px-4 py-3 border-b border-gray-50 transition hover:bg-gray-100 {{ !$notif->is_read ? 'bg-green-50/40' : 'opacity-70' }}">
-                                        <div class="flex justify-between items-start mb-1 gap-2">
-                                            <p class="text-xs font-bold text-gray-800">{{ $notif->judul }}</p>
-                                            {{-- Titik merah kecil kalau belum dibaca --}}
-                                            @if(!$notif->is_read)
-                                                <span class="w-2 h-2 rounded-full bg-red-500 mt-1 shrink-0"></span>
+                                    @php
+                                        $kat = strtolower((string) ($notif->kategori ?? ''));
+                                        $iconTheme = match($kat) {
+                                            'pembayaran' => ['bg' => 'bg-green-100', 'text' => 'text-green-600'],
+                                            'tagihan'    => ['bg' => 'bg-amber-100', 'text' => 'text-amber-600'],
+                                            'jadwal'     => ['bg' => 'bg-blue-100', 'text' => 'text-blue-600'],
+                                            default      => ['bg' => 'bg-gray-100', 'text' => 'text-gray-600'],
+                                        };
+                                        $targetUrl = $resolveNotifUrl($notif);
+                                    @endphp
+                                    <a href="{{ route('notifikasi.markRead', ['id' => $notif->id, 'redirect' => $targetUrl]) }}"
+                                       class="flex items-start gap-3 px-4 py-3 transition hover:bg-gray-50 {{ !$notif->is_read ? 'bg-green-50/40' : 'opacity-75' }}">
+                                        <div class="shrink-0 w-8 h-8 rounded-full {{ $iconTheme['bg'] }} {{ $iconTheme['text'] }} flex items-center justify-center mt-0.5">
+                                            @if(in_array($kat, ['pembayaran', 'tagihan']))
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                            @elseif($kat === 'jadwal')
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                            @else
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
                                             @endif
-</div>
-                                        <p class="text-[10px] text-gray-600 mt-0.5 line-clamp-2">{{ $notif->pesan }}</p>
-                                        <span class="text-[9px] text-green-600 mt-1.5 block font-medium">{{ $notif->created_at->diffForHumans() }}</span>
-</a>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <p class="text-xs font-bold text-gray-800 truncate">{{ $notif->judul }}</p>
+                                                @if(!$notif->is_read)
+                                                    <span class="w-2 h-2 rounded-full bg-red-500 mt-1 shrink-0"></span>
+                                                @endif
+                                            </div>
+                                            <p class="text-[11px] text-gray-600 mt-0.5 line-clamp-2 leading-snug">{{ $notif->pesan }}</p>
+                                            <span class="text-[10px] text-green-600 mt-1 block font-medium">{{ $notif->created_at->diffForHumans() }}</span>
+                                        </div>
+                                    </a>
                                 @empty
                                     <div class="px-4 py-8 text-center">
-<p class="text-xs text-gray-400 font-medium">Belum ada aktivitas baru<br>dalam 24 jam terakhir.</p>
-</div>
+                                        <div class="w-10 h-10 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mx-auto mb-2">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                                        </div>
+                                        <p class="text-xs text-gray-500 font-medium">Belum ada notifikasi saat ini.</p>
+                                    </div>
                                 @endforelse
-</div>
+                            </div>
 
-                            {{-- Tombol Lihat Semua --}}
-                            <div class="border-t border-gray-100 text-center">
+                            {{-- Footer --}}
+                            <div class="border-t border-gray-100 bg-gray-50/60 text-center">
                                 <a href="{{ $notifRoute }}" class="block px-4 py-2.5 text-xs font-bold text-green-600 hover:text-green-800 hover:bg-green-50 transition">
-                                    Lihat Semua Pengumuman
-</a>
-</div>
-
-</div> {{-- TUTUP DIV PEMBUNGKUS BARU --}}
-</x-slot>
-</x-dropdown>
+                                    Lihat Semua Pengumuman →
+                                </a>
+                            </div>
+                        </div>
+                    </x-slot>
+                </x-dropdown>
 
 </div>
 

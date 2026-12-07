@@ -119,7 +119,63 @@
             <form action="{{ $actionUrl }}" method="POST" id="absensiForm">
                 @csrf
                 <div class="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200">
+
+                    {{-- PILIHAN MULTI-COACH YANG HADIR MELATIH (SISTEM FREELANCE) --}}
+                    @if(isset($allPelatihs) && $allPelatihs->isNotEmpty())
+                        <div class="px-4 py-3 bg-emerald-50/70 border-b border-emerald-100">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-bold text-emerald-900 uppercase tracking-wide">
+                                    Coach yang Hadir Melatih di Sesi Ini (Bisa Pilih Lebih dari 1)
+                                </span>
+                                <span class="text-[11px] text-emerald-700">Masuk ke perhitungan Rekap Pelatih &amp; Gaji</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($allPelatihs as $coach)
+                                    @php $checkedCoach = in_array($coach->id, old('pelatih_hadir_ids', $selectedPelatihIds ?? [])); @endphp
+                                    <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold transition {{ $isLocked ? 'opacity-60 cursor-not-allowed bg-gray-100 border-gray-200 text-gray-500' : 'cursor-pointer bg-white border-emerald-200 text-gray-700 hover:bg-emerald-100/60' }}">
+                                        <input type="checkbox" name="pelatih_hadir_ids[]" value="{{ $coach->id }}"
+                                            {{ $checkedCoach ? 'checked' : '' }}
+                                            {{ $isLocked ? 'disabled' : '' }}
+                                            class="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                                        <span>Coach {{ $coach->nama_lengkap }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                     
+                    {{-- MATERI LATIHAN (TERHUBUNG KE MASTER MATERI / SILABUS) --}}
+                    <div class="px-4 py-3 bg-blue-50/70 border-b border-blue-100">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                            <div class="md:col-span-5">
+                                <label class="block text-xs font-bold text-blue-900 uppercase tracking-wide mb-1">
+                                    Pilih dari Silabus (Master Materi)
+                                </label>
+                                <select id="silabusQuickPick" {{ $isLocked ? 'disabled' : '' }}
+                                    onchange="if(this.value){ document.getElementById('materiInput').value = this.value; }"
+                                    class="w-full h-9 text-xs sm:text-sm border-blue-200 rounded-lg bg-white shadow-sm focus:border-blue-500 focus:ring-blue-500 {{ $isLocked ? 'bg-disabled' : 'cursor-pointer' }}">
+                                    <option value="">-- Pilih Cepat dari Silabus {{ explode(' ', $jadwal->kategori)[0] }} --</option>
+                                    @foreach($silabusMateris ?? [] as $sm)
+                                        @php $teksMateri = 'Pertemuan ' . $sm->pertemuan_ke . ' - ' . $sm->judul_materi; @endphp
+                                        <option value="{{ $teksMateri }}" {{ ($jadwal->materi ?? '') == $teksMateri ? 'selected' : '' }}>
+                                            {{ $teksMateri }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="md:col-span-7">
+                                <label for="materiInput" class="block text-xs font-bold text-blue-900 uppercase tracking-wide mb-1">
+                                    Materi Latihan Hari Ini <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" id="materiInput" name="materi" required minlength="5"
+                                    value="{{ old('materi', ($jadwal->materi && $jadwal->materi !== 'Belum diisi oleh Coach') ? $jadwal->materi : '') }}"
+                                    placeholder="Pilih dari silabus di kiri atau ketik deskripsi latihan hari ini..."
+                                    {{ $isLocked ? 'readonly' : '' }}
+                                    class="w-full h-9 text-xs sm:text-sm border-blue-200 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 {{ $isLocked ? 'bg-disabled' : '' }}">
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- TOOLBAR --}}
                     <div class="p-4 bg-gray-50 border-b border-gray-200 flex flex-col md:flex-row gap-3 justify-between items-center">
                         <input type="text" id="searchInput" placeholder="Cari nama atlet..." class="w-full md:w-1/3 text-sm border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">

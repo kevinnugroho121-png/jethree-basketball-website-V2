@@ -163,13 +163,16 @@ class ApiPelatihController extends Controller
 
         } else {
             // Ambil daftar kategori dari tabel jembatan
-            $kategoriDiampu = $pelatih->kategoris()->pluck('kategori')->toArray();
-            
-            // Query dasar: Ambil jadwal yang emang jatah ID pelatih ini
-            $query = Jadwal::where('pelatih_id', $pelatih->id);
-            
-            // SMART FALLBACK: Jika admin sudah memetakan kategori, filter secara ketat. 
-            // Jika belum (data lama/belum disetting), loloskan filter whereIn agar tidak blank.
+            $kategoriDiampu = $pelatih ? $pelatih->kategoris()->pluck('kategori')->toArray() : [];
+            $pelatihId = $pelatih ? $pelatih->id : 0;
+
+            // Query dasar: Jadwal milik coach ini, jadwal terbuka (freelance), atau jadwal yang dia hadiri
+            $query = Jadwal::where(function ($q) use ($pelatihId) {
+                $q->where('pelatih_id', $pelatihId)
+                  ->orWhereNull('pelatih_id')
+                  ->orWhereHas('pelatihHadirs', fn ($sub) => $sub->where('pelatihs.id', $pelatihId));
+            });
+
             if (!empty($kategoriDiampu)) {
                 $query->where(function($q) use ($kategoriDiampu) {
                     foreach ($kategoriDiampu as $kat) {
@@ -189,10 +192,11 @@ class ApiPelatihController extends Controller
         // --- SIHIR KUERI AUTO-SORT & HITUNG REKAP BUNDLING ---
         $query->addSelect(['jadwals.*',
             
-                // 🟢 REVISI: Menggabungkan nama kategori jadwal dengan gender fokus pelatih secara dinamis
                 'total_anak' => \App\Models\Atlet::selectRaw('COUNT(*)')
                     ->where('atlets.status', 'Aktif')
                     ->whereRaw("atlets.kategori LIKE CASE 
+                        WHEN jadwals.gender IS NOT NULL AND jadwals.gender != '' AND jadwals.gender != 'Campuran'
+                        THEN CONCAT(jadwals.kategori, ' ', jadwals.gender)
                         WHEN (SELECT p.gender_fokus FROM pelatihs p WHERE p.id = jadwals.pelatih_id) IS NOT NULL 
                         THEN CONCAT(jadwals.kategori, ' ', (SELECT p.gender_fokus FROM pelatihs p WHERE p.id = jadwals.pelatih_id))
                         ELSE CONCAT('%', jadwals.kategori, '%')
@@ -228,13 +232,12 @@ class ApiPelatihController extends Controller
 
         // Fungsi modifikasi data (DIPERBAIKI AGAR MENDUKUNG GENDER & NAMA COACH DINAMIS TANPA N+1)
         $mapFunction = function($j) use ($namaUntukJadwal, $pelatihMap, $takeoverAbsen, $pelatihHadirMap) {
-            // 💡 FIX GENDER: Ambil data gender_fokus dari database secara dinamis
-            $genderSuffix = '';
-            $displayCoachName = $namaUntukJadwal;
+            $genderSuffix = !empty($j->gender) ? ' ' . $j->gender : '';
+            $displayCoachName = $j->pelatih_id ? $namaUntukJadwal : 'Terbuka (Freelance)';
 
             if ($j->pelatih_id && isset($pelatihMap[$j->pelatih_id])) {
                 $pInfo = $pelatihMap[$j->pelatih_id];
-                if (!empty($pInfo->gender_fokus)) {
+                if ($genderSuffix === '' && !empty($pInfo->gender_fokus)) {
                     $genderSuffix = ' ' . $pInfo->gender_fokus;
                 }
                 // Jika Owner atau Admin yang login, sesuaikan nama coach asli pemilik jadwal
@@ -406,8 +409,8 @@ class ApiPelatihController extends Controller
                 $pelatihHadirId = $pelatihAsli ? $pelatihAsli->id : null;
             }
 
-            // 🟢 2. CEK TAKEOVER HANYA JIKA PELATIH HADIR BERBEDA DENGAN PELATIH UTAMA JADWAL
-            if ($pelatihHadirId && $pelatihHadirId != $jadwal->pelatih_id && !$jadwal->is_takeover) {
+            // 🟢 2. CEK TAKEOVER HANYA JIKA JADWAL MEMANG DI-PLOT KE PELATIH TERTENTU & BERBEDA
+            if ($jadwal->pelatih_id && $pelatihHadirId && $pelatihHadirId != $jadwal->pelatih_id && !$jadwal->is_takeover) {
                 $updateJadwalData['is_takeover'] = true;
                 $updateJadwalData['pelatih_asli_id'] = $jadwal->pelatih_id; 
 
@@ -422,6 +425,15 @@ class ApiPelatihController extends Controller
             }
 
             $jadwal->update($updateJadwalData);
+
+            // Catat ke tabel multi-coach (jadwal_pelatih_hadir) agar 1 sesi bisa dihadiri > 1 pelatih
+            $coachIdsToSync = array_filter((array) $request->input('pelatih_hadir_ids', []));
+            if ($pelatihHadirId && !in_array($pelatihHadirId, $coachIdsToSync)) {
+                $coachIdsToSync[] = $pelatihHadirId;
+            }
+            if (!empty($coachIdsToSync)) {
+                $jadwal->pelatihHadirs()->syncWithoutDetaching($coachIdsToSync);
+            }
             $tanggalAbsen = $jadwal->tanggal;
 
             // Normalisasi data agar format kiriman eceran maupun massal dapat dibaca satu pintu loop
@@ -501,8 +513,8 @@ class ApiPelatihController extends Controller
             return response()->json(['success' => false, 'message' => 'Jadwal latihan tidak ditemukan'], 404);
         }
 
-        // Kunci Keamanan: Pastikan pelatih biasa tidak bisa merilis jadwal milik pelatih lain
-        if ($user->role !== 'owner' && $user->role !== 'admin' && $jadwal->pelatih_id !== $pelatih->id) {
+        // Kunci Keamanan: Pelatih boleh merilis jadwal miliknya atau jadwal terbuka (freelance)
+        if ($user->role !== 'owner' && $user->role !== 'admin' && !is_null($jadwal->pelatih_id) && $jadwal->pelatih_id !== ($pelatih?->id)) {
             return response()->json(['success' => false, 'message' => 'Akses Ditolak! Ini bukan jadwal kelas Anda.'], 403);
         }
 

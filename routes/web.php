@@ -218,6 +218,8 @@ Route::middleware(['auth'])->group(function () {
         
     Route::get('/notifikasi/baca/{id}', [UserNotifikasiController::class, 'markAsRead'])
         ->name('notifikasi.markRead');
+    Route::post('/notifikasi/baca-semua', [UserNotifikasiController::class, 'markAllRead'])
+        ->name('notifikasi.markAllRead');
 
     Route::get('/kalender-latihan', [KalenderController::class, 'index'])->name('kalender.index');
     Route::get('/kalender/events', [KalenderController::class, 'getEvents'])->name('kalender.events');

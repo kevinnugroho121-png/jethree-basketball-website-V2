@@ -262,8 +262,266 @@ requestAnimationFrame(() => {
 })();
 
 /**
+ * Global Custom Confirm Modal (pengganti native window.confirm di seluruh menu).
+ * Mendukung varian warna: 'danger' (merah), 'success' (hijau), 'primary' (biru), 'amber' (kuning).
+ */
+function inferConfirmConfig(message, el) {
+    const lower = (message || '').toLowerCase();
+    const explicitVariant = el?.dataset?.confirmVariant;
+    const explicitTitle = el?.dataset?.confirmTitle;
+    const explicitBtn = el?.dataset?.confirmBtn;
+    const explicitSub = el?.dataset?.confirmSubtitle;
+
+    if (explicitVariant) {
+        return {
+            variant: explicitVariant,
+            title: explicitTitle || 'Konfirmasi Tindakan',
+            confirmText: explicitBtn || 'Ya, Lanjutkan',
+            subtitle: explicitSub || '',
+        };
+    }
+
+    if (lower.includes('tolak')) {
+        return {
+            variant: 'danger',
+            title: 'Konfirmasi Penolakan',
+            confirmText: 'Ya, Tolak',
+            subtitle: 'Berkas lama akan dihapus agar atlet dapat mengunggah ulang.',
+        };
+    }
+
+    if (lower.includes('hapus')) {
+        return {
+            variant: 'danger',
+            title: 'Konfirmasi Hapus Data',
+            confirmText: 'Ya, Hapus',
+            subtitle: 'Data yang dihapus tidak dapat dikembalikan.',
+        };
+    }
+
+    if (lower.includes('lunas') || lower.includes('valid') || lower.includes('verifikasi')) {
+        return {
+            variant: 'success',
+            title: 'Konfirmasi Verifikasi',
+            confirmText: 'Ya, Verifikasi',
+            subtitle: 'Status pembayaran akan diperbarui menjadi Lunas.',
+        };
+    }
+
+    if (lower.includes('whatsapp') || lower.includes('rapor') || lower.includes('kirim')) {
+        return {
+            variant: 'success',
+            title: 'Konfirmasi Kirim WhatsApp',
+            confirmText: 'Ya, Kirim',
+            subtitle: 'Pesan akan langsung dikirimkan melalui layanan WhatsApp.',
+        };
+    }
+
+    if (lower.includes('tagihan') || lower.includes('buat')) {
+        return {
+            variant: 'primary',
+            title: 'Konfirmasi Buat Tagihan',
+            confirmText: 'Ya, Buat Tagihan',
+            subtitle: 'Tagihan baru & notifikasi otomatis akan diproses.',
+        };
+    }
+
+    return {
+        variant: 'primary',
+        title: 'Konfirmasi Tindakan',
+        confirmText: 'Ya, Lanjutkan',
+        subtitle: '',
+    };
+}
+
+function showConfirmModal({
+    title = 'Konfirmasi Hapus',
+    message = 'Yakin ingin melanjutkan?',
+    subtitle = '',
+    confirmText = 'Ya, Lanjutkan',
+    cancelText = 'Batal',
+    variant = 'danger',
+} = {}) {
+    const themes = {
+        danger: {
+            iconBg: '#fee2e2',
+            iconColor: '#dc2626',
+            btnBg: '#dc2626',
+            btnHover: '#b91c1c',
+            subColor: '#ef4444',
+            svg: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>',
+        },
+        success: {
+            iconBg: '#dcfce7',
+            iconColor: '#16a34a',
+            btnBg: '#16a34a',
+            btnHover: '#15803d',
+            subColor: '#15803d',
+            svg: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>',
+        },
+        primary: {
+            iconBg: '#dbeafe',
+            iconColor: '#2563eb',
+            btnBg: '#2563eb',
+            btnHover: '#1d4ed8',
+            subColor: '#2563eb',
+            svg: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>',
+        },
+        amber: {
+            iconBg: '#fef3c7',
+            iconColor: '#d97706',
+            btnBg: '#d97706',
+            btnHover: '#b45309',
+            subColor: '#b45309',
+            svg: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>',
+        },
+    };
+    const theme = themes[variant] || themes.primary;
+
+    return new Promise((resolve) => {
+        const existing = document.getElementById('j3ConfirmModal');
+        if (existing) existing.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'j3ConfirmModal';
+        overlay.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-150';
+        overlay.innerHTML = `
+            <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 max-w-md w-full overflow-hidden transform scale-95 transition-transform duration-150" role="dialog" aria-modal="true" aria-labelledby="j3ConfirmTitle">
+                <div class="p-6">
+                    <div class="flex items-start gap-4">
+                        <div class="shrink-0 rounded-full flex items-center justify-center" style="width: 48px; height: 48px; min-width: 48px; min-height: 48px; background-color: ${theme.iconBg}; color: ${theme.iconColor};">
+                            <svg style="width: 24px; height: 24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                ${theme.svg}
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 id="j3ConfirmTitle" class="text-base font-bold text-gray-900"></h3>
+                            <p id="j3ConfirmMessage" class="mt-1.5 text-sm text-gray-600 leading-relaxed"></p>
+                            ${subtitle ? `<p id="j3ConfirmSubtitle" class="mt-2 text-xs font-medium" style="color: ${theme.subColor};"></p>` : ''}
+                        </div>
+                    </div>
+                </div>
+                <div class="px-6 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2.5">
+                    <button type="button" data-confirm-cancel
+                        class="px-4 py-2 rounded-xl bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 font-semibold text-sm transition">
+                    </button>
+                    <button type="button" data-confirm-ok
+                        class="px-5 py-2 rounded-xl text-white font-semibold text-sm shadow-sm transition"
+                        style="background-color: ${theme.btnBg};">
+                    </button>
+                </div>
+            </div>
+        `;
+
+        overlay.querySelector('#j3ConfirmTitle').textContent = title;
+        overlay.querySelector('#j3ConfirmMessage').textContent = message;
+        if (subtitle) overlay.querySelector('#j3ConfirmSubtitle').textContent = subtitle;
+        overlay.querySelector('[data-confirm-cancel]').textContent = cancelText;
+        const okBtn = overlay.querySelector('[data-confirm-ok]');
+        okBtn.textContent = confirmText;
+        okBtn.addEventListener('mouseenter', () => { okBtn.style.backgroundColor = theme.btnHover; });
+        okBtn.addEventListener('mouseleave', () => { okBtn.style.backgroundColor = theme.btnBg; });
+
+        document.body.appendChild(overlay);
+
+        const card = overlay.firstElementChild;
+        requestAnimationFrame(() => {
+            overlay.classList.remove('opacity-0');
+            card.classList.remove('scale-95');
+            card.classList.add('scale-100');
+        });
+
+        const cleanup = (result) => {
+            document.removeEventListener('keydown', onKeyDown);
+            overlay.classList.add('opacity-0');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-95');
+            setTimeout(() => overlay.remove(), 140);
+            resolve(result);
+        };
+
+        const onKeyDown = (ev) => {
+            if (ev.key === 'Escape') cleanup(false);
+        };
+
+        document.addEventListener('keydown', onKeyDown);
+        overlay.addEventListener('click', (ev) => {
+            if (ev.target === overlay) cleanup(false);
+        });
+        overlay.querySelector('[data-confirm-cancel]').addEventListener('click', () => cleanup(false));
+        okBtn.addEventListener('click', () => cleanup(true));
+        okBtn.focus();
+    });
+}
+
+window.j3Confirm = showConfirmModal;
+
+/**
+ * Upgrade semua form & tombol yang masih memakai inline confirm('...') ke modal modern berdasar warna konteksnya.
+ */
+(function () {
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Form dengan onsubmit="return confirm('...')"
+        document.querySelectorAll('form[onsubmit*="confirm("]').forEach((form) => {
+            const raw = form.getAttribute('onsubmit') || '';
+            const match = raw.match(/confirm\((['"`])([\s\S]*?)\1\)/);
+            if (!match) return;
+
+            const message = match[2];
+            form.removeAttribute('onsubmit');
+            const cfg = inferConfirmConfig(message, form);
+
+            let confirmed = false;
+            form.addEventListener('submit', async (e) => {
+                if (confirmed) return;
+                e.preventDefault();
+                const ok = await showConfirmModal({
+                    ...cfg,
+                    message,
+                });
+                if (!ok) return;
+                confirmed = true;
+                form.submit();
+            });
+        });
+
+        // 2. Button / Link dengan onclick="return confirm('...')"
+        document.querySelectorAll('button[onclick*="confirm("], a[onclick*="confirm("]').forEach((el) => {
+            const raw = el.getAttribute('onclick') || '';
+            const match = raw.match(/confirm\((['"`])([\s\S]*?)\1\)/);
+            if (!match) return;
+
+            const message = match[2];
+            el.removeAttribute('onclick');
+            const cfg = inferConfirmConfig(message, el);
+
+            el.addEventListener('click', async (e) => {
+                e.preventDefault();
+                const formAttr = el.getAttribute('form');
+                const targetForm = formAttr ? document.getElementById(formAttr) : el.closest('form');
+                if (targetForm && typeof targetForm.reportValidity === 'function' && !targetForm.reportValidity()) {
+                    return;
+                }
+
+                const ok = await showConfirmModal({
+                    ...cfg,
+                    message,
+                });
+                if (!ok) return;
+
+                if (targetForm) {
+                    targetForm.submit();
+                } else if (el.tagName === 'A' && el.href) {
+                    window.location.href = el.href;
+                }
+            });
+        });
+    });
+})();
+
+/**
  * Global Bulk Select & Delete untuk semua tabel dengan wrapper [data-bulk-table].
- * Mengelola tombol PILIH/BATAL, kolom centang paling kanan, Select All, dan form HAPUS (N).
+ * Mengelola tombol HAPUS BANYAK/BATAL, kolom centang paling kanan, Select All, dan form HAPUS (N).
  */
 (function () {
     document.addEventListener('DOMContentLoaded', () => {
@@ -281,6 +539,7 @@ requestAnimationFrame(() => {
             if (!toggleBtn || !selectAll || !bulkForm || rowCheckboxes.length === 0) return;
 
             let selectionMode = false;
+            let bulkConfirmed = false;
 
             function syncBulkUI() {
                 const checked = rowCheckboxes.filter(cb => cb.checked);
@@ -324,16 +583,22 @@ requestAnimationFrame(() => {
 
             rowCheckboxes.forEach(cb => cb.addEventListener('change', syncBulkUI));
 
-            bulkForm.addEventListener('submit', (e) => {
+            bulkForm.addEventListener('submit', async (e) => {
+                if (bulkConfirmed) return;
+                e.preventDefault();
+
                 const checked = rowCheckboxes.filter(cb => cb.checked);
-                if (checked.length === 0) {
-                    e.preventDefault();
-                    return;
-                }
-                if (!confirm(confirmMsg.replace('{count}', String(checked.length)))) {
-                    e.preventDefault();
-                    return;
-                }
+                if (checked.length === 0) return;
+
+                const ok = await showConfirmModal({
+                    variant: 'danger',
+                    title: 'Konfirmasi Hapus Banyak',
+                    message: confirmMsg.replace('{count}', String(checked.length)),
+                    subtitle: 'Data yang dihapus tidak dapat dikembalikan.',
+                    confirmText: `Ya, Hapus (${checked.length})`,
+                });
+                if (!ok) return;
+
                 bulkIds.innerHTML = '';
                 checked.forEach(cb => {
                     const input = document.createElement('input');
@@ -342,6 +607,9 @@ requestAnimationFrame(() => {
                     input.value = cb.value;
                     bulkIds.appendChild(input);
                 });
+
+                bulkConfirmed = true;
+                bulkForm.submit();
             });
         });
     });

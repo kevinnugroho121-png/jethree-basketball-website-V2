@@ -45,8 +45,24 @@ class AbsensiController extends Controller
             ->keyBy('atlet_id');
 
         $sudahDiabsen = $existingAbsensi->count() > 0;
+        $allPelatihs = \App\Models\Pelatih::where('status', 'Aktif')->orderBy('nama_lengkap')->get();
+        $selectedPelatihIds = $jadwal->pelatihHadirs()->pluck('pelatihs.id')->toArray();
+        if (empty($selectedPelatihIds) && $jadwal->pelatih_id) {
+            $selectedPelatihIds = [$jadwal->pelatih_id];
+        }
 
-        return view('admin.absensi.absensi', compact('jadwal', 'atlets', 'existingAbsensi', 'sudahDiabsen'));
+        $silabusMateris = \App\Models\MasterMateri::where('kategori', explode(' ', $jadwal->kategori)[0])
+            ->when(in_array($jadwal->gender, ['Putra', 'Putri']), function ($q) use ($jadwal) {
+                $q->where(function ($sub) use ($jadwal) {
+                    $sub->where('gender', $jadwal->gender)->orWhereNull('gender');
+                });
+            })
+            ->orderByRaw('bulan IS NULL ASC')
+            ->orderBy('bulan', 'desc')
+            ->orderBy('pertemuan_ke', 'asc')
+            ->get();
+
+        return view('admin.absensi.absensi', compact('jadwal', 'atlets', 'existingAbsensi', 'sudahDiabsen', 'allPelatihs', 'selectedPelatihIds', 'silabusMateris'));
     }
 
     /**
@@ -74,6 +90,10 @@ class AbsensiController extends Controller
         
         // REVISI POIN 15: Admin mem-backup pengisian materi latihan dari pelatih
         $jadwal->update(['materi' => $request->materi]);
+
+        // Sinkronisasi daftar pelatih yang hadir melatih di sesi ini (bisa > 1 pelatih)
+        $pelatihHadirIds = array_filter((array) $request->input('pelatih_hadir_ids', []));
+        $jadwal->pelatihHadirs()->sync($pelatihHadirIds);
 
         
 

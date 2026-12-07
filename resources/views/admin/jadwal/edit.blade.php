@@ -40,7 +40,7 @@
                             {{-- Kategori --}}
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Kategori Umur</label>
-                                <select name="kategori" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" required>
+                                <select name="kategori" id="kategori_select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" required>
                                     <option value="">-- Pilih Kategori --</option>
                                     @foreach(['Semua Umur', 'KU-10', 'KU-12', 'KU-14', 'KU-16', 'KU-18'] as $kat)
                                         <option value="{{ $kat }}" {{ (old('kategori', $jadwal->kategori) == $kat) ? 'selected' : '' }}>
@@ -50,7 +50,7 @@
 </select>
 </div>
 
-                            {{-- Gender Latihan (Menggantikan Dropdown Pelatih Lama) --}}
+                            {{-- Gender Latihan --}}
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Gender Latihan</label>
                                 <select name="gender" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" required>
@@ -63,6 +63,36 @@
 </select>
 </div>
 </div>
+
+                        {{-- 2B. PELATIH & MATERI (OPSIONAL) --}}
+                        @php
+                            $katUmurCurrent = explode(' ', $jadwal->kategori)[0];
+                            $masterMaterisEdit = \App\Models\MasterMateri::where('kategori', $katUmurCurrent)->orderBy('pertemuan_ke', 'asc')->get();
+                        @endphp
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Pelatih (Opsional)</label>
+                                <select name="pelatih_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                    <option value="">-- Terbuka (Semua Coach Freelance Bisa Hadir) --</option>
+                                    @foreach($pelatihs ?? [] as $p)
+                                        <option value="{{ $p->id }}" {{ old('pelatih_id', $jadwal->pelatih_id) == $p->id ? 'selected' : '' }}>
+                                            Coach {{ $p->nama_lengkap }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Materi Latihan (Silabus Master Materi - Opsional)</label>
+                                <select name="materi" id="materi_select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                    <option value="">-- Biarkan Diisi oleh Coach di Lapangan --</option>
+                                    @foreach($masterMaterisEdit as $m)
+                                        <option value="{{ $m->judul_materi }}" {{ old('materi', $jadwal->materi) == $m->judul_materi ? 'selected' : '' }}>
+                                            Pertemuan {{ $m->pertemuan_ke }}: {{ $m->judul_materi }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
 
                         {{-- 3. INPUT JAM --}}
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -130,5 +160,46 @@
             dateFormat: "H:i", 
             time_24hr: true,
         });
+
+        function loadSilabusMateriEdit() {
+            const kategoriEl = document.getElementById('kategori_select');
+            const genderEl = document.querySelector('select[name="gender"]');
+            const materiSelect = document.getElementById('materi_select');
+            const kategori = kategoriEl ? kategoriEl.value : '';
+            const genderRaw = genderEl ? genderEl.value : '';
+            const gender = (genderRaw === 'Putra' || genderRaw === 'Putri') ? genderRaw : '';
+
+            materiSelect.innerHTML = '<option value="">Memuat silabus...</option>';
+
+            if (!kategori) {
+                materiSelect.innerHTML = '<option value="">-- Biarkan Diisi oleh Coach di Lapangan --</option>';
+                return;
+            }
+
+            const params = new URLSearchParams({ kategori });
+            if (gender) params.append('gender', gender);
+
+            fetch(`{{ url('admin/master-materi/get-by-kategori') }}?${params.toString()}`)
+                .then(res => res.json())
+                .then(data => {
+                    materiSelect.innerHTML = '<option value="">-- Biarkan Diisi oleh Coach di Lapangan --</option>';
+                    data.forEach(item => {
+                        const prefixParts = [];
+                        if (item.bulan) prefixParts.push(item.bulan);
+                        if (item.gender) prefixParts.push(item.gender);
+                        const prefix = prefixParts.length ? `[${prefixParts.join(' · ')}] ` : '';
+                        const opt = document.createElement('option');
+                        opt.value = item.judul_materi;
+                        opt.textContent = `${prefix}Pertemuan ${item.pertemuan_ke}: ${item.judul_materi}`;
+                        materiSelect.appendChild(opt);
+                    });
+                })
+                .catch(() => {
+                    materiSelect.innerHTML = '<option value="">-- Biarkan Diisi oleh Coach di Lapangan --</option>';
+                });
+        }
+
+        document.getElementById('kategori_select')?.addEventListener('change', loadSilabusMateriEdit);
+        document.querySelector('select[name="gender"]')?.addEventListener('change', loadSilabusMateriEdit);
 </script>
 </x-app-layout>

@@ -191,23 +191,20 @@
                                 @php
                                     $warnaKU = match (true) {
                                         str_contains($atlet->kategori, 'KU-10') && str_contains($atlet->kategori, 'Putra') => ['bg' => 'bg-sky-100 border border-sky-200', 'text' => 'text-sky-800'],
-                                        str_contains($atlet->kategori, 'KU-10') && str_contains($atlet->kategori, 'Putri') => ['bg' => 'bg-pink-100 border border-pink-200', 'text' => 'text-pink-800'],
-                                        str_contains($atlet->kategori, 'KU-12') && str_contains($atlet->kategori, 'Putra') => ['bg' => 'bg-emerald-100 border border-emerald-200', 'text' => 'text-emerald-800'],
-                                        str_contains($atlet->kategori, 'KU-12') && str_contains($atlet->kategori, 'Putri') => ['bg' => 'bg-rose-100 border border-rose-200', 'text' => 'text-rose-800'],
+                                        str_contains($atlet->kategori, 'KU-12') && str_contains($atlet->kategori, 'Putra') => ['bg' => 'bg-blue-100 border border-blue-200', 'text' => 'text-blue-800'],
                                         str_contains($atlet->kategori, 'KU-14') && str_contains($atlet->kategori, 'Putra') => ['bg' => 'bg-indigo-100 border border-indigo-200', 'text' => 'text-indigo-800'],
-                                        str_contains($atlet->kategori, 'KU-14') && str_contains($atlet->kategori, 'Putri') => ['bg' => 'bg-purple-100 border border-purple-200', 'text' => 'text-purple-800'],
-                                        str_contains($atlet->kategori, 'KU-16') && str_contains($atlet->kategori, 'Putra') => ['bg' => 'bg-amber-100 border border-amber-200', 'text' => 'text-amber-800'],
-                                        str_contains($atlet->kategori, 'KU-16') && str_contains($atlet->kategori, 'Putri') => ['bg' => 'bg-fuchsia-100 border border-fuchsia-200', 'text' => 'text-fuchsia-800'],
+                                        str_contains($atlet->kategori, 'KU-16') && str_contains($atlet->kategori, 'Putra') => ['bg' => 'bg-teal-100 border border-teal-200', 'text' => 'text-teal-800'],
                                         str_contains($atlet->kategori, 'KU-18') && str_contains($atlet->kategori, 'Putra') => ['bg' => 'bg-slate-200 border border-slate-300', 'text' => 'text-slate-800'],
-                                        str_contains($atlet->kategori, 'KU-18') && str_contains($atlet->kategori, 'Putri') => ['bg' => 'bg-teal-100 border border-teal-200', 'text' => 'text-teal-800'],
+
+                                        str_contains($atlet->kategori, 'KU-10') && str_contains($atlet->kategori, 'Putri') => ['bg' => 'bg-pink-100 border border-pink-200', 'text' => 'text-pink-800'],
+                                        str_contains($atlet->kategori, 'KU-12') && str_contains($atlet->kategori, 'Putri') => ['bg' => 'bg-rose-100 border border-rose-200', 'text' => 'text-rose-800'],
+                                        str_contains($atlet->kategori, 'KU-14') && str_contains($atlet->kategori, 'Putri') => ['bg' => 'bg-fuchsia-100 border border-fuchsia-200', 'text' => 'text-fuchsia-800'],
+                                        str_contains($atlet->kategori, 'KU-16') && str_contains($atlet->kategori, 'Putri') => ['bg' => 'bg-purple-100 border border-purple-200', 'text' => 'text-purple-800'],
+                                        str_contains($atlet->kategori, 'KU-18') && str_contains($atlet->kategori, 'Putri') => ['bg' => 'bg-violet-100 border border-violet-200', 'text' => 'text-violet-800'],
+
                                         default => ['bg' => 'bg-gray-100 border border-gray-200', 'text' => 'text-gray-700'],
                                     };
-                                    $warnaJenjang = match (strtoupper($atlet->jenjang_sekolah ?? '')) {
-                                        'SD'  => 'bg-orange-50 text-orange-700 border border-orange-200',
-                                        'SMP' => 'bg-cyan-50 text-cyan-700 border border-cyan-200',
-                                        'SMA' => 'bg-violet-50 text-violet-700 border border-violet-200',
-                                        default => 'bg-gray-100 text-gray-700 border border-gray-200',
-                                    };
+                                    $warnaJenjang = 'bg-slate-100 text-slate-700 border border-slate-200';
                                 @endphp
                                 <tr class="hover:bg-green-50 transition-colors duration-150 {{ $loop->even ? 'bg-gray-50' : 'bg-white' }}">
                                     <td class="px-2.5 py-2.5 text-center text-sm text-gray-500 font-medium tabular-nums">
@@ -429,16 +426,27 @@
 
             rowCheckboxes.forEach(cb => cb.addEventListener('change', syncBulkUI));
 
-            bulkForm.addEventListener('submit', function (e) {
+            let atletBulkConfirmed = false;
+            bulkForm.addEventListener('submit', async function (e) {
+                if (atletBulkConfirmed) return;
+                e.preventDefault();
+
                 const checked = rowCheckboxes.filter(cb => cb.checked);
-                if (checked.length === 0) {
-                    e.preventDefault();
-                    return;
-                }
-                if (!confirm(`Yakin ingin menghapus ${checked.length} data atlet terpilih beserta akun loginnya?`)) {
-                    e.preventDefault();
-                    return;
-                }
+                if (checked.length === 0) return;
+
+                const msg = `Yakin ingin menghapus ${checked.length} data atlet terpilih beserta akun loginnya?`;
+                const ok = typeof window.j3Confirm === 'function'
+                    ? await window.j3Confirm({
+                        variant: 'danger',
+                        title: 'Konfirmasi Hapus Banyak',
+                        message: msg,
+                        subtitle: 'Data atlet dan akun loginnya akan dihapus permanen.',
+                        confirmText: `Ya, Hapus (${checked.length})`,
+                    })
+                    : confirm(msg);
+
+                if (!ok) return;
+
                 bulkIds.innerHTML = '';
                 checked.forEach(cb => {
                     const input = document.createElement('input');
@@ -447,6 +455,9 @@
                     input.value = cb.value;
                     bulkIds.appendChild(input);
                 });
+
+                atletBulkConfirmed = true;
+                bulkForm.submit();
             });
         })();
     </script>

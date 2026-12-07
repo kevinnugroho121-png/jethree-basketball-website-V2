@@ -109,15 +109,17 @@
                                             @php
                                                 $warnaCoach = match (true) {
                                                     $pelatih->kategori_fokus == 'KU-10' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-sky-100 border border-sky-200', 'text' => 'text-sky-800'],
-                                                    $pelatih->kategori_fokus == 'KU-10' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-pink-100 border border-pink-200', 'text' => 'text-pink-800'],
-                                                    $pelatih->kategori_fokus == 'KU-12' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-emerald-100 border border-emerald-200', 'text' => 'text-emerald-800'],
-                                                    $pelatih->kategori_fokus == 'KU-12' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-rose-100 border border-rose-200', 'text' => 'text-rose-800'],
+                                                    $pelatih->kategori_fokus == 'KU-12' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-blue-100 border border-blue-200', 'text' => 'text-blue-800'],
                                                     $pelatih->kategori_fokus == 'KU-14' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-indigo-100 border border-indigo-200', 'text' => 'text-indigo-800'],
-                                                    $pelatih->kategori_fokus == 'KU-14' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-purple-100 border border-purple-200', 'text' => 'text-purple-800'],
-                                                    $pelatih->kategori_fokus == 'KU-16' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-amber-100 border border-amber-200', 'text' => 'text-amber-800'],
-                                                    $pelatih->kategori_fokus == 'KU-16' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-fuchsia-100 border border-fuchsia-200', 'text' => 'text-fuchsia-800'],
+                                                    $pelatih->kategori_fokus == 'KU-16' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-teal-100 border border-teal-200', 'text' => 'text-teal-800'],
                                                     $pelatih->kategori_fokus == 'KU-18' && $pelatih->gender_fokus == 'Putra' => ['bg' => 'bg-slate-200 border border-slate-300', 'text' => 'text-slate-800'],
-                                                    $pelatih->kategori_fokus == 'KU-18' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-teal-100 border border-teal-200', 'text' => 'text-teal-800'],
+
+                                                    $pelatih->kategori_fokus == 'KU-10' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-pink-100 border border-pink-200', 'text' => 'text-pink-800'],
+                                                    $pelatih->kategori_fokus == 'KU-12' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-rose-100 border border-rose-200', 'text' => 'text-rose-800'],
+                                                    $pelatih->kategori_fokus == 'KU-14' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-fuchsia-100 border border-fuchsia-200', 'text' => 'text-fuchsia-800'],
+                                                    $pelatih->kategori_fokus == 'KU-16' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-purple-100 border border-purple-200', 'text' => 'text-purple-800'],
+                                                    $pelatih->kategori_fokus == 'KU-18' && $pelatih->gender_fokus == 'Putri' => ['bg' => 'bg-violet-100 border border-violet-200', 'text' => 'text-violet-800'],
+
                                                     default => ['bg' => 'bg-gray-100 border border-gray-200', 'text' => 'text-gray-700'],
                                                 };
                                             @endphp

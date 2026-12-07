@@ -16,6 +16,9 @@
                         @if(request('kategori'))
                             <input type="hidden" name="kategori" value="{{ request('kategori') }}">
                         @endif
+                        @if(request('gender'))
+                            <input type="hidden" name="gender" value="{{ request('gender') }}">
+                        @endif
                         <div class="flex items-center flex-1 min-w-[200px] max-w-md h-9 rounded-lg border border-gray-300 bg-white shadow-sm overflow-hidden focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-500">
                             <input type="text" name="search" value="{{ request('search') }}"
                                 class="flex-1 min-w-[100px] h-full border-0 focus:ring-0 text-xs sm:text-sm px-2.5 placeholder-gray-400"
@@ -63,7 +66,11 @@
                                     <x-col-filter label="Kategori" param="kategori" route="master-materi.index" allLabel="Semua Kategori" width="w-36"
                                         :options="['KU-10' => 'KU-10', 'KU-12' => 'KU-12', 'KU-14' => 'KU-14', 'KU-16' => 'KU-16', 'KU-18' => 'KU-18']" />
                                 </th>
-                                <th class="px-3 py-2.5 text-center font-semibold w-32 whitespace-nowrap">Pertemuan Ke</th>
+                                <th class="px-3 py-2.5 text-center font-semibold w-24 whitespace-nowrap">
+                                    <x-col-filter label="Gender" param="gender" route="master-materi.index" allLabel="Semua Gender" width="w-36"
+                                        :options="['Putra' => 'Putra', 'Putri' => 'Putri', 'Umum' => 'Umum']" />
+                                </th>
+                                <th class="px-3 py-2.5 text-center font-semibold w-40 whitespace-nowrap">Bulan / Pertemuan</th>
                                 <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Judul Materi Latihan</th>
                                 <th class="px-3 py-2.5 text-center font-semibold w-36 whitespace-nowrap">Aksi</th>
                                 <th data-bulk-col class="hidden px-2 py-2.5 text-center w-9">
@@ -94,7 +101,21 @@
                                             {{ $materi->kategori }}
 </span>
 </td>
-                                    <td class="px-3 py-2 text-center font-semibold tabular-nums {{ $warna['text'] }}">Ke-{{ $materi->pertemuan_ke }}</td>
+                                    <td class="px-3 py-2 text-center whitespace-nowrap">
+                                        @if($materi->gender === 'Putra')
+                                            <span class="inline-block bg-blue-100 border border-blue-200 text-blue-800 text-xs font-semibold px-2 py-0.5 rounded">Putra</span>
+                                        @elseif($materi->gender === 'Putri')
+                                            <span class="inline-block bg-pink-100 border border-pink-200 text-pink-800 text-xs font-semibold px-2 py-0.5 rounded">Putri</span>
+                                        @else
+                                            <span class="inline-block bg-gray-100 border border-gray-200 text-gray-600 text-xs font-medium px-2 py-0.5 rounded">Umum</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-3 py-2 text-center font-semibold tabular-nums {{ $warna['text'] }} whitespace-nowrap">
+                                        @if($materi->bulan)
+                                            <span class="text-xs text-gray-500 font-medium mr-1">{{ \Carbon\Carbon::createFromFormat('Y-m', $materi->bulan)->translatedFormat('M Y') }}</span>
+                                        @endif
+                                        Ke-{{ $materi->pertemuan_ke }}
+                                    </td>
                                                                         
                                     
                                     <td class="px-3 py-2 text-gray-800 whitespace-nowrap max-w-[360px] truncate" title="{{ $materi->judul_materi }}">{{ $materi->judul_materi }}</td>
@@ -123,7 +144,7 @@
 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="px-6 py-10 text-center text-gray-400">
+                                    <td colspan="7" class="px-6 py-10 text-center text-gray-400">
                                         <div class="flex flex-col items-center gap-2">
 <span>Belum ada data silabus materi.</span>
                                             <a href="{{ route('master-materi.create') }}" class="text-blue-500 hover:underline text-sm">+ Tambah Silabus sekarang</a>

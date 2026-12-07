@@ -32,34 +32,59 @@
                         @csrf
                         @method('PUT')
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-4">
                             {{-- Kategori --}}
                             <div>
                                 <label class="block text-sm font-semibold text-gray-700 mb-1">Kategori Umur</label>
                                 <select name="kategori" required
                                     class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-green-500 transition">
-                                    <option value="KU-10" {{ $materi->kategori == 'KU-10' ? 'selected' : '' }}>KU-10 (SD)</option>
-                                    <option value="KU-12" {{ $materi->kategori == 'KU-12' ? 'selected' : '' }}>KU-12 (SMP Awal)</option>
-                                    <option value="KU-14" {{ $materi->kategori == 'KU-14' ? 'selected' : '' }}>KU-14 (SMP)</option>
-                                    <option value="KU-16" {{ $materi->kategori == 'KU-16' ? 'selected' : '' }}>KU-16 (SMA)</option>
-                                    <option value="KU-18" {{ $materi->kategori == 'KU-18' ? 'selected' : '' }}>KU-18 (SMA Akhir)</option>
-                                    <option value="Semua Umur" {{ $materi->kategori == 'Semua Umur' ? 'selected' : '' }}>Semua Umur</option>
+                                    <option value="KU-10" {{ old('kategori', $materi->kategori) == 'KU-10' ? 'selected' : '' }}>KU-10 (SD)</option>
+                                    <option value="KU-12" {{ old('kategori', $materi->kategori) == 'KU-12' ? 'selected' : '' }}>KU-12 (SMP Awal)</option>
+                                    <option value="KU-14" {{ old('kategori', $materi->kategori) == 'KU-14' ? 'selected' : '' }}>KU-14 (SMP)</option>
+                                    <option value="KU-16" {{ old('kategori', $materi->kategori) == 'KU-16' ? 'selected' : '' }}>KU-16 (SMA)</option>
+                                    <option value="KU-18" {{ old('kategori', $materi->kategori) == 'KU-18' ? 'selected' : '' }}>KU-18 (SMA Akhir)</option>
+                                    <option value="Semua Umur" {{ old('kategori', $materi->kategori) == 'Semua Umur' ? 'selected' : '' }}>Semua Umur</option>
                                 </select>
                             </div>
 
-                            {{-- Pertemuan --}}
+                            {{-- Gender --}}
                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-1">Pertemuan Ke-</label>
-                                <input type="number" name="pertemuan_ke" value="{{ $materi->pertemuan_ke }}" required min="1"
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Gender</label>
+                                <select name="gender"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-green-500 transition">
+                                    <option value="" {{ old('gender', $materi->gender) == '' ? 'selected' : '' }}>Umum (Putra &amp; Putri)</option>
+                                    <option value="Putra" {{ old('gender', $materi->gender) == 'Putra' ? 'selected' : '' }}>Putra</option>
+                                    <option value="Putri" {{ old('gender', $materi->gender) == 'Putri' ? 'selected' : '' }}>Putri</option>
+                                </select>
+                            </div>
+
+                            {{-- Bulan Periode --}}
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Bulan Periode (Opsional)</label>
+                                <input type="month" name="bulan" value="{{ old('bulan', $materi->bulan) }}"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-green-500 transition">
+                            </div>
+
+                            {{-- Pertemuan / Tanggal --}}
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Pertemuan / Tgl Ke- (1–31)</label>
+                                <input type="number" name="pertemuan_ke" value="{{ old('pertemuan_ke', $materi->pertemuan_ke) }}" required min="1" max="31"
                                     class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-green-500 transition">
                             </div>
                         </div>
 
-                        {{-- Judul Materi --}}
-                        <div class="mb-6">
-                            <label class="block text-sm font-semibold text-gray-700 mb-1">Judul Materi Latihan</label>
-                            <input type="text" name="judul_materi" value="{{ $materi->judul_materi }}" required
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-green-500 transition">
+                        {{-- Judul Materi & Catatan --}}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Judul Materi Latihan</label>
+                                <input type="text" name="judul_materi" value="{{ old('judul_materi', $materi->judul_materi) }}" required
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-green-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1">Catatan / Fokus Drill (Opsional)</label>
+                                <input type="text" name="deskripsi" value="{{ old('deskripsi', $materi->deskripsi) }}"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring-green-500 transition">
+                            </div>
                         </div>
 
                         {{-- Tombol Aksi --}}

@@ -19,9 +19,14 @@ class JadwalController extends Controller
     {
         // 1. Siapkan query
         // 'withTrashed' agar nama pelatih yang sudah dihapus tetap muncul di histori jadwal
-        $query = Jadwal::with(['pelatih' => function ($q) {
-            $q->withTrashed(); 
-        }]);
+        $query = Jadwal::with([
+            'pelatih' => function ($q) {
+                $q->withTrashed();
+            },
+            'pelatihHadirs' => function ($q) {
+                $q->withTrashed();
+            },
+        ]);
 
         // 2. Filter Kategori, Pelatih, Status (Jika ada)
         if ($request->filled('kategori')) {
@@ -73,23 +78,17 @@ class JadwalController extends Controller
             'tanggal'     => 'required|string', 
             'kategori'    => 'required',
             'gender'      => 'required', 
+            'pelatih_id'  => 'nullable|exists:pelatihs,id',
             'jam_mulai'   => 'required',
             'jam_selesai' => 'required|after:jam_mulai', 
             'lokasi'      => 'required',
             'status'      => 'required',
         ]);
 
-        // Otomatis cari Coach aktif berdasarkan Kategori & Gender Fokus
-        $pelatihDitugaskan = Pelatih::where('status', 'Aktif')
-            ->where('kategori_fokus', $request->kategori)
-            ->where('gender_fokus', $request->gender)
-            ->first();
-
-        if (!$pelatihDitugaskan) {
-            return redirect()->back()
-                ->withInput()
-                ->withErrors(['kategori' => "❌ GAGAL: Tidak ditemukan Coach Aktif yang memegang spesialisasi kelas {$request->kategori} {$request->gender}."]);
-        }
+        // Opsional: Coach yang dipilih Admin, atau null jika Terbuka (Freelance)
+        $pelatihDitugaskan = $request->filled('pelatih_id')
+            ? Pelatih::where('status', 'Aktif')->find($request->pelatih_id)
+            : null;
 
         // ⚡ BARU: Pecah string tanggal gabungan Flatpickr menjadi array
         $daftarTanggal = explode(', ', $request->tanggal);
@@ -99,30 +98,32 @@ class JadwalController extends Controller
 
         // Loop untuk mengecek bentrok dan menyimpan data per tanggal
         foreach ($daftarTanggal as $tgl) {
-            
-            $bentrok = Jadwal::where('pelatih_id', $pelatihDitugaskan->id)
-                ->where('tanggal', $tgl)
-                ->where(function ($query) use ($request) {
-                    $query->where('jam_mulai', '<', $request->jam_selesai)
-                          ->where('jam_selesai', '>', $request->jam_mulai);
-                })
-                ->first();
+            if ($pelatihDitugaskan) {
+                $bentrok = Jadwal::where('pelatih_id', $pelatihDitugaskan->id)
+                    ->where('tanggal', $tgl)
+                    ->where(function ($query) use ($request) {
+                        $query->where('jam_mulai', '<', $request->jam_selesai)
+                              ->where('jam_selesai', '>', $request->jam_mulai);
+                    })
+                    ->first();
 
-            if ($bentrok) {
-                $listBentrok[] = date('d M Y', strtotime($tgl));
-                continue; 
+                if ($bentrok) {
+                    $listBentrok[] = date('d M Y', strtotime($tgl));
+                    continue; 
+                }
             }
 
             // Simpan baris data satu per satu
             $jadwal = Jadwal::create([
                 'tanggal'     => $tgl,
                 'kategori'    => $request->kategori,
+                'gender'      => $request->gender,
                 'jam_mulai'   => $request->jam_mulai,
                 'jam_selesai' => $request->jam_selesai,
                 'lokasi'      => $request->lokasi,
                 'status'      => $request->status,
-                'pelatih_id'  => $pelatihDitugaskan->id,
-                'materi'      => 'Belum diisi oleh Coach', 
+                'pelatih_id'  => $pelatihDitugaskan?->id,
+                'materi'      => $request->filled('materi') ? $request->materi : 'Belum diisi oleh Coach', 
             ]);
             
             $jadwalDibuat++;
@@ -130,9 +131,10 @@ class JadwalController extends Controller
 
         // Jika semua opsi tanggal yang diklik ternyata berujung bentrok
         if ($jadwalDibuat === 0) {
+            $namaCoach = $pelatihDitugaskan ? $pelatihDitugaskan->nama_lengkap : 'terpilih';
             return redirect()->back()
                 ->withInput()
-                ->withErrors(['tanggal' => "❌ GAGAL: Semua tanggal latihan yang dipilih bentrok dengan jam melatih Coach {$pelatihDitugaskan->nama_lengkap}."]);
+                ->withErrors(['tanggal' => "GAGAL: Semua tanggal latihan yang dipilih bentrok dengan jam melatih Coach {$namaCoach}."]);
         }
 
         // Penyesuaian teks flash message informasi performa sistem
@@ -160,18 +162,39 @@ class JadwalController extends Controller
         if ($pelatihDitugaskan && $pelatihDitugaskan->user_id) {
             Notifikasi::create([
                 'user_id'     => $pelatihDitugaskan->user_id,
-                'target_role' => 'pelatih', // [KUNCI REVISI] Agar terbaca di dashboard pelatih
-                'judul'       => 'Jadwal Melatih Baru 🏀',
-                'pesan'       => "Coach, Anda ditugaskan melatih kategori " . $request->kategori . " pada " . $stringTanggal . " jam " . substr($request->jam_mulai, 0, 5) . " di " . $request->lokasi . ".",
+                'target_role' => 'pelatih',
+                'judul'       => 'Jadwal Melatih Baru',
+                'pesan'       => "Coach, Anda ditugaskan melatih kategori " . $request->kategori . " " . $request->gender . " pada " . $stringTanggal . " jam " . substr($request->jam_mulai, 0, 5) . " di " . $request->lokasi . ".",
                 'kategori'    => 'jadwal', 
                 'is_read'     => false,
             ]);
+        } else {
+            // Jadwal terbuka (freelance): beri tahu semua coach aktif
+            foreach (Pelatih::where('status', 'Aktif')->whereNotNull('user_id')->get() as $coach) {
+                Notifikasi::create([
+                    'user_id'     => $coach->user_id,
+                    'target_role' => 'pelatih',
+                    'judul'       => 'Jadwal Latihan Terbuka',
+                    'pesan'       => "Jadwal kelas " . $request->kategori . " " . $request->gender . " pada " . $stringTanggal . " jam " . substr($request->jam_mulai, 0, 5) . " di " . $request->lokasi . " terbuka untuk coach yang hadir.",
+                    'kategori'    => 'jadwal',
+                    'is_read'     => false,
+                ]);
+            }
         }
 
         // ========================================================
         // 4. AMBIL DATA ATLET & SIAPKAN FORMAT BROADCAST DINAMIS
         // ========================================================
-        $atlets = Atlet::where('kategori', $request->kategori)->get();
+        $atletsQuery = Atlet::query();
+        if ($request->filled('gender')) {
+            $atletsQuery->where('kategori', $request->kategori . ' ' . $request->gender);
+        } else {
+            $atletsQuery->where(function ($q) use ($request) {
+                $q->where('kategori', $request->kategori)
+                  ->orWhere('kategori', 'like', $request->kategori . ' %');
+            });
+        }
+        $atlets = $atletsQuery->get();
         
         $targetHps = []; // Penampung nomor WA
         $pesanWAs = [];  // Penampung Pesan spesifik per anak
@@ -293,49 +316,43 @@ class JadwalController extends Controller
     {
         $jadwal = Jadwal::findOrFail($id);
 
-        // 1. Validasi Input Ringkas (Kev: Hapus kewajiban pelatih_id & materi dari Admin)
         $request->validate([
-            'tanggal'     => 'required|date|after_or_equal:today',
+            'tanggal'     => 'required|date',
             'kategori'    => 'required',
-            'gender'      => 'required', // ⚡ BARU: Gender wajib dideteksi saat edit
+            'gender'      => 'required',
+            'pelatih_id'  => 'nullable|exists:pelatihs,id',
             'jam_mulai'   => 'required',
             'jam_selesai' => 'required|after:jam_mulai',
             'lokasi'      => 'required',
             'status'      => 'required',
         ]);
 
-        // ⚡ BARU: Otomatis cari Coach aktif pengganti berdasarkan Kategori & Gender Fokus baru
-        $pelatih = Pelatih::where('status', 'Aktif')
-            ->where('kategori_fokus', $request->kategori)
-            ->where('gender_fokus', $request->gender)
-            ->first();
+        $pelatih = $request->filled('pelatih_id')
+            ? Pelatih::where('status', 'Aktif')->find($request->pelatih_id)
+            : null;
 
-        // Proteksi jika belum ada coach yang disetting memegang kelas ini
-        if (!$pelatih) {
-            return redirect()->back()
-                ->withInput()
-                ->withErrors(['kategori' => "❌ GAGAL: Tidak ditemukan Coach Aktif yang memegang kelas {$request->kategori} {$request->gender}."]);
-        }
+        if ($pelatih) {
+            $bentrok = Jadwal::where('pelatih_id', $pelatih->id)
+                ->where('tanggal', $request->tanggal)
+                ->where('id', '!=', $id)
+                ->where(function ($query) use ($request) {
+                    $query->where('jam_mulai', '<', $request->jam_selesai)
+                          ->where('jam_selesai', '>', $request->jam_mulai);
+                })
+                ->first();
 
-        // 2. Cek Bentrok menggunakan ID Pelatih yang ditemukan otomatis (kecuali jadwal ini sendiri)
-        $bentrok = Jadwal::where('pelatih_id', $pelatih->id)
-            ->where('tanggal', $request->tanggal)
-            ->where('id', '!=', $id)
-            ->where(function ($query) use ($request) {
-                $query->where('jam_mulai', '<', $request->jam_selesai)
-                      ->where('jam_selesai', '>', $request->jam_mulai);
-            })
-            ->first();
-
-        if ($bentrok) {
-            return redirect()->back()
-                ->withInput()
-                ->withErrors(['kategori' => "❌ GAGAL: Coach {$pelatih->nama_lengkap} bentrok dengan jadwal lain di jam tersebut ($bentrok->jam_mulai - $bentrok->jam_selesai)."]);
+            if ($bentrok) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['pelatih_id' => "GAGAL: Coach {$pelatih->nama_lengkap} bentrok dengan jadwal lain di jam tersebut ($bentrok->jam_mulai - $bentrok->jam_selesai)."]);
+            }
         }
         
-        // 3. Masukkan ID Pelatih baru ke dalam data update
         $updateData = $request->all();
-        $updateData['pelatih_id'] = $pelatih->id;
+        $updateData['pelatih_id'] = $pelatih?->id;
+        if (!$request->filled('materi')) {
+            unset($updateData['materi']);
+        }
 
         $jadwal->update($updateData);
         
@@ -379,23 +396,15 @@ class JadwalController extends Controller
             'hari'        => 'required|array',
             'kategori'    => 'required|string',
             'gender'      => 'required|string',
+            'pelatih_id'  => 'nullable|exists:pelatihs,id',
             'jam_mulai'   => 'required',
             'jam_selesai' => 'required|after:jam_mulai',
             'lokasi'      => 'required|string',
         ]);
 
-        // 2. Cari Pelatih Otomatis Berdasarkan Kategori & Gender Fokus Kelas yang Aktif
-        $pelatih = Pelatih::where('status', 'Aktif')
-            ->where('kategori_fokus', $request->kategori)
-            ->where('gender_fokus', $request->gender)
-            ->first();
-
-        // Proteksi: Jika tidak ada coach yang memegang spesialisasi kelas ini
-        if (!$pelatih) {
-            return redirect()->back()->withInput()->withErrors([
-                'kategori' => "❌ GAGAL GENERATE: Tidak ditemukan Coach Aktif yang memegang fokus kelas {$request->kategori} {$request->gender}."
-            ]);
-        }
+        $pelatih = $request->filled('pelatih_id')
+            ? Pelatih::where('status', 'Aktif')->find($request->pelatih_id)
+            : null;
 
         // 3. Pecah Bulan & Tahun untuk Tentukan Jumlah Hari
         list($tahun, $bulan) = explode('-', $request->bulan_tahun);
@@ -414,40 +423,41 @@ class JadwalController extends Controller
 
                 // Jika hari tanggal tersebut tercentang di form pilihan admin
                 if (in_array($hariInggris, $request->hari)) {
-                    
-                    // Cek Apakah Coach Terkait Mengalami Bentrok Jam di Tanggal Ini
-                    $bentrok = Jadwal::where('pelatih_id', $pelatih->id)
-                        ->where('tanggal', $tanggalStr)
-                        ->where(function ($query) use ($request) {
-                            $query->where('jam_mulai', '<', $request->jam_selesai)
-                                  ->where('jam_selesai', '>', $request->jam_mulai);
-                        })
-                        ->exists();
+                    if ($pelatih) {
+                        $bentrok = Jadwal::where('pelatih_id', $pelatih->id)
+                            ->where('tanggal', $tanggalStr)
+                            ->where(function ($query) use ($request) {
+                                $query->where('jam_mulai', '<', $request->jam_selesai)
+                                      ->where('jam_selesai', '>', $request->jam_mulai);
+                            })
+                            ->exists();
 
-                    if ($bentrok) {
-                        $jadwalBentrok++;
-                        continue; // Lewati tanggal ini jika bentrok, lanjut ke tanggal berikutnya
+                        if ($bentrok) {
+                            $jadwalBentrok++;
+                            continue;
+                        }
                     }
 
                     // Eksekusi Pembuatan Baris Jadwal Otomatis
                     Jadwal::create([
                         'tanggal'     => $tanggalStr,
                         'kategori'    => $request->kategori,
+                        'gender'      => $request->gender,
                         'jam_mulai'   => $request->jam_mulai,
                         'jam_selesai' => $request->jam_selesai,
                         'lokasi'      => $request->lokasi,
                         'status'      => 'Aktif',
-                        'pelatih_id'  => $pelatih->id,
+                        'pelatih_id'  => $pelatih?->id,
                         'materi'      => "Latihan Rutin Tim " . $request->kategori . " (" . $request->gender . ")",
                     ]);
 
-                    // Kirim Notifikasi Lonceng Web (In-App) ke Coach
-                    if ($pelatih->user_id) {
+                    // Kirim Notifikasi Lonceng Web (In-App) ke Coach jika ditugaskan khusus
+                    if ($pelatih && $pelatih->user_id) {
                         \App\Models\Notifikasi::create([
                             'user_id'     => $pelatih->user_id,
                             'target_role' => 'pelatih',
-                            'judul'       => 'Penugasan Jadwal Rutin 🏀',
-                            'pesan'       => "Anda otomatis ditugaskan melatih kelas rutin " . $request->kategori . " pada tanggal " . date('d-m-Y', strtotime($tanggalStr)) . " jam " . substr($request->jam_mulai, 0, 5) . " WIB.",
+                            'judul'       => 'Penugasan Jadwal Rutin',
+                            'pesan'       => "Anda ditugaskan melatih kelas rutin " . $request->kategori . " " . $request->gender . " pada tanggal " . date('d-m-Y', strtotime($tanggalStr)) . " jam " . substr($request->jam_mulai, 0, 5) . " WIB.",
                             'kategori'    => 'jadwal',
                             'is_read'     => false,
                         ]);
@@ -465,8 +475,8 @@ class JadwalController extends Controller
 
             \Illuminate\Support\Facades\DB::commit();
             
-            // Susun notifikasi informasi performa sistem ke Admin
-            $notifSukses = "Berhasil! Sistem otomatis membuat {$jadwalDibuat} jadwal latihan rutin sebulan penuh untuk Coach {$pelatih->nama_lengkap}.";
+            $infoCoach = $pelatih ? " untuk Coach {$pelatih->nama_lengkap}" : " (Terbuka / Freelance)";
+            $notifSukses = "Berhasil! Sistem otomatis membuat {$jadwalDibuat} jadwal latihan rutin sebulan penuh{$infoCoach}.";
             if ($jadwalBentrok > 0) {
                 $notifSukses .= " ({$jadwalBentrok} tanggal dilewati karena jam melatih coach bentrok).";
             }
