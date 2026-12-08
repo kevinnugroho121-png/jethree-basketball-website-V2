@@ -42,10 +42,13 @@
                 animation-duration: 0s !important;
             }
 
-            /* Kunci lebar sidebar sebelum Alpine aktif agar tidak loncat */
-            html.sidebar-collapsed .j3-sidebar { width: 5rem !important; }
+            /* Kunci lebar sidebar & ukuran logo sebelum Alpine aktif agar tidak loncat/melar saat refresh */
+            html.sidebar-collapsed .j3-sidebar { width: 5rem !important; min-width: 5rem !important; max-width: 5rem !important; }
+            html:not(.sidebar-collapsed) .j3-sidebar { width: 14rem !important; min-width: 14rem !important; max-width: 14rem !important; }
             html.sidebar-collapsed .j3-sidebar [x-show="sidebarOpen"] { display: none !important; }
             html:not(.sidebar-collapsed) .j3-sidebar [x-show="!sidebarOpen"] { display: none !important; }
+            .j3-sidebar img[alt="Logo"] { width: 1.75rem; height: 1.75rem; max-width: 2rem; max-height: 2rem; object-fit: contain; flex-shrink: 0; }
+            html.sidebar-collapsed .j3-sidebar img[alt="Logo"] { width: 2rem; height: 2rem; }
 
             /* Cross-document View Transitions: sidebar & topbar tetap diam, konten fade halus */
             @view-transition { navigation: auto; }

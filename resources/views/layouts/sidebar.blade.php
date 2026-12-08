@@ -11,7 +11,7 @@
         }
     }"
     :class="sidebarOpen ? 'w-56' : 'w-20'" 
-    class="j3-sidebar bg-white border-r border-gray-200 hidden md:flex flex-col h-full shadow-xl fixed md:relative z-30 transition-all duration-300 ease-in-out font-sans"
+    class="j3-sidebar w-56 shrink-0 bg-white border-r border-gray-200 hidden md:flex flex-col h-full shadow-xl fixed md:relative z-30 transition-all duration-300 ease-in-out font-sans"
 >
     
     {{-- =================================== --}}
@@ -24,7 +24,7 @@
            :class="!sidebarOpen ? 'justify-center w-full' : ''">
             
             {{-- Logo --}}
-            <img src="{{ asset('images/logo_j3.png') }}" alt="Logo" class="object-contain transition-all duration-300"
+            <img src="{{ asset('images/logo_j3.png') }}" alt="Logo" class="w-7 h-7 shrink-0 object-contain transition-all duration-300"
                  :class="sidebarOpen ? 'w-7 h-7' : 'w-8 h-8'">
             
             {{-- Teks App --}}
