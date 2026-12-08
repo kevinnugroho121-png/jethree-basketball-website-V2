@@ -50,22 +50,6 @@
             .j3-sidebar img[alt="Logo"] { width: 1.75rem; height: 1.75rem; max-width: 2rem; max-height: 2rem; object-fit: contain; flex-shrink: 0; }
             html.sidebar-collapsed .j3-sidebar img[alt="Logo"] { width: 2rem; height: 2rem; }
 
-            /* Cross-document View Transitions: sidebar & topbar tetap diam, konten fade halus */
-            @view-transition { navigation: auto; }
-            .j3-sidebar { view-transition-name: j3-sidebar; }
-            .j3-topbar  { view-transition-name: j3-topbar; }
-            .j3-main    { view-transition-name: j3-main; }
-            ::view-transition-old(j3-sidebar),
-            ::view-transition-new(j3-sidebar),
-            ::view-transition-old(j3-topbar),
-            ::view-transition-new(j3-topbar) {
-                animation: none;
-            }
-            ::view-transition-old(j3-main) { animation: j3FadeOut 110ms ease-out both; }
-            ::view-transition-new(j3-main) { animation: j3FadeIn 150ms ease-out both; }
-            @keyframes j3FadeOut { from { opacity: 1; } to { opacity: 0; } }
-            @keyframes j3FadeIn  { from { opacity: 0; } to { opacity: 1; } }
-
             /* Tema Warna Baru */
             :root {
                 --jethree-navy: #0b132b;
@@ -318,13 +302,17 @@
         {{-- ========================================================== --}}
         @auth
             @php
-                try {
-                    $unreadNotif = \App\Models\Notifikasi::where('user_id', Auth::id())
-                                                        ->where('is_read', false)
-                                                        ->latest()
-                                                        ->first();
-                } catch (\Exception $e) {
-                    $unreadNotif = null;
+                if (isset($j3UnreadNotifPopup)) {
+                    $unreadNotif = $j3UnreadNotifPopup;
+                } else {
+                    try {
+                        $unreadNotif = \App\Models\Notifikasi::where('user_id', Auth::id())
+                                                            ->where('is_read', false)
+                                                            ->latest()
+                                                            ->first();
+                    } catch (\Exception $e) {
+                        $unreadNotif = null;
+                    }
                 }
             @endphp
 

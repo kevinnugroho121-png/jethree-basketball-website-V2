@@ -73,6 +73,11 @@
                         ->take(10)
                         ->get();
 
+                    $j3UnreadNotifPopup = $listNotifs
+                        ->where('user_id', $authUser->id)
+                        ->where('is_read', false)
+                        ->first();
+
                     $notifRoute = in_array($authUser->role, ['admin', 'owner'])
                         ? route('notifikasi.index')
                         : route('notifikasi.index.user');
