@@ -9,6 +9,12 @@
         <div class="w-full">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-200">
                 <div class="p-6 text-gray-900">
+
+                    @if(session('error') || $errors->any())
+                        <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                            {{ session('error') ?? $errors->first() }}
+                        </div>
+                    @endif
                     
                     {{-- 1. HEADER --}}
                     <div class="text-center mb-6">
@@ -28,7 +34,7 @@
                                     <div class="flex items-center gap-3">
                                         <div class="w-2 h-2 rounded-full bg-green-500"></div>
                                         <span class="text-gray-700 font-medium">
-                                            SPP Bulan {{ \Carbon\Carbon::create()->month($item->bulan)->translatedFormat('F') }} {{ $item->tahun }}
+                                            {{ $item->atlet->nama_lengkap ?? 'Atlet' }} · {{ $item->judul_tagihan }}
 </span>
 </div>
                                     <span class="font-bold text-gray-800">Rp {{ number_format($item->nominal, 0, ',', '.') }}</span>
@@ -42,6 +48,27 @@
                             <span class="font-extrabold text-2xl text-green-600">Rp {{ number_format($total_bayar, 0, ',', '.') }}</span>
 </div>
 </div>
+
+                    <form action="{{ route('atlet.pembayaran.midtrans') }}" method="POST" class="mb-5">
+                        @csrf
+                        @foreach($selected_tagihan as $item)<input type="hidden" name="tagihan_ids[]" value="{{ $item->id }}">@endforeach
+                        <button type="submit" class="w-full py-3 bg-green-700 text-white rounded-lg font-bold hover:bg-green-800 transition shadow flex items-center justify-center gap-2">
+                            Bayar Otomatis dengan Midtrans / QRIS
+                        </button>
+                        <p class="text-xs text-gray-500 text-center mt-2">Status tagihan berubah menjadi lunas setelah pembayaran terkonfirmasi otomatis oleh Midtrans.</p>
+                    </form>
+
+                    <div class="flex items-center gap-3 mb-5 text-xs font-semibold text-gray-400"><span class="h-px bg-gray-200 flex-1"></span>ATAU KIRIM BUKTI MANUAL<span class="h-px bg-gray-200 flex-1"></span></div>
+
+                    @if(config('academy.manual_payment_qr'))
+                        <div class="mb-5 rounded-xl border border-green-100 bg-green-50 p-4 text-center">
+                            <p class="text-sm font-bold text-gray-800 mb-3">Scan QR pembayaran resmi JeThree</p>
+                            <img src="{{ asset(config('academy.manual_payment_qr')) }}" alt="QR pembayaran JeThree" class="mx-auto max-h-64 rounded-lg bg-white p-2">
+                            <p class="mt-3 text-xs text-gray-600">Pastikan jumlah pembayaran sama dengan total di atas, lalu unggah bukti transaksi untuk diverifikasi admin.</p>
+                        </div>
+                    @else
+                        <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">QR pembayaran manual belum dikonfigurasi di website. Pembayaran manual tetap dapat dikirim dengan mengunggah bukti; gunakan Midtrans untuk konfirmasi otomatis.</div>
+                    @endif
 
                     {{-- 3. FORM UPLOAD --}}
                     <form action="{{ route('atlet.pembayaran.store') }}" method="POST" enctype="multipart/form-data">
@@ -66,7 +93,7 @@
                                             <input id="file-upload" name="bukti_pembayaran" type="file" class="sr-only" required onchange="previewImage(event)">
 </label>
 </div>
-                                    <p class="text-xs text-gray-500">PNG, JPG, JPEG up to 2MB</p>
+                                    <p class="text-xs text-gray-500">PNG, JPG, JPEG hingga 10MB</p>
                                     <p id="file-name" class="text-sm text-gray-800 font-bold mt-2 hidden"></p>
 </div>
 </div>

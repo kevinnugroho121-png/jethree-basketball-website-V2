@@ -27,7 +27,16 @@
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div>
                         <h3 class="text-xl font-bold text-gray-800">Halo, {{ Auth::user()->name }}!</h3>
-                        <p class="text-sm text-gray-500 mt-1">Selamat datang di dashboard atlet.</p>
+                        <p class="text-sm text-gray-500 mt-1">{{ $atlet->nama_lengkap ?? 'Profil atlet belum terhubung' }} · Selamat datang di dashboard.</p>
+                        @if(isset($portalAtlets) && $portalAtlets->count() > 1)
+                            <form method="POST" action="{{ route('atlet.pilih-anak') }}" class="mt-3">
+                                @csrf
+                                <label for="dashboard-atlet" class="sr-only">Pilih anak</label>
+                                <select id="dashboard-atlet" name="atlet_id" onchange="this.form.submit()" class="rounded-lg border-gray-200 text-sm focus:border-green-500 focus:ring-green-500">
+                                    @foreach($portalAtlets as $anak)<option value="{{ $anak->id }}" @selected(($atlet->id ?? null) == $anak->id)>{{ $anak->nama_lengkap }}</option>@endforeach
+                                </select>
+                            </form>
+                        @endif
                         <div class="mt-3 flex gap-2">
                             <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full border border-blue-100">
                                 {{ $atlet->kategori_hitung ?? '-' }}
@@ -39,7 +48,7 @@
 </div>
                     
                     {{-- TOMBOL CETAK LAPORAN (HANYA TAMPIL JIKA AKTIF) --}}
-                    @if(Auth::user()->atlet && Auth::user()->atlet->status != 'Pending')
+                    @if(!($portalLocked ?? true) && $atlet)
                         <div>
                             <button type="button"
                                 onclick="openPdfPreview('{{ route('atlet.cetak_rapor') }}', 'Preview Rapor & Portfolio Atlet', 'Rapor-{{ addslashes(Auth::user()->name) }}.pdf')"
@@ -54,7 +63,7 @@
                 {{-- ========================================================= --}}
                 {{-- LOGIKA GEMBOK: JIKA PENDING TAMPILKAN ALERT, JIKA AKTIF TAMPILKAN FITUR --}}
                 {{-- ========================================================= --}}
-                @if(Auth::user()->atlet && Auth::user()->atlet->status == 'Pending')
+                @if(($portalLocked ?? true) || !$atlet)
                     
                     {{-- TAMPILAN TERKUNCI --}}
                     <div class="bg-red-50 border-2 border-red-200 rounded-xl p-8 text-center shadow-sm">

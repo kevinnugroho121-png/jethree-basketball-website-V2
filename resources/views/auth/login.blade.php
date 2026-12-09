@@ -81,6 +81,14 @@
 </div>
 
         {{-- PESAN STATUS (Jika ada) --}}
+        @if (request()->query('registered'))
+            <div class="mb-6 text-center bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm font-bold shadow-sm">
+                Akun wali berhasil dibuat. Masuk dengan email atau nomor WhatsApp dan password untuk membayar tagihan pendaftaran.
+            </div>
+        @endif
+        @if (session('success'))
+            <div class="mb-6 text-center bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm font-bold shadow-sm">{{ session('success') }}</div>
+        @endif
         @if (session('status'))
             <div class="mb-6 text-center bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm font-bold shadow-sm">
                 {{ session('status') }}
@@ -94,10 +102,10 @@
             {{-- INPUT EMAIL (Floating Label Style) --}}
             <div class="relative">
                 <input id="email" class="peer block w-full px-5 py-4 rounded-xl border-2 border-slate-200 bg-slate-50 placeholder-transparent focus:border-jethree-600 focus:bg-white focus:outline-none focus:ring-0 transition-colors font-semibold text-slate-800" 
-                       type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                       placeholder="Email" />
+                       type="text" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                       placeholder="Email atau nomor WhatsApp" />
                 <label for="email" class="absolute left-4 -top-2.5 bg-white px-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-sm peer-placeholder-shown:text-slate-400 peer-placeholder-shown:font-semibold peer-placeholder-shown:normal-case peer-focus:-top-2.5 peer-focus:text-[10px] peer-focus:text-jethree-600 peer-focus:font-black peer-focus:uppercase peer-focus:tracking-widest rounded">
-                    Email / Username
+                    Email atau Nomor WhatsApp
 </label>
                 @if ($errors->has('email'))
                     <p class="mt-1.5 text-xs text-red-600 font-bold ml-1">{{ $errors->first('email') }}</p>

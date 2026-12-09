@@ -43,7 +43,7 @@ class RegisteredUserController extends Controller
             'alamat'           => ['nullable', 'string'],                  // Di HTML namanya alamat
             
             // Sekolah & Ortu
-            'jenjang_sekolah'  => ['required', 'string'],
+            'jenjang_sekolah'  => ['required', 'in:SD,SMP,SMA'],
             'nama_sekolah'     => ['required', 'string', 'max:255'],
             'posisi'           => ['nullable', 'string'],
             'nama_ortu'        => ['required', 'string', 'max:255'],       // Di HTML namanya nama_ortu
@@ -56,6 +56,16 @@ class RegisteredUserController extends Controller
             'email.unique'       => 'Email ini sudah terdaftar, silakan gunakan email lain.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
+
+        $phone = preg_replace('/\D+/', '', (string) $request->no_hp_ortu) ?? '';
+        if (str_starts_with($phone, '0')) $phone = '62' . substr($phone, 1);
+        elseif (str_starts_with($phone, '8')) $phone = '62' . $phone;
+        $request->merge(['no_hp_ortu_normalized' => $phone]);
+        $request->validate(['no_hp_ortu_normalized' => ['required', 'digits_between:9,15', 'unique:users,phone']]);
+        $nominalPendaftaran = config('academy.spp_rates.' . $request->jenjang_sekolah);
+        if (!$nominalPendaftaran) {
+            return redirect()->back()->withInput()->withErrors(['jenjang_sekolah' => 'Tarif tingkat sekolah ini belum tersedia. Hubungi admin akademi.']);
+        }
 
 
 
@@ -90,8 +100,9 @@ class RegisteredUserController extends Controller
 
             // B. Buat Akun User (Login)
             $user = User::create([
-                'name'     => $request->name,
+                'name'     => $request->nama_ortu,
                 'email'    => $request->email,
+                'phone'    => $phone,
                 'password' => Hash::make($request->password),
                 'role'     => 'atlet',
             ]);
@@ -132,6 +143,7 @@ class RegisteredUserController extends Controller
                 'tanggal_gabung'  => now(),
                 'foto_profil'     => $fotoPath,
             ]);
+            $user->athletes()->syncWithoutDetaching([$atlet->id]);
 
             // E. AUTO-GENERATE TAGIHAN BULAN PERTAMA
             $bulanDaftar = now()->month;
@@ -142,7 +154,7 @@ class RegisteredUserController extends Controller
                 'jenis_tagihan'   => 'Pendaftaran & SPP', 
                 'bulan'           => $bulanDaftar,
                 'tahun'           => $tahunDaftar,
-                'nominal'         => 100000,
+                'nominal'         => $nominalPendaftaran,
                 'tanggal_tagihan' => now(),
                 'status'          => 'Belum Lunas',
             ]);

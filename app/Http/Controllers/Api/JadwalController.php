@@ -22,7 +22,12 @@ class JadwalController extends Controller
         $atlet = null;
         
         if ($user && $user->role === 'atlet') {
-            $atlet = Atlet::where('user_id', $user->id)->first();
+            $allowedIds = $user->athletes()->pluck('atlets.id')->merge(Atlet::where('user_id', $user->id)->pluck('id'))->unique();
+            $athleteId = $request->integer('atlet_id') ?: $allowedIds->first();
+            if (!$allowedIds->contains((int) $athleteId)) {
+                return response()->json(['success' => false, 'message' => 'Profil atlet tidak terhubung ke akun ini.'], 403);
+            }
+            $atlet = Atlet::find($athleteId);
         }
 
 

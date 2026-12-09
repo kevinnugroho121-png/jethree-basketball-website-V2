@@ -18,12 +18,12 @@ use App\Models\Jadwal; // <--- [TAMBAHAN] Wajib ada untuk mengecek materi tertin
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(\Illuminate\Http\Request $request)
     {
         $user = Auth::user();
         
         // 1. CARI DATA ATLET
-        $atlet = Atlet::where('user_id', $user->id)->first();
+        $atlet = $request->attributes->get('active_atlet');
 
         // Error Handling jika atlet belum connect
         if (!$atlet) {
@@ -32,7 +32,7 @@ class DashboardController extends Controller
                 'hadir' => 0, 'sakit' => 0, 'izin' => 0, 'alpha' => 0,
                 'chart_labels' => [], 'data_teknik' => [], 'data_iq' => [], 
                 'tagihan_pending' => 0, 'notifikasis' => collect(), 'riwayat_latihan' => collect(),
-                'materiTertinggal' => 0 // <--- [TAMBAHAN]
+                'materiTertinggal' => 0, 'portalLocked' => true
             ]);
         }
 
@@ -103,8 +103,8 @@ class DashboardController extends Controller
             'tagihan_pending',
             'notifikasis',
             'riwayat_latihan',
-            'materiTertinggal' // <--- [TAMBAHAN] Dikirim ke view
-        ));
+            'materiTertinggal'
+        ))->with('portalLocked', $request->attributes->get('portal_locked', true));
     }
 
     /**
@@ -113,7 +113,8 @@ class DashboardController extends Controller
     public function cetakRapor(Request $request)
     {
         $user = Auth::user();
-        $atlet = Atlet::where('user_id', $user->id)->firstOrFail();
+        $atlet = $request->attributes->get('active_atlet');
+        abort_unless($atlet, 404, 'Profil atlet belum terhubung.');
 
         // 1. Riwayat Harian
         $riwayat_latihan = Absensi::with('jadwal')
@@ -158,9 +159,8 @@ class DashboardController extends Controller
     /**
      * MENAMPILKAN HALAMAN PREVIEW (FRAME)
      */
-    public function previewRapor()
+    public function previewRapor(\Illuminate\Http\Request $request)
     {
-        // Hanya memanggil view pembungkus
-        return view('atlet.preview_rapor');
+        return view('atlet.preview_rapor', ['atlet' => $request->attributes->get('active_atlet')]);
     }
 }

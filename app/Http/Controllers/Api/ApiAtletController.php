@@ -14,10 +14,15 @@ use App\Models\Tagihan;
 class ApiAtletController extends Controller
 {
     // 1. DASHBOARD ATLET (FIX PROFIL & GRAFIK)
-    public function dashboard()
+    public function dashboard(Request $request)
     {
         $user = Auth::user();
-        $atlet = Atlet::where('user_id', $user->id)->first();
+        $allowedIds = $user->athletes()->pluck('atlets.id')->merge(Atlet::where('user_id', $user->id)->pluck('id'))->unique();
+        $athleteId = $request->integer('atlet_id') ?: $allowedIds->first();
+        if (!$allowedIds->contains((int) $athleteId)) {
+            return response()->json(['success' => false, 'message' => 'Profil atlet tidak terhubung ke akun ini.'], 403);
+        }
+        $atlet = Atlet::find($athleteId);
 
         if (!$atlet) {
             return response()->json(['success' => false, 'message' => 'Data atlet belum terhubung'], 404);
@@ -25,12 +30,15 @@ class ApiAtletController extends Controller
 
         // A. Data Profil Ringkas (Header)
         $profil = [
+            'id' => $atlet->id,
             'nama' => $atlet->nama_lengkap,
             // 💡 PERBAIKAN: Ubah menjadi kolom 'kategori' sesuai nama kolom asli di tabel atlets SQLyog
             'kategori' => $atlet->kategori ?? '-', 
             'posisi' => $atlet->posisi ?? '-',
             // 💡 PERBAIKAN: Gunakan kolom 'foto_profil' asli agar tidak mengirim tautan localhost pembawa eror
             'foto' => $atlet->foto_profil, 
+            'kategori_umur' => $atlet->kategori_hitung ?? $atlet->kategori ?? '-',
+            'gender' => $atlet->jenis_kelamin ?? '',
         ];
 
         // B. Statistik Kehadiran Bulan Ini
@@ -96,9 +104,11 @@ class ApiAtletController extends Controller
         // [BARU] REVISI POIN 1: LOGIKA GEMBOK MENU ATLET BARU (NO PAY NO PLAY)
         // ====================================================================
         // Cek apakah atlet ini sudah pernah membayar SPP dan diverifikasi 'Lunas' minimal 1 kali?
-        $pernahBayar = Tagihan::where('atlet_id', $atlet->id)
-                              ->where('status', 'Lunas')
-                              ->exists();
+        $registrationBill = Tagihan::where('atlet_id', $atlet->id)
+            ->where('jenis_tagihan', 'like', '%Pendaftaran%')->oldest('id')->first();
+        $pernahBayar = $registrationBill
+            ? $registrationBill->status === 'Lunas'
+            : Tagihan::where('atlet_id', $atlet->id)->where('status', 'Lunas')->exists();
 
         // Jika BELUM PERNAH lunas sama sekali, maka menu di Flutter akan dikunci (is_locked = true)
         $is_locked = !$pernahBayar;
@@ -114,10 +124,13 @@ class ApiAtletController extends Controller
     }
 
     // 2. PROFIL LENGKAP (SUDAH FIX SESUAI SCREENSHOT DB)
-    public function profile()
+    public function profile(Request $request)
     {
         $user = Auth::user();
-        $atlet = Atlet::where('user_id', $user->id)->first();
+        $allowedIds = $user->athletes()->pluck('atlets.id')->merge(Atlet::where('user_id', $user->id)->pluck('id'))->unique();
+        $athleteId = $request->integer('atlet_id') ?: $allowedIds->first();
+        if (!$allowedIds->contains((int) $athleteId)) return response()->json(['success' => false, 'message' => 'Profil atlet tidak terhubung ke akun ini.'], 403);
+        $atlet = Atlet::find($athleteId);
 
         if (!$atlet) {
             return response()->json(['success' => false, 'message' => 'Data tidak ditemukan']);
@@ -153,11 +166,67 @@ class ApiAtletController extends Controller
         ]);
     }
 
+    public function attendanceHistory(Request $request)
+    {
+        $filters = $request->validate([
+            'atlet_id' => ['nullable', 'integer'],
+            'month' => ['nullable', 'integer', 'between:1,12'],
+            'year' => ['nullable', 'integer', 'between:2000,2100'],
+        ]);
+        $user = $request->user();
+        $athleteIds = $user->athletes()->pluck('atlets.id')
+            ->merge(Atlet::where('user_id', $user->id)->pluck('id'))->unique();
+        $athleteId = (int) ($filters['atlet_id'] ?? $athleteIds->first());
+        if (!$athleteIds->contains($athleteId)) {
+            return response()->json(['success' => false, 'message' => 'Profil atlet tidak terhubung ke akun ini.'], 403);
+        }
+
+        $athlete = Atlet::findOrFail($athleteId);
+        $month = (int) ($filters['month'] ?? now()->month);
+        $year = (int) ($filters['year'] ?? now()->year);
+        $query = Absensi::with(['jadwal', 'pelatihHadir.user'])
+            ->where('atlet_id', $athleteId)
+            ->whereMonth('tanggal_latihan', $month)
+            ->whereYear('tanggal_latihan', $year);
+        $rows = (clone $query)->orderByDesc('tanggal_latihan')->orderByDesc('created_at')->get();
+
+        return response()->json([
+            'success' => true,
+            'athlete' => ['id' => $athlete->id, 'name' => $athlete->nama_lengkap, 'category' => $athlete->kategori],
+            'period' => ['month' => $month, 'year' => $year],
+            'summary' => [
+                'total' => $rows->count(),
+                'hadir' => $rows->where('status', 'H')->count(),
+                'izin' => $rows->where('status', 'I')->count(),
+                'sakit' => $rows->where('status', 'S')->count(),
+                'alpha' => $rows->where('status', 'A')->count(),
+            ],
+            'data' => $rows->map(fn (Absensi $row) => [
+                'id' => $row->id,
+                'date' => $row->tanggal_latihan,
+                'status' => $row->status,
+                'note' => $row->catatan,
+                'recorded_at' => $row->created_at?->toIso8601String(),
+                'attendance_method' => str_starts_with((string) $row->catatan, 'Manual:') ? 'Manual' : ($row->pelatih_hadir_id ? 'QR' : 'Rekap'),
+                'coach_name' => $row->pelatihHadir?->user?->name ?? $row->pelatihHadir?->nama_lengkap,
+                'schedule' => $row->jadwal ? [
+                    'category' => $row->jadwal->kategori,
+                    'start_time' => $row->jadwal->jam_mulai,
+                    'end_time' => $row->jadwal->jam_selesai,
+                    'location' => $row->jadwal->lokasi,
+                ] : null,
+            ])->values(),
+        ]);
+    }
+
     // 3. RAPOR OTOMATIS (AGREGASI NILAI HARIAN)
     public function rapor(\Illuminate\Http\Request $request) // 💡 Ditambahkan Request agar bisa membaca input filter dari HP
     {
         $user = Auth::user();
-        $atlet = Atlet::where('user_id', $user->id)->first();
+        $allowedIds = $user->athletes()->pluck('atlets.id')->merge(Atlet::where('user_id', $user->id)->pluck('id'))->unique();
+        $athleteId = $request->integer('atlet_id') ?: $allowedIds->first();
+        if (!$allowedIds->contains((int) $athleteId)) return response()->json(['success' => false, 'message' => 'Profil atlet tidak terhubung ke akun ini.'], 403);
+        $atlet = Atlet::find($athleteId);
 
         if (!$atlet) {
             return response()->json(['success' => false, 'message' => 'Data atlet tidak ditemukan']);
@@ -295,10 +364,17 @@ class ApiAtletController extends Controller
 
     // 🟢 BARU: Tempatkan fungsi baru untuk Lonceng Notifikasi di sini sebelum kurung penutup class
     // 🔔 4. NOTIFICATION CENTER (DYNAMIC REAL-TIME ALERTS)
-    public function notifications()
+    public function notifications(Request $request)
     {
-        $user = Auth::user();
-        $atlet = Atlet::where('user_id', $user->id)->first();
+        $user = $request->user();
+        $allowedIds = $user->athletes()->pluck('atlets.id')->merge(
+            Atlet::where('user_id', $user->id)->pluck('id')
+        )->unique();
+        $athleteId = $request->integer('atlet_id') ?: $allowedIds->first();
+        if (!$allowedIds->contains((int) $athleteId)) {
+            return response()->json(['success' => false, 'message' => 'Profil atlet tidak terhubung ke akun ini.'], 403);
+        }
+        $atlet = Atlet::find($athleteId);
 
         if (!$atlet) {
             return response()->json(['success' => false, 'message' => 'Data atlet tidak ditemukan']);

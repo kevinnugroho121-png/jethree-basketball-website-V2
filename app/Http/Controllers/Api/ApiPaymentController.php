@@ -3,198 +3,155 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Tagihan;
-use App\Models\Pembayaran;
-use App\Models\User;
 use App\Models\Notifikasi;
-use Illuminate\Support\Facades\Log;
+use App\Models\Pembayaran;
+use App\Models\PaymentOrder;
+use App\Models\Tagihan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Midtrans\Config;
 use Midtrans\Snap;
 
 class ApiPaymentController extends Controller
 {
-    // --- KONFIGURASI AWAL MIDTRANS ---
     public function __construct()
     {
-        // Set konfigurasi Midtrans dari config/services.php (Aman dari config:cache)
         Config::$serverKey = config('services.midtrans.server_key');
-        // Set ke Development/Sandbox Environment (false = sandbox, true = production)
         Config::$isProduction = (bool) config('services.midtrans.is_production', false);
-        // Set sanitasi agar data aman
         Config::$isSanitized = (bool) config('services.midtrans.is_sanitized', true);
-        // Set 3DS untuk keamanan kartu kredit (wajib true)
         Config::$is3ds = (bool) config('services.midtrans.is_3ds', true);
     }
 
-    // --- 1. FUNGSI UNTUK MINTA TOKEN (Dipanggil dari HP) ---
     public function getSnapToken(Request $request)
     {
-        // Validasi: Pastikan ID Tagihan dikirim
         $request->validate([
-            'tagihan_id' => 'required|exists:tagihans,id',
+            'tagihan_id' => ['nullable', 'integer'],
+            'tagihan_ids' => ['required_without:tagihan_id', 'array', 'min:1', 'max:24'],
+            'tagihan_ids.*' => ['integer', 'distinct'],
+            'qris_only' => ['sometimes', 'boolean'],
         ]);
 
-        // Ambil data tagihan beserta data atletnya
-        $tagihan = Tagihan::with('atlet.user')->find($request->tagihan_id);
-
-        if (!$tagihan) {
-            return response()->json(['success' => false, 'message' => 'Tagihan tidak ditemukan'], 404);
+        $user = $request->user();
+        $ids = array_values(array_unique(array_map('intval', $request->input('tagihan_ids', [$request->input('tagihan_id')]))));
+        $tagihans = Tagihan::with('atlet.user')->whereIn('id', $ids)->get();
+        if ($tagihans->count() !== count($ids)) {
+            return response()->json(['success' => false, 'message' => 'Sebagian tagihan tidak ditemukan.'], 404);
         }
 
-        // 🛡️ PERLINDUNGAN IDOR: Pastikan atlet yang login adalah pemilik sah tagihan ini
-        $user = $request->user();
-        if ($user && $user->role === 'atlet') {
-            $atlet = $user->atlet;
-            if (!$atlet || $tagihan->atlet_id !== $atlet->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Akses Ditolak! Anda bukan pemilik tagihan ini.'
-                ], 403);
+        $allowedAtletIds = $user->role === 'atlet'
+            ? $user->athletes()->pluck('atlets.id')->merge($user->atlet ? [$user->atlet->id] : [])->unique()
+            : collect();
+        foreach ($tagihans as $tagihan) {
+            if ($user->role === 'atlet' && !$allowedAtletIds->contains($tagihan->atlet_id)) {
+                return response()->json(['success' => false, 'message' => 'Akses Ditolak! Anda bukan pemilik tagihan ini.'], 403);
+            }
+            if ($tagihan->status !== 'Belum Lunas') {
+                return response()->json(['success' => false, 'message' => 'Pilih hanya tagihan yang belum lunas.'], 422);
             }
         }
 
-        // Cek: Jangan sampai bayar tagihan yang sudah lunas
-        if ($tagihan->status == 'Lunas') {
-            return response()->json([
-                'success' => false, 
-                'message' => 'Tagihan ini sudah lunas!'
-            ], 400);
+        $grossAmount = (int) $tagihans->sum('nominal');
+        $orderId = 'JT-' . now()->format('ymdHis') . '-' . Str::upper(Str::random(10));
+        $order = PaymentOrder::create([
+            'user_id' => $user->id,
+            'order_id' => $orderId,
+            'method' => $request->boolean('qris_only') ? 'QRIS' : 'Midtrans',
+            'status' => 'pending',
+            'gross_amount' => $grossAmount,
+        ]);
+        foreach ($tagihans as $tagihan) {
+            $order->items()->create(['tagihan_id' => $tagihan->id, 'amount' => (int) $tagihan->nominal]);
         }
 
-        // Buat Order ID Unik (Format: TGH-IDTAGIHAN-TIMESTAMP)
-        // Timestamp (waktu) ditambahkan agar ID selalu unik meski user membatalkan dan mengulang bayar
-        $orderIdCustom = 'TGH-' . $tagihan->id . '-' . time();
-
-        // Siapkan keranjang belanja untuk Midtrans
         $params = [
-            'transaction_details' => [
-                'order_id' => $orderIdCustom,
-                'gross_amount' => (int) $tagihan->nominal, // Midtrans minta harga dalam Integer (tanpa koma)
-            ],
+            'transaction_details' => ['order_id' => $orderId, 'gross_amount' => $grossAmount],
             'customer_details' => [
-                'first_name' => $tagihan->atlet->nama_lengkap ?? 'Atlet',
-                'email' => $tagihan->atlet->user->email ?? 'noreply@jethree.com', // Email untuk kirim bukti bayar otomatis
+                'first_name' => $user->name,
+                'email' => $user->email ?? 'noreply@jethreeacademy.com',
+                'phone' => $user->phone,
             ],
-            'item_details' => [
-                [
-                    'id' => $tagihan->id,
-                    'price' => (int) $tagihan->nominal,
-                    'quantity' => 1,
-                    'name' => 'SPP ' . $tagihan->bulan . ' ' . $tagihan->tahun,
-                ]
-            ]
+            'item_details' => $tagihans->map(fn ($tagihan) => [
+                'id' => (string) $tagihan->id,
+                'price' => (int) $tagihan->nominal,
+                'quantity' => 1,
+                'name' => ($tagihan->atlet->nama_lengkap ?? 'Atlet') . ' - SPP ' . $tagihan->bulan . '/' . $tagihan->tahun,
+            ])->all(),
         ];
+        if ($request->boolean('qris_only')) $params['enabled_payments'] = ['qris'];
 
         try {
-            // REVISI POIN 2: Gunakan createTransaction agar Token & Redirect URL di-generate otomatis secara dinamis oleh SDK Midtrans
             $transaction = Snap::createTransaction($params);
+            $redirectUrl = $transaction->redirect_url;
+            $order->update(['snap_token' => $transaction->token, 'redirect_url' => $redirectUrl]);
 
-            // Kirim token dan redirect_url bawaan SDK asli balik ke Aplikasi HP
             return response()->json([
                 'success' => true,
                 'snap_token' => $transaction->token,
-                'redirect_url' => $transaction->redirect_url,
-                'order_id_midtrans' => $orderIdCustom 
+                'redirect_url' => $redirectUrl,
+                'order_id_midtrans' => $orderId,
+                'gross_amount' => $grossAmount,
             ]);
-
-        } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        } catch (\Throwable $exception) {
+            $order->update(['status' => 'failed']);
+            report($exception);
+            return response()->json(['success' => false, 'message' => 'Pembayaran belum dapat dibuat. Coba lagi beberapa saat.'], 502);
         }
     }
 
-    // --- 2. FUNGSI CALLBACK (Diketuk oleh Midtrans secara otomatis) ---
     public function midtransCallback(Request $request)
     {
-        $serverKey = config('services.midtrans.server_key');
-        
-        // Buat signature key lokal untuk dicocokkan dengan data Midtrans (Keamanan)
-        $hashed = hash("sha512", $request->order_id . $request->status_code . $request->gross_amount . $serverKey);
-
-        // Jika kunci cocok, berarti data valid dari Midtrans
-        if ($hashed == $request->signature_key) {
-            
-            // Ambil ID Tagihan Asli dari Order ID (pecah string 'TGH-123-9999')
-            $orderIdParts = explode('-', $request->order_id);
-            $tagihanId = $orderIdParts[1] ?? null;
-
-            $tagihan = Tagihan::find($tagihanId);
-            if (!$tagihan) return response()->json(['message' => 'Tagihan not found'], 404);
-
-            // Cek Status Transaksi
-            if ($request->transaction_status == 'capture' || $request->transaction_status == 'settlement') {
-                
-                // 🛡️ IDEMPOTENCY CHECK: Cegah duplikasi pencatatan jika Midtrans mengirim callback berulang (retry)
-                $paymentProof = 'MIDTRANS-' . $request->transaction_id;
-                $alreadyPaid = Pembayaran::where('bukti_pembayaran', $paymentProof)->exists();
-
-                if ($alreadyPaid || $tagihan->status === 'Lunas') {
-                    return response()->json(['message' => 'Payment already processed previously'], 200);
-                }
-
-                // LUNAS: Update database beserta tanggal lunasnya secara permanen
-                $tagihan->update([
-                    'status' => 'Lunas',
-                    'tanggal_lunas' => now()
-                ]);
-
-                // Otomatis membuat riwayat di tabel pembayarans
-                Pembayaran::create([
-                    'tagihan_id'         => $tagihan->id,
-                    'atlet_id'           => $tagihan->atlet_id,
-                    'metode'             => 'Midtrans (' . ($request->payment_type ?? 'Otomatis') . ')',
-                    'bukti_pembayaran'   => $paymentProof, 
-                    'tanggal_pembayaran' => now(), 
-                    'jumlah_dibayar'     => $tagihan->nominal,
-                ]);
-
-                // Buka gembok atlet jika masih pending
-                $tagihan->load('atlet');
-                $atlet = $tagihan->atlet;
-
-                if ($atlet) {
-                    if ($atlet->status === 'Pending') {
-                        $atlet->update(['status' => 'Aktif']);
-                    }
-
-                    // 1. Kirim ke Lonceng Semua Akun Admin (Info Uang Masuk)
-                    $admins = User::where('role', 'admin')->get();
-                    foreach ($admins as $admin) {
-                        Notifikasi::create([
-                            'user_id'     => $admin->id,
-                            'sender_id'   => $atlet->user_id,
-                            'target_role' => 'admin',
-                            'judul'       => '💰 Pembayaran Midtrans Sukses!',
-                            'pesan'       => 'Atlet ' . $atlet->nama_lengkap . ' telah berhasil membayar ' . $tagihan->jenis_tagihan . ' dengan Midtrans LUNAS.',
-                            'kategori'    => 'tagihan',
-                            'is_read'     => false,
-                        ]);
-                    }
-
-                    // 2. Kirim ke HP Atlet Sendiri (Info Konfirmasi Sukses di Aplikasi Mobile)
-                    if ($atlet->user_id) {
-                        Notifikasi::create([
-                            'user_id'     => $atlet->user_id,
-                            'sender_id'   => null,
-                            'target_role' => 'atlet',
-                            'judul'       => '✅ Pembayaran Berhasil!',
-                            'pesan'       => 'Terima kasih, pembayaran ' . $tagihan->jenis_tagihan . ' Anda sebesar Rp ' . number_format($tagihan->nominal) . ' telah lunas diverifikasi.',
-                            'kategori'    => 'tagihan',
-                            'is_read'     => false,
-                        ]);
-                    }
-                }
-                
-            } elseif ($request->transaction_status == 'expire' || $request->transaction_status == 'cancel' || $request->transaction_status == 'deny') {
-                // GAGAL: Update database aman (status 'Gagal' sudah terdaftar di enum DB)
-                if ($tagihan->status !== 'Lunas') {
-                    $tagihan->update(['status' => 'Gagal']);
-                }
-            }
-
-            return response()->json(['message' => 'Callback received successfully']);
+        $serverKey = (string) config('services.midtrans.server_key');
+        $expected = hash('sha512', $request->order_id . $request->status_code . $request->gross_amount . $serverKey);
+        if (!$serverKey || !hash_equals($expected, (string) $request->signature_key)) {
+            return response()->json(['message' => 'Invalid signature'], 403);
         }
 
-        return response()->json(['message' => 'Invalid Signature'], 403);
+        $order = PaymentOrder::with('items.tagihan.atlet')->where('order_id', $request->order_id)->first();
+        if (!$order) return response()->json(['message' => 'Order not found'], 404);
+        if ((int) round((float) $request->gross_amount) !== (int) $order->gross_amount) {
+            return response()->json(['message' => 'Amount mismatch'], 403);
+        }
+
+        if (in_array($request->transaction_status, ['capture', 'settlement'], true)) {
+            DB::transaction(function () use ($order, $request) {
+                $order = PaymentOrder::with('items.tagihan.atlet')->lockForUpdate()->findOrFail($order->id);
+                if ($order->status === 'paid') return;
+
+                foreach ($order->items as $item) {
+                    $tagihan = $item->tagihan;
+                    if ($tagihan->status !== 'Lunas') {
+                        $tagihan->update(['status' => 'Lunas', 'tanggal_lunas' => now(), 'metode_pembayaran' => 'Midtrans (' . ($request->payment_type ?? 'Otomatis') . ')']);
+                        Pembayaran::create([
+                            'tagihan_id' => $tagihan->id,
+                            'atlet_id' => $tagihan->atlet_id,
+                            'metode' => 'Midtrans (' . ($request->payment_type ?? 'Otomatis') . ')',
+                            'bukti_pembayaran' => 'MIDTRANS-' . $request->transaction_id . '-' . $tagihan->id,
+                            'tanggal_pembayaran' => now(),
+                            'jumlah_dibayar' => $item->amount,
+                        ]);
+                    }
+                    if ($tagihan->atlet?->status === 'Pending') $tagihan->atlet->update(['status' => 'Aktif']);
+                }
+
+                $order->update([
+                    'status' => 'paid',
+                    'provider_transaction_id' => $request->transaction_id,
+                    'paid_at' => now(),
+                ]);
+                Notifikasi::create([
+                    'user_id' => $order->user_id,
+                    'target_role' => 'atlet',
+                    'judul' => 'Pembayaran berhasil',
+                    'pesan' => 'Pembayaran SPP Anda telah dikonfirmasi.',
+                    'kategori' => 'tagihan',
+                    'is_read' => false,
+                ]);
+            });
+        } elseif (in_array($request->transaction_status, ['expire', 'cancel', 'deny'], true)) {
+            if ($order->status !== 'paid') $order->update(['status' => 'failed']);
+        }
+
+        return response()->json(['message' => 'Callback received']);
     }
 }

@@ -21,6 +21,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'phone',
         'password',
         'role', 
     ];
@@ -56,6 +57,12 @@ class User extends Authenticatable
     public function atlet()
     {
         return $this->hasOne(Atlet::class, 'user_id');
+    }
+
+    /** Children linked to this guardian account; legacy athlete accounts remain supported. */
+    public function athletes()
+    {
+        return $this->belongsToMany(Atlet::class, 'wali_atlet', 'user_id', 'atlet_id')->withTimestamps();
     }
 
     // Relasi: 1 User Login -> 1 Data Pelatih

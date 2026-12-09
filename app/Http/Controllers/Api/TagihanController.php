@@ -17,10 +17,11 @@ class TagihanController extends Controller
     {
         $user = $request->user();
 
-        // Cek apakah user ini adalah atlet?
-        $atlet = Atlet::where('user_id', $user->id)->first();
+        $atletIds = $user->athletes()->pluck('atlets.id')->merge(
+            Atlet::where('user_id', $user->id)->pluck('id')
+        )->unique();
 
-        if (!$atlet) {
+        if ($atletIds->isEmpty()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Data Atlet tidak ditemukan untuk akun ini.',
@@ -29,7 +30,7 @@ class TagihanController extends Controller
         }
 
         // Ambil tagihan milik atlet ini saja dengan pengurutan kronologis global yang cerdas
-        $tagihans = Tagihan::where('atlet_id', $atlet->id)
+        $tagihans = Tagihan::with('atlet:id,nama_lengkap,kategori')->whereIn('atlet_id', $atletIds)
                            // 1. Kelompokkan 'Belum Lunas' & 'Menunggu Verifikasi' di atas (0), paksa 'Lunas' tenggelam di bawah (1)
                            ->orderByRaw("CASE WHEN status = 'Lunas' THEN 1 ELSE 0 END ASC")
                            // 2. Urutkan dari tahun terlama/tunggakan (2026) ke tahun terjauh (2027)
@@ -59,8 +60,8 @@ class TagihanController extends Controller
         // 🛡️ PERLINDUNGAN IDOR: Pastikan atlet yang login adalah pemilik tagihan ini
         $user = $request->user();
         if ($user && $user->role === 'atlet') {
-            $atlet = Atlet::where('user_id', $user->id)->first();
-            if (!$atlet || $tagihan->atlet_id !== $atlet->id) {
+            $atletIds = $user->athletes()->pluck('atlets.id')->merge(Atlet::where('user_id', $user->id)->pluck('id'));
+            if (!$atletIds->contains((int) $tagihan->atlet_id)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Akses Ditolak! Anda bukan pemilik tagihan ini.'

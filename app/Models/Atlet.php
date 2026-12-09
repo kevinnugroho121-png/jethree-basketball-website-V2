@@ -89,4 +89,9 @@ class Atlet extends Model
         // Menghubungkan kolom user_id di tabel atlets ke id di tabel users
         return $this->belongsTo(\App\Models\User::class, 'user_id');
     }
+
+    public function guardians()
+    {
+        return $this->belongsToMany(User::class, 'wali_atlet', 'atlet_id', 'user_id')->withTimestamps();
+    }
 }

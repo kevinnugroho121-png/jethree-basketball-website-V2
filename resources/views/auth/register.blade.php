@@ -141,7 +141,7 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">Nama Lengkap (Sesuai Akta) <span class="text-red-500">*</span></label>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Nama Lengkap Atlet (Sesuai Akta) <span class="text-red-500">*</span></label>
                                 <input type="text" name="name" value="{{ old('name') }}" required placeholder="Nama Lengkap Atlet" class="w-full h-11 rounded-lg border-gray-300 px-4 text-sm focus:border-green-500 focus:ring-2 focus:ring-green-200 transition">
 </div>
                             <div>
@@ -214,7 +214,6 @@
                                     <option value="SD" {{ old('jenjang_sekolah') == 'SD' ? 'selected' : '' }}>SD / MI</option>
                                     <option value="SMP" {{ old('jenjang_sekolah') == 'SMP' ? 'selected' : '' }}>SMP / MTs</option>
                                     <option value="SMA" {{ old('jenjang_sekolah') == 'SMA' ? 'selected' : '' }}>SMA / SMK</option>
-                                    <option value="Umum" {{ old('jenjang_sekolah') == 'Umum' ? 'selected' : '' }}>Umum</option>
 </select>
 </div>
 
@@ -234,6 +233,14 @@
 </div>
 </div>
 </div>
+
+                    <div class="bg-green-50 p-5 rounded-xl border border-green-200">
+                        <h3 class="font-bold text-gray-900">Daftarkan beberapa anak sekaligus</h3>
+                        <p class="text-xs text-gray-600 mt-1">Data anak pertama di atas sudah terisi. Tambahkan biodata anak berikutnya di bawah ini.</p>
+                        <div id="anakTambahan" class="space-y-4 mt-4"></div>
+                        <button type="button" id="tambahAnak" class="mt-3 px-4 py-2 rounded-lg border border-green-700 text-green-800 font-bold text-sm">+ Tambah anak</button>
+                        <p id="registrasiApiError" class="hidden text-sm text-red-700 mt-3"></p>
+                    </div>
 
                     {{-- 4. ORANG TUA --}}
                     <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden">
@@ -531,6 +538,73 @@
                     ? `Otomatis dikompres: ${origKb} KB → ${finalKb} KB`
                     : `Ukuran gambar siap: ${finalKb} KB`;
             }, true);
+        })();
+
+        // Pendaftaran keluarga: gunakan endpoint wali yang sama dengan aplikasi mobile.
+        (function () {
+            const form = document.getElementById('regForm');
+            const list = document.getElementById('anakTambahan');
+            const addButton = document.getElementById('tambahAnak');
+            const errorBox = document.getElementById('registrasiApiError');
+            if (!form || !list || !addButton) return;
+
+            const card = (index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'rounded-lg border border-green-200 bg-white p-4';
+                wrapper.innerHTML = `
+                    <div class="flex items-center justify-between mb-3"><strong>Anak ${index + 2}</strong><button type="button" class="text-red-600 text-sm remove-child">Hapus</button></div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input class="child-name h-10 rounded border-gray-300" required placeholder="Nama lengkap atlet">
+                        <input class="child-dob h-10 rounded border-gray-300" required type="date" max="${new Date().toISOString().slice(0,10)}" aria-label="Tanggal lahir">
+                        <select class="child-gender h-10 rounded border-gray-300"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select>
+                        <select class="child-level h-10 rounded border-gray-300"><option value="SD">SD / MI</option><option value="SMP">SMP / MTs</option><option value="SMA">SMA / SMK</option></select>
+                        <input class="child-school h-10 rounded border-gray-300" required placeholder="Nama sekolah">
+                        <input class="child-phone h-10 rounded border-gray-300" type="tel" placeholder="Nomor atlet (opsional)">
+                    </div>`;
+                wrapper.querySelector('.remove-child').addEventListener('click', () => { wrapper.remove(); updateLabels(); });
+                return wrapper;
+            };
+            const updateLabels = () => {
+                [...list.children].forEach((node, i) => node.querySelector('strong').textContent = `Anak ${i + 2}`);
+                addButton.disabled = list.children.length >= 7;
+                addButton.classList.toggle('opacity-50', addButton.disabled);
+            };
+            addButton.addEventListener('click', () => { if (list.children.length < 7) list.appendChild(card(list.children.length)); updateLabels(); });
+
+            form.addEventListener('submit', async (event) => {
+                if (!list.children.length) return;
+                event.preventDefault();
+                errorBox.classList.add('hidden');
+                const value = (selector) => form.querySelector(selector)?.value?.trim() || '';
+                const children = [{
+                    name: value('[name="name"]'), date_of_birth: value('[name="tgl_lahir"]'),
+                    gender: value('[name="jenis_kelamin"]'), school_level: value('[name="jenjang_sekolah"]'),
+                    school_name: value('[name="nama_sekolah"]'), phone: value('[name="no_hp"]'), address: value('[name="alamat"]'),
+                }];
+                for (const node of list.children) children.push({
+                    name: node.querySelector('.child-name').value.trim(), date_of_birth: node.querySelector('.child-dob').value,
+                    gender: node.querySelector('.child-gender').value, school_level: node.querySelector('.child-level').value,
+                    school_name: node.querySelector('.child-school').value.trim(), phone: node.querySelector('.child-phone').value.trim(),
+                });
+                const submit = document.getElementById('submitBtn');
+                submit.disabled = true; submit.textContent = 'Menyimpan pendaftaran...';
+                try {
+                    const response = await fetch(@json(url('/api/register')), {
+                        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ guardian_name: value('[name="nama_ortu"]'), phone: value('[name="no_hp_ortu"]'), email: value('[name="email"]'), password: value('[name="password"]'), password_confirmation: value('[name="password_confirmation"]'), children }),
+                    });
+                    const result = await response.json();
+                    if (!response.ok || result.success !== true) {
+                        const firstError = result.errors ? Object.values(result.errors)[0]?.[0] : null;
+                        throw new Error(firstError || result.message || 'Pendaftaran belum berhasil.');
+                    }
+                    window.location.href = @json(route('login')) + '?registered=1';
+                } catch (error) {
+                    errorBox.textContent = error.message || 'Koneksi gagal. Coba lagi.';
+                    errorBox.classList.remove('hidden');
+                    submit.disabled = false; submit.textContent = 'DAFTAR DAN BUAT AKUN';
+                }
+            });
         })();
 </script>
 </body>

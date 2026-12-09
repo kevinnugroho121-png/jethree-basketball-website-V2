@@ -29,4 +29,9 @@ class Absensi extends Model
     {
         return $this->belongsTo(Atlet::class);
     }
+
+    public function pelatihHadir()
+    {
+        return $this->belongsTo(Pelatih::class, 'pelatih_hadir_id');
+    }
 }

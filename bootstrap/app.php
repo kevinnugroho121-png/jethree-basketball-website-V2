@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Ini agar Laravel tahu bahwa 'role' merujuk ke file CheckRole kamu
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
+            'atlet.context' => \App\Http\Middleware\AtletPortalContext::class,
+            'atlet.paid' => \App\Http\Middleware\EnsureWebAtletSudahBayar::class,
         ]);
 
         // 2. PENGECUALIAN CSRF UNTUK MIDTRANS

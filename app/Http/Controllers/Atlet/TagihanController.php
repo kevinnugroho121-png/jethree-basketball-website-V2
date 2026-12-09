@@ -12,18 +12,13 @@ class TagihanController extends Controller
 {
     public function index()
     {
-        $user = Auth::user();
-        
-        // Cari data atlet
-        $atlet = Atlet::where('user_id', $user->id)->first();
-
-        // Cek jika data atlet belum ada
-        if (!$atlet) {
+        $atlets = request()->attributes->get('portal_atlets', collect());
+        if ($atlets->isEmpty()) {
             return redirect()->route('atlet.dashboard')->with('error', 'Profil atlet belum ditemukan.');
         }
 
         // 1. AMBIL SEMUA DATA (Untuk Tampilan Kalender Kiri)
-        $semua_tagihan = Tagihan::where('atlet_id', $atlet->id)
+        $semua_tagihan = Tagihan::with('atlet')->whereIn('atlet_id', $atlets->pluck('id'))
                             ->orderBy('tahun', 'desc') // Tahun terbaru di atas
                             ->orderBy('bulan', 'asc')  // Bulan urut Jan-Des
                             ->get();

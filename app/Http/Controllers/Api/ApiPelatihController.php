@@ -716,4 +716,34 @@ class ApiPelatihController extends Controller
             'data' => $result
         ]);
     }
+
+    /**
+     * Daftar silabus Master Materi untuk pilihan cepat di HP Pelatih.
+     */
+    public function listMasterMateri(Request $request)
+    {
+        $query = \App\Models\MasterMateri::query();
+
+        if ($request->filled('kategori')) {
+            $kat = explode(' ', trim((string) $request->kategori))[0];
+            $query->where('kategori', $kat);
+        }
+
+        if ($request->filled('gender') && in_array($request->gender, ['Putra', 'Putri'], true)) {
+            $gender = $request->gender;
+            $query->where(function ($q) use ($gender) {
+                $q->where('gender', $gender)->orWhereNull('gender');
+            });
+        }
+
+        $materis = $query->orderByRaw('bulan IS NULL ASC')
+            ->orderBy('bulan', 'desc')
+            ->orderBy('pertemuan_ke', 'asc')
+            ->get(['id', 'kategori', 'gender', 'bulan', 'pertemuan_ke', 'judul_materi', 'deskripsi']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $materis,
+        ]);
+    }
 }

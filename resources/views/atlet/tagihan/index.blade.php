@@ -33,6 +33,12 @@
 
     <div class="w-full h-[calc(100vh-80px)] bg-gray-50 p-6 flex flex-col gap-6 overflow-hidden">
 
+        @if(session('success') || session('error'))
+            <div class="shrink-0 rounded-lg border px-4 py-3 text-sm font-semibold {{ session('success') ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-800' }}">
+                {{ session('success') ?? session('error') }}
+            </div>
+        @endif
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full min-h-0">
 
             {{-- ==================================================== --}}
@@ -95,9 +101,10 @@
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500">
                                     SPP {{ $tagihan->tahun }}
 </p>
-                                <h4 class="text-base font-bold text-gray-800">
+                                    <h4 class="text-base font-bold text-gray-800">
                                     {{ \Carbon\Carbon::create()->month($tagihan->bulan)->translatedFormat('F') }}
 </h4>
+                                <p class="text-xs text-gray-500">{{ $tagihan->atlet->nama_lengkap ?? 'Atlet' }} · {{ $tagihan->jenis_tagihan ?? 'SPP' }}</p>
 </div>
 
                             {{-- Nominal --}}
@@ -154,8 +161,9 @@
                     <table class="w-full text-sm text-left text-gray-500">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50 sticky top-0">
                             <tr>
-                                <th class="px-6 py-3">Bulan</th>
+                                <th class="px-6 py-3">Atlet / Bulan</th>
                                 <th class="px-6 py-3">Tanggal</th>
+                                <th class="px-6 py-3">Metode</th>
                                 <th class="px-6 py-3 text-right">Nominal</th>
                                 <th class="px-6 py-3 text-center">Status</th>
 </tr>
@@ -164,10 +172,14 @@
                             @forelse($history_bayar as $history)
                                 <tr class="hover:bg-gray-50 transition">
                                     <td class="px-6 py-4 font-bold text-gray-800">
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-gray-400">{{ $history->atlet->nama_lengkap ?? 'Atlet' }}</span>
                                         {{ \Carbon\Carbon::create()->month($history->bulan)->translatedFormat('F') }} {{ $history->tahun }}
 </td>
                                     <td class="px-6 py-4 text-xs">
-                                        {{ $history->updated_at->format('d M Y') }}
+                                        {{ $history->tanggal_lunas ? \Carbon\Carbon::parse($history->tanggal_lunas)->format('d M Y') : $history->updated_at->format('d M Y') }}
+                                    </td>
+                                    <td class="px-6 py-4 text-xs">
+                                        {{ $history->metode_pembayaran ?? '—' }}
 </td>
                                     <td class="px-6 py-4 text-right font-medium text-gray-700">
                                         Rp {{ number_format($history->nominal, 0, ',', '.') }}
@@ -180,7 +192,7 @@
 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-6 py-10 text-center text-gray-400">
+                                    <td colspan="5" class="px-6 py-10 text-center text-gray-400">
                                         Belum ada riwayat.
 </td>
 </tr>

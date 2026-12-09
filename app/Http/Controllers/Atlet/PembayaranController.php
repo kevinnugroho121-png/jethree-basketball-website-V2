@@ -3,161 +3,93 @@
 namespace App\Http\Controllers\Atlet;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-
-// Import Model
+use App\Models\Notifikasi;
+use App\Models\Pembayaran;
+use App\Models\PaymentOrder;
 use App\Models\Tagihan;
-use App\Models\Pembayaran; 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Midtrans\Config;
+use Midtrans\Snap;
 
 class PembayaranController extends Controller
 {
-    /**
-     * Ambil profil atlet milik user yang login atau gagalkan dengan 403.
-     */
-    private function currentAtlet()
+    private function allowedAtletIds(Request $request): array
     {
-        $atlet = Auth::user()?->atlet;
-        if (!$atlet) {
-            abort(403, 'Profil atlet tidak ditemukan.');
-        }
-
-        return $atlet;
+        return $request->attributes->get('portal_atlets', collect())->pluck('id')->map(fn ($id) => (int) $id)->all();
     }
 
-    /**
-     * 1. FORM BAYAR SATUAN (Dari tombol kecil 'Bayar' di tabel riwayat/list)
-     */
-    public function create($id_tagihan)
+    private function selectedBills(Request $request): \Illuminate\Support\Collection
     {
-        $atlet = $this->currentAtlet();
-        $tagihan = Tagihan::findOrFail($id_tagihan);
-
-        if ($tagihan->atlet_id !== $atlet->id) {
-            abort(403, 'Anda tidak memiliki akses ke tagihan ini.');
+        $request->validate(['tagihan_ids' => ['required', 'array', 'min:1', 'max:24'], 'tagihan_ids.*' => ['required', 'integer', 'distinct']]);
+        $ids = array_map('intval', $request->input('tagihan_ids'));
+        $bills = Tagihan::with('atlet')->whereIn('id', $ids)->whereIn('atlet_id', $this->allowedAtletIds($request))->get();
+        if ($bills->count() !== count($ids)) abort(403, 'Sebagian tagihan bukan milik akun wali ini.');
+        if ($bills->contains(fn ($bill) => $bill->status !== 'Belum Lunas')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['tagihan_ids' => 'Hanya tagihan yang belum lunas yang dapat dibayar.']);
         }
-
-        if ($tagihan->status !== 'Belum Lunas') {
-            return redirect()->route('atlet.tagihan.index')
-                ->with('error', 'Tagihan ini sudah dibayar atau sedang menunggu verifikasi.');
-        }
-        
-        // Kita bungkus jadi 'collection' agar formatnya sama dengan fitur bulk
-        $selected_tagihan = collect([$tagihan]); 
-        $total_bayar = $tagihan->nominal;
-
-        return view('atlet.pembayaran.create', compact('selected_tagihan', 'total_bayar'));
+        return $bills;
     }
 
-    /**
-     * 2. FORM BAYAR MERAPEL (Dari tombol 'Bayar Sekarang' hasil checkbox)
-     * [INI FITUR BARU YANG KITA BUAT TADI]
-     */
+    public function create(Request $request, $id_tagihan)
+    {
+        $bill = Tagihan::with('atlet')->findOrFail($id_tagihan);
+        abort_unless(in_array((int) $bill->atlet_id, $this->allowedAtletIds($request), true), 403, 'Anda tidak memiliki akses ke tagihan ini.');
+        if ($bill->status !== 'Belum Lunas') return redirect()->route('atlet.tagihan.index')->with('error', 'Tagihan ini sudah lunas atau sedang diproses.');
+        return view('atlet.pembayaran.create', ['selected_tagihan' => collect([$bill]), 'total_bayar' => $bill->nominal]);
+    }
+
     public function bulkCreate(Request $request)
     {
-        $atlet = $this->currentAtlet();
-
-        // Validasi: Harus ada tagihan yang dipilih dari checkbox
-        if (!$request->has('tagihan_ids') || !is_array($request->tagihan_ids)) {
-            return redirect()->back()->with('error', 'Pilih minimal satu tagihan untuk dibayar.');
-        }
-
-        // Ambil hanya tagihan milik atlet yang login & belum lunas
-        $selected_tagihan = Tagihan::where('atlet_id', $atlet->id)
-            ->where('status', 'Belum Lunas')
-            ->whereIn('id', $request->tagihan_ids)
-            ->get();
-
-        if ($selected_tagihan->isEmpty()) {
-            return redirect()->route('atlet.tagihan.index')
-                ->with('error', 'Tidak ada tagihan valid yang dapat dibayar.');
-        }
-        
-        // Hitung total otomatis
-        $total_bayar = $selected_tagihan->sum('nominal');
-
-        // Kirim ke view yang sama
-        return view('atlet.pembayaran.create', compact('selected_tagihan', 'total_bayar'));
+        $bills = $this->selectedBills($request);
+        return view('atlet.pembayaran.create', ['selected_tagihan' => $bills, 'total_bayar' => $bills->sum('nominal')]);
     }
 
-    /**
-     * 3. PROSES SIMPAN (Menangani Single maupun Bulk)
-     */
     public function store(Request $request)
     {
-        $atlet = $this->currentAtlet();
-
-        // 1. Validasi
-        $request->validate([
-            'tagihan_ids'      => 'required|array|min:1', // Wajib Array (kumpulan ID)
-            'tagihan_ids.*'    => 'exists:tagihans,id',
-            'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg|max:10240', // Maks 2MB
-        ]);
-
-        // Pastikan seluruh tagihan yang dikirim milik atlet yang login
-        $tagihans = Tagihan::whereIn('id', $request->tagihan_ids)->get();
-        if ($tagihans->count() !== count(array_unique($request->tagihan_ids))) {
-            abort(404, 'Tagihan tidak ditemukan.');
-        }
-
-        foreach ($tagihans as $tagihan) {
-            if ($tagihan->atlet_id !== $atlet->id) {
-                abort(403, 'Akses Ditolak! Anda bukan pemilik tagihan ini.');
-            }
-            if ($tagihan->status !== 'Belum Lunas') {
-                return redirect()->route('atlet.tagihan.index')
-                    ->with('error', 'Sebagian tagihan sudah lunas atau sedang menunggu verifikasi.');
-            }
-        }
-
-        // 2. Upload Gambar (Kompres otomatis <= 200 KB)
+        $request->validate(['tagihan_ids' => ['required', 'array', 'min:1', 'max:24'], 'tagihan_ids.*' => ['required', 'integer', 'distinct'], 'bukti_pembayaran' => ['required', 'image', 'mimes:jpeg,png,jpg', 'max:10240']]);
+        $bills = $this->selectedBills($request);
         $path = $this->storeCompressedImage($request->file('bukti_pembayaran'), 'bukti_bayar', 200, 1200);
 
-        // 3. Simpan Pembayaran & update Tagihan dalam transaksi database
-        DB::transaction(function () use ($tagihans, $atlet, $path) {
-            foreach ($tagihans as $tagihan) {
-                Pembayaran::create([
-                    'tagihan_id'         => $tagihan->id,
-                    'atlet_id'           => $atlet->id,
-                    'metode'             => 'Manual Transfer',
-                    'bukti_pembayaran'   => $path,
-                    'tanggal_pembayaran' => now(),
-                    'jumlah_dibayar'     => $tagihan->nominal,
-                    'status'             => 'Menunggu Verifikasi'
-                ]);
-
-                $tagihan->update([
-                    'status'           => 'Menunggu Verifikasi',
-                    'bukti_pembayaran' => $path
-                ]);
+        DB::transaction(function () use ($bills, $path) {
+            foreach ($bills as $bill) {
+                $locked = Tagihan::lockForUpdate()->findOrFail($bill->id);
+                if ($locked->status !== 'Belum Lunas') throw new \RuntimeException('Tagihan berubah status. Muat ulang halaman.');
+                Pembayaran::create(['tagihan_id' => $locked->id, 'atlet_id' => $locked->atlet_id, 'metode' => 'Manual Transfer', 'bukti_pembayaran' => $path, 'tanggal_pembayaran' => now(), 'jumlah_dibayar' => $locked->nominal]);
+                $locked->update(['status' => 'Menunggu Verifikasi', 'metode_pembayaran' => 'Manual Transfer', 'bukti_pembayaran' => $path]);
             }
         });
 
-        // ==========================================
-        // [FITUR BARU] TEMBAK NOTIFIKASI KE ADMIN
-        // ==========================================
-        $admin = \App\Models\User::where('role', 'admin')->first(); // Cari superadmin
-        
-        if ($admin) {
-            $namaAtlet = Auth::user()->name;
-            $jumlahBulan = $tagihans->count();
-            
-            \App\Models\Notifikasi::create([
-                'user_id'     => $admin->id,
-                'sender_id'   => Auth::id(),          // 💡 TAMBAHAN: Catat ID user atlet yang transfer sebagai pengirim
-                'target_role' => 'admin',             // 💡 TAMBAHAN: Kunci target role secara spesifik ke admin
-                'judul'       => 'Ada Pembayaran Baru! 💰',
-                'pesan'       => "Atlet {$namaAtlet} telah membayar {$jumlahBulan} bulan Tagihan/SPP. Segera cek menu Keuangan untuk Verifikasi Lunas.",
-                'kategori'    => 'pembayaran',
-                'is_read'     => false,
-            ]);
-        }
-        // ==========================================
-
-        // 4. Kembali ke Halaman Tagihan
-        return redirect()->route('atlet.tagihan.index')
-                         ->with('success', 'Pembayaran berhasil dikirim! Admin akan memverifikasi data Anda.');
+        $admin = \App\Models\User::where('role', 'admin')->first();
+        if ($admin) Notifikasi::create(['user_id' => $admin->id, 'sender_id' => $request->user()->id, 'target_role' => 'admin', 'judul' => 'Pembayaran menunggu verifikasi', 'pesan' => $request->user()->name.' mengirim bukti untuk '.$bills->count().' tagihan.', 'kategori' => 'pembayaran', 'is_read' => false]);
+        return redirect()->route('atlet.tagihan.index')->with('success', 'Bukti pembayaran terkirim dan menunggu verifikasi admin.');
     }
+
+    public function midtrans(Request $request)
+    {
+        $bills = $this->selectedBills($request);
+        $serverKey = config('services.midtrans.server_key');
+        if (!$serverKey) return back()->with('error', 'Pembayaran otomatis belum dikonfigurasi. Silakan gunakan pembayaran manual.');
+
+        Config::$serverKey = $serverKey;
+        Config::$isProduction = (bool) config('services.midtrans.is_production', false);
+        Config::$isSanitized = (bool) config('services.midtrans.is_sanitized', true);
+        Config::$is3ds = (bool) config('services.midtrans.is_3ds', true);
+        $amount = (int) $bills->sum('nominal');
+        $orderId = 'JT-'.now()->format('ymdHis').'-'.Str::upper(Str::random(8));
+        $order = PaymentOrder::create(['user_id' => $request->user()->id, 'order_id' => $orderId, 'method' => 'Midtrans', 'status' => 'pending', 'gross_amount' => $amount]);
+        foreach ($bills as $bill) $order->items()->create(['tagihan_id' => $bill->id, 'amount' => (int) $bill->nominal]);
+
+        try {
+            $transaction = Snap::createTransaction(['transaction_details' => ['order_id' => $orderId, 'gross_amount' => $amount], 'customer_details' => ['first_name' => $request->user()->name, 'email' => $request->user()->email ?: 'noreply@jethreeacademy.com', 'phone' => $request->user()->phone], 'item_details' => $bills->map(fn ($bill) => ['id' => (string) $bill->id, 'price' => (int) $bill->nominal, 'quantity' => 1, 'name' => ($bill->atlet->nama_lengkap ?? 'Atlet').' - '.$bill->judul_tagihan])->all()]);
+            $order->update(['snap_token' => $transaction->token, 'redirect_url' => $transaction->redirect_url]);
+            return redirect()->away($transaction->redirect_url);
+        } catch (\Throwable $exception) {
+            $order->update(['status' => 'failed']);
+            report($exception);
+            return back()->with('error', 'Pembayaran otomatis gagal dibuat. Coba lagi atau gunakan pembayaran manual.');
+        }
+    }
+
 }

@@ -181,7 +181,7 @@ Route::middleware(['auth', 'role:pelatih'])->group(function () {
 // ====================================================
 // 4. GRUP ATLET/ORANG TUA
 // ====================================================
-Route::middleware(['auth', 'role:atlet'])->group(function () {
+Route::middleware(['auth', 'role:atlet', 'atlet.context'])->group(function () {
     
     // A. Dashboard Atlet
     Route::get('/atlet/dashboard', [AtletDashboardController::class, 'index'])
@@ -201,18 +201,28 @@ Route::middleware(['auth', 'role:atlet'])->group(function () {
     Route::post('/atlet/bayar/store', [AtletPembayaranController::class, 'store'])
         ->name('atlet.pembayaran.store');
 
+    Route::post('/atlet/bayar/midtrans', [AtletPembayaranController::class, 'midtrans'])
+        ->name('atlet.pembayaran.midtrans');
+    Route::post('/atlet/pilih-anak', function (\Illuminate\Http\Request $request) {
+        $request->validate(['atlet_id' => ['required', 'integer']]);
+        $allowed = $request->user()->athletes()->pluck('atlets.id')->merge(\App\Models\Atlet::where('user_id', $request->user()->id)->pluck('id'));
+        abort_unless($allowed->contains((int) $request->atlet_id), 403);
+        $request->session()->put('active_atlet_id', (int) $request->atlet_id);
+        return redirect()->route('atlet.dashboard');
+    })->name('atlet.pilih-anak');
+
     // Di dalam group role:atlet
-    Route::get('/atlet/cetak-rapor', [App\Http\Controllers\Atlet\DashboardController::class, 'cetakRapor'])->name('atlet.cetak_rapor');
+    Route::get('/atlet/cetak-rapor', [App\Http\Controllers\Atlet\DashboardController::class, 'cetakRapor'])->middleware('atlet.paid')->name('atlet.cetak_rapor');
 
     // Route BARU untuk Halaman Preview (Pembungkus)
-    Route::get('/atlet/preview-rapor', [App\Http\Controllers\Atlet\DashboardController::class, 'previewRapor'])->name('atlet.preview_rapor');
+    Route::get('/atlet/preview-rapor', [App\Http\Controllers\Atlet\DashboardController::class, 'previewRapor'])->middleware('atlet.paid')->name('atlet.preview_rapor');
 });
 
 
 // ====================================================
 // 5. GRUP UMUM (SEMUA USER LOGIN BISA AKSES)
 // ====================================================
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'atlet.context'])->group(function () {
     Route::get('/pengumuman', [UserNotifikasiController::class, 'index'])
         ->name('notifikasi.index.user'); 
         
@@ -221,8 +231,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/notifikasi/baca-semua', [UserNotifikasiController::class, 'markAllRead'])
         ->name('notifikasi.markAllRead');
 
-    Route::get('/kalender-latihan', [KalenderController::class, 'index'])->name('kalender.index');
-    Route::get('/kalender/events', [KalenderController::class, 'getEvents'])->name('kalender.events');
+    Route::get('/kalender-latihan', [KalenderController::class, 'index'])->middleware('atlet.paid')->name('kalender.index');
+    Route::get('/kalender/events', [KalenderController::class, 'getEvents'])->middleware('atlet.paid')->name('kalender.events');
 });
 
 require __DIR__.'/auth.php';

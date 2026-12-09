@@ -247,6 +247,18 @@
             <div x-show="sidebarOpen" class="mt-4 mb-2 px-2 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Menu Atlet</div>
             <div x-show="!sidebarOpen" class="my-3 h-px bg-gray-100 mx-2"></div>
 
+            @if(isset($portalAtlets) && $portalAtlets->count() > 1)
+                <form x-show="sidebarOpen" method="POST" action="{{ route('atlet.pilih-anak') }}" class="px-1 pb-2">
+                    @csrf
+                    <label for="sidebar-atlet" class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Profil atlet</label>
+                    <select id="sidebar-atlet" name="atlet_id" onchange="this.form.submit()" class="w-full rounded-lg border-gray-200 text-sm focus:border-green-500 focus:ring-green-500">
+                        @foreach($portalAtlets as $anak)
+                            <option value="{{ $anak->id }}" @selected(($activeAtlet->id ?? null) == $anak->id)>{{ $anak->nama_lengkap }}</option>
+                        @endforeach
+                    </select>
+                </form>
+            @endif
+
             {{-- Dashboard (SELALU BISA DIAKSES) --}}
             <a href="{{ route('atlet.dashboard') }}" 
                class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
@@ -268,7 +280,7 @@
             {{-- ========================================== --}}
             {{-- BLOCK BARU: MENU INI DIKUNCI JIKA PENDING  --}}
             {{-- ========================================== --}}
-            @if(Auth::user()->atlet && Auth::user()->atlet->status != 'Pending')
+            @if(!($portalLocked ?? true))
                 {{-- Pengumuman --}}
                 <a href="{{ route('notifikasi.index.user') }}" 
                    class="flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group

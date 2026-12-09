@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use App\Models\Atlet;
 
 class AuthController extends Controller
 {
@@ -13,27 +14,42 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'identifier' => 'required_without:email|string|max:255',
+            'email' => 'required_without:identifier|string|max:255',
             'password' => 'required|string',
         ], [
-            'email.required' => 'Username/email wajib diisi.',
-            'email.email' => 'Username harus format email yang valid.',
+            'identifier.required_without' => 'Email atau nomor WhatsApp wajib diisi.',
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        // Cek apakah email & password cocok di database
-        if (!Auth::attempt($request->only('email', 'password'))) {
+        $identifier = trim((string) ($request->input('identifier') ?: $request->input('email')));
+        $isEmail = filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false;
+        $normalizedPhone = $this->normalizePhone($identifier);
+
+        $user = $isEmail
+            ? User::where('email', strtolower($identifier))->first()
+            : User::where('phone', $normalizedPhone)->first();
+
+        // Compatibility for existing accounts: their parent number is stored on the athlete row.
+        if (!$user && !$isEmail) {
+            $athlete = Atlet::whereNotNull('no_hp_orang_tua')->get(['user_id', 'no_hp_orang_tua'])
+                ->first(fn ($row) => $this->normalizePhone($row->no_hp_orang_tua) === $normalizedPhone);
+            $user = $athlete?->user;
+        }
+
+        $credentials = $user?->email
+            ? ['email' => $user->email]
+            : ['phone' => $user?->phone];
+        if (!$user || !Auth::attempt($credentials + ['password' => $request->input('password')])) {
             return response()->json([
                 'success' => false,
-                'message' => 'Login Gagal! Email atau Password salah.',
+                'message' => 'Login gagal. Periksa email/nomor WhatsApp dan password.',
             ], 401);
         }
 
-        $user = User::where('email', $request->email)->firstOrFail();
-
         // Load relasi data agar lengkap (Owner diikutkan ke dalam rumpun pelatih)
         if ($user->role == 'atlet') {
-            $user->load('atlet'); 
+            $user->load(['atlet', 'athletes']);
         } elseif ($user->role == 'pelatih' || $user->role == 'owner') {
             $user->load('pelatih');
         }
@@ -67,7 +83,7 @@ class AuthController extends Controller
         
         // Load data tambahan sesuai role masing-masing secara lengkap
         if ($user->role == 'atlet') {
-            $user->load('atlet');
+            $user->load(['atlet', 'athletes']);
         } elseif ($user->role == 'pelatih' || $user->role == 'owner') {
             // 💡 REVISI: Diubah menjadi kategoris (pakai s) sesuai dengan nama fungsi di Model Pelatih
             $user->load(['pelatih.kategoris']); 
@@ -79,6 +95,14 @@ class AuthController extends Controller
             'role'    => $user->role, // Memudahkan Flutter untuk cek role via if-else dashboard
             'data'    => $user
         ]);
+    }
+
+    private function normalizePhone(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+        if (str_starts_with($digits, '0')) return '62' . substr($digits, 1);
+        if (str_starts_with($digits, '8')) return '62' . $digits;
+        return $digits;
     }
 
     // =========================================================================
