@@ -53,7 +53,7 @@
             <tr>
                 <td>Tempat, Tgl Lahir</td>
                 <td>:</td>
-                <td>{{ $atlet->tempat_lahir }}, {{ \Carbon\Carbon::parse($atlet->tanggal_lahir)->format('d M Y') }}</td>
+                <td>{{ $atlet->tempat_lahir }}, {{ \Carbon\Carbon::parse($atlet->tanggal_lahir)->translatedFormat('d M Y') }}</td>
                 <td>Tinggi Badan</td>
                 <td>:</td>
                 <td>{{ $atlet->tinggi_badan }} cm</td>
@@ -216,7 +216,7 @@
                                 "{{ $last_progres->catatan ?? 'Tidak ada catatan khusus bulan ini.' }}"
 </p>
                             <div style="margin-top: 10px; font-size: 10px; color: #888; text-align: right;">
-                                Tanggal Evaluasi: {{ \Carbon\Carbon::parse($last_progres->tanggal)->format('d M Y') }}
+                                Tanggal Evaluasi: {{ \Carbon\Carbon::parse($last_progres->tanggal)->translatedFormat('d M Y') }}
 </div>
 </div>
 </td>

@@ -53,7 +53,7 @@
             <tr>
                 <td>Tempat, Tgl Lahir</td>
                 <td>:</td>
-                <td>{{ $atlet->tempat_lahir }}, {{ \Carbon\Carbon::parse($atlet->tanggal_lahir)->format('d M Y') }}</td>
+                <td>{{ $atlet->tempat_lahir }}, {{ \Carbon\Carbon::parse($atlet->tanggal_lahir)->translatedFormat('d M Y') }}</td>
                 <td>Asal Sekolah</td>
                 <td>:</td>
                 <td>{{ $atlet->nama_sekolah ?? '-' }}</td>
@@ -198,7 +198,7 @@
                             <strong style="display: block; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 5px;">Catatan Khusus Pelatih:</strong>
                             <p style="font-style: italic; margin: 0; color: #444;">"{{ $last_progres->catatan ?? 'Tidak ada catatan khusus.' }}"</p>
                             <div style="margin-top: 10px; font-size: 10px; color: #888; text-align: right;">
-                                Tgl Evaluasi: {{ \Carbon\Carbon::parse($last_progres->tanggal)->format('d M Y') }}
+                                Tgl Evaluasi: {{ \Carbon\Carbon::parse($last_progres->tanggal)->translatedFormat('d M Y') }}
 </div>
 </div>
 </td>

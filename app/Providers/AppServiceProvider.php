@@ -19,6 +19,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Carbon\Carbon::setLocale('id');
+
         // [SAKTI UTAMA NGROK & PAGINATION FIX]
         // Jika mendeteksi diakses lewat terowongan Ngrok
         if (isset($_SERVER['HTTP_X_FORWARDED_HOST']) || isset($_SERVER['HTTP_X_ORIGINAL_HOST'])) {

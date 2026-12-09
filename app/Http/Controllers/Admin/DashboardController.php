@@ -50,11 +50,10 @@ class DashboardController extends Controller
         // 2. Pendapatan Bulan Ini (Hanya yang Lunas)
         $pendapatanBulanIni = 0;
         try {
-            // Cek apakah kolom tanggal_lunas ada, jika tidak pakai updated_at
             $pendapatanBulanIni = Tagihan::where('status', 'Lunas')
-                                   ->whereMonth('updated_at', now()->month)
-                                   ->whereYear('updated_at', now()->year)
-                                   ->sum('nominal');
+                ->whereRaw('YEAR(COALESCE(tanggal_lunas, updated_at)) = ?', [now()->year])
+                ->whereRaw('MONTH(COALESCE(tanggal_lunas, updated_at)) = ?', [now()->month])
+                ->sum('nominal');
         } catch (\Exception $e) {
             $pendapatanBulanIni = 0;
         }
@@ -63,40 +62,32 @@ class DashboardController extends Controller
         $cowok = Atlet::where('jenis_kelamin', 'Laki-laki')->count();
         $cewek = Atlet::where('jenis_kelamin', 'Perempuan')->count();
         
-        // 4. Statistik Kelompok Umur (Untuk Grafik Batang)
-        // [LOGIKA ANDA TETAP DIPERTAHANKAN]
-        $ku_stats = [
-            'KU-10' => Atlet::where('kategori', 'KU-10')->count(),
-            'KU-12' => Atlet::where('kategori', 'KU-12')->count(),
-            'KU-14' => Atlet::where('kategori', 'KU-14')->count(),
-            'KU-16' => Atlet::where('kategori', 'KU-16')->count(),
-            'KU-18' => Atlet::where('kategori', 'KU-18')->count(),
-        ];
+        // 4. Statistik Kelompok Umur (Cocokkan KU-10 maupun KU-10 Putra/Putri)
+        $ku_stats = [];
+        foreach (['KU-10', 'KU-12', 'KU-14', 'KU-16', 'KU-18'] as $ku) {
+            $ku_stats[$ku] = Atlet::where(function ($q) use ($ku) {
+                $q->where('kategori', $ku)
+                  ->orWhere('kategori', 'like', $ku . ' %');
+            })->count();
+        }
 
-        // Pisahkan Label dan Value biar bisa dibaca Chart.js
-        $kuLabels = array_keys($ku_stats);   // ['KU-10', 'KU-12', ...]
-        $kuValues = array_values($ku_stats); // [5, 10, ...]
+        $kuLabels = array_keys($ku_stats);
+        $kuValues = array_values($ku_stats);
 
-        // 5. [TAMBAHAN] Data Grafik Pendapatan 6 Bulan Terakhir (Line Chart)
-        // Ini wajib ada biar grafik garis tidak error
-        try {
-            $incomeData = Tagihan::select(
-                DB::raw('DATE_FORMAT(updated_at, "%Y-%m") as bulan'), 
-                DB::raw('SUM(nominal) as total')
-            )
-            ->where('status', 'Lunas')
-            ->groupBy('bulan')
-            ->orderBy('bulan', 'asc')
-            ->limit(6)
-            ->get();
-
-            $incomeLabels = $incomeData->map(function($item) {
-                return Carbon::parse($item->bulan . '-01')->format('M Y');
-            });
-            $incomeValues = $incomeData->pluck('total');
-        } catch (\Exception $e) {
-            $incomeLabels = [];
-            $incomeValues = [];
+        // 5. Data Grafik Pendapatan 6 Bulan Terakhir (6 bulan berurutan)
+        $incomeLabels = [];
+        $incomeValues = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $dt = now()->startOfMonth()->subMonths($i);
+            $incomeLabels[] = $dt->translatedFormat('M Y');
+            try {
+                $incomeValues[] = (int) Tagihan::where('status', 'Lunas')
+                    ->whereRaw('YEAR(COALESCE(tanggal_lunas, updated_at)) = ?', [$dt->year])
+                    ->whereRaw('MONTH(COALESCE(tanggal_lunas, updated_at)) = ?', [$dt->month])
+                    ->sum('nominal');
+            } catch (\Exception $e) {
+                $incomeValues[] = 0;
+            }
         }
 
         // 6. Jadwal Hari Ini & Mendatang (Untuk Tabel Widget)
@@ -104,35 +95,71 @@ class DashboardController extends Controller
                              ->whereDate('tanggal', '>=', Carbon::today())
                              ->orderBy('tanggal', 'asc')
                              ->orderBy('jam_mulai', 'asc')
-                             ->take(5) // Ambil 5 saja buat preview
+                             ->take(5)
                              ->get();
 
-        // 🟢 SUNTIKAN BARU: Logika data grafik & tabel kontribusi mengajar pelatih khusus untuk Admin Web
+        // 7. Data Grafik & Tabel Kontribusi Mengajar Pelatih (Mendukung Freelance Multi-Coach + Legacy)
         $coach_attendance_data = [];
         for ($m = 1; $m <= 12; $m++) {
             $query_grafik = DB::table('absensis')
-                ->whereYear('tanggal_latihan', $filter_tahun)
-                ->whereMonth('tanggal_latihan', $m);
+                ->join('jadwals', 'absensis.jadwal_id', '=', 'jadwals.id')
+                ->whereYear('absensis.tanggal_latihan', $filter_tahun)
+                ->whereMonth('absensis.tanggal_latihan', $m);
 
             if ($selected_pelatih) {
-                $query_grafik->join('jadwals', 'absensis.jadwal_id', '=', 'jadwals.id')
-                             ->where('jadwals.pelatih_id', $selected_pelatih);
+                $query_grafik->where(function ($q) use ($selected_pelatih) {
+                    $q->where('jadwals.pelatih_id', $selected_pelatih)
+                      ->orWhereExists(function ($sub) use ($selected_pelatih) {
+                          $sub->select(DB::raw(1))
+                              ->from('jadwal_pelatih_hadir')
+                              ->whereColumn('jadwal_pelatih_hadir.jadwal_id', 'jadwals.id')
+                              ->where('jadwal_pelatih_hadir.pelatih_id', $selected_pelatih);
+                      });
+                });
             }
-                
+
             $coach_attendance_data[] = $query_grafik->count(DB::raw('DISTINCT absensis.jadwal_id'));
         }
 
-        $coach_breakdown = DB::table('absensis')
+        $pivotRows = DB::table('jadwal_pelatih_hadir')
+            ->join('jadwals', 'jadwal_pelatih_hadir.jadwal_id', '=', 'jadwals.id')
+            ->join('pelatihs', 'jadwal_pelatih_hadir.pelatih_id', '=', 'pelatihs.id')
+            ->whereExists(function ($sub) use ($filter_tahun, $filter_bulan) {
+                $sub->select(DB::raw(1))
+                    ->from('absensis')
+                    ->whereColumn('absensis.jadwal_id', 'jadwals.id')
+                    ->whereYear('absensis.tanggal_latihan', $filter_tahun)
+                    ->whereMonth('absensis.tanggal_latihan', $filter_bulan);
+            })
+            ->when($selected_pelatih, fn($q) => $q->where('pelatihs.id', $selected_pelatih))
+            ->select('pelatihs.id', 'pelatihs.nama_lengkap', 'jadwals.id as jadwal_id')
+            ->get();
+
+        $legacyRows = DB::table('absensis')
             ->join('jadwals', 'absensis.jadwal_id', '=', 'jadwals.id')
             ->join('pelatihs', 'jadwals.pelatih_id', '=', 'pelatihs.id')
-            ->select('pelatihs.nama_lengkap', DB::raw('COUNT(DISTINCT absensis.jadwal_id) as total_mengajar'))
             ->whereYear('absensis.tanggal_latihan', $filter_tahun)
             ->whereMonth('absensis.tanggal_latihan', $filter_bulan)
-            ->when($selected_pelatih, function($q) use ($selected_pelatih) {
-                return $q->where('jadwals.pelatih_id', $selected_pelatih);
+            ->whereNotExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('jadwal_pelatih_hadir')
+                    ->whereColumn('jadwal_pelatih_hadir.jadwal_id', 'jadwals.id');
             })
-            ->groupBy('pelatihs.id', 'pelatihs.nama_lengkap')
+            ->when($selected_pelatih, fn($q) => $q->where('pelatihs.id', $selected_pelatih))
+            ->select('pelatihs.id', 'pelatihs.nama_lengkap', 'jadwals.id as jadwal_id')
             ->get();
+
+        $coach_breakdown = $pivotRows->merge($legacyRows)
+            ->unique(fn($row) => $row->id . '-' . $row->jadwal_id)
+            ->groupBy('id')
+            ->map(function ($items) {
+                return (object) [
+                    'nama_lengkap' => $items->first()->nama_lengkap,
+                    'total_mengajar' => $items->count(),
+                ];
+            })
+            ->sortByDesc('total_mengajar')
+            ->values();
 
         // Kirim ke View (Termasuk variabel baru)
         return view('admin.dashboard', compact(

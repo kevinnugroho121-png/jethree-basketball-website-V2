@@ -10,66 +10,26 @@
 
         <div class="bg-white border border-gray-200 rounded-xl shadow-sm flex flex-col h-full overflow-hidden">
 
-            {{-- TOOLBAR FILTER --}}
-            <div class="p-4 border-b border-gray-100 bg-gray-50/50">
-                <form action="{{ route('pelatih.progres.index') }}" method="GET" class="flex flex-col md:flex-row items-end gap-3 w-full">
-                    
-                    {{-- Judul (Hanya muncul di desktop biar rapi) --}}
-                    <div class="hidden md:block mr-2">
-                        <h3 class="font-bold text-gray-800 text-sm">Filter Atlet</h3>
-</div>
+            {{-- TOOLBAR FILTER TUNGGAL (RAPI & SEJAJAR) --}}
+            <div class="px-4 py-3 border-b border-gray-100 bg-gray-50/70 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
+                <div>
+                    <h3 class="font-bold text-gray-800 text-base leading-tight">Daftar Atlet Binaan</h3>
+                    <p class="text-xs text-gray-500">Pilih atlet untuk mengisi atau melihat rapor perkembangan</p>
+                </div>
 
-                    {{-- 1. Filter Kategori --}}
-                    <div class="w-full md:w-40">
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Kategori</label>
-                        <select name="kategori" class="w-full h-9 rounded-lg border-gray-300 text-xs focus:ring-green-500 focus:border-green-500 shadow-sm">
-                            <option value="">Semua Kategori</option>
-                            <option value="KU-10" {{ request('kategori') == 'KU-10' ? 'selected' : '' }}>KU-10</option>
-                            <option value="KU-12" {{ request('kategori') == 'KU-12' ? 'selected' : '' }}>KU-12</option>
-                            <option value="KU-14" {{ request('kategori') == 'KU-14' ? 'selected' : '' }}>KU-14</option>
-                            <option value="KU-16" {{ request('kategori') == 'KU-16' ? 'selected' : '' }}>KU-16</option>
-                            <option value="KU-18" {{ request('kategori') == 'KU-18' ? 'selected' : '' }}>KU-18</option>
-</select>
-</div>
-
-                    {{-- 2. Pencarian Nama + Kaca Lup + Reset --}}
-                    <div class="w-full md:w-72">
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Cari Atlet</label>
-                        <div class="flex items-center h-9 rounded-lg border border-gray-300 bg-white shadow-sm overflow-hidden focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-500">
-                            <input type="text" name="search" value="{{ request('search') }}" placeholder="Nama atlet..."
-                                class="flex-1 min-w-[100px] h-full border-0 focus:ring-0 text-xs px-2.5 placeholder-gray-400">
-                            <button type="submit" title="Cari" aria-label="Cari"
-                                class="h-full px-2.5 bg-gray-800 hover:bg-gray-900 text-white transition inline-flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                            </button>
-                            <a href="{{ route('pelatih.progres.index') }}" title="Reset Filter"
-                                class="h-full px-2.5 bg-red-50 hover:bg-red-100 text-red-600 border-l border-gray-200 text-xs font-semibold transition inline-flex items-center justify-center shrink-0">
-                                RESET
-                            </a>
-                        </div>
-                    </div>
-</form>
-</div>
-
-                <div class="hidden md:block">
-                    <h3 class="font-bold text-gray-800 text-lg">Daftar Atlet Binaan</h3>
-                    <p class="text-xs text-gray-500">Pilih atlet untuk mengisi rapor</p>
-</div>
-
-                <form action="{{ route('pelatih.progres.index') }}" method="GET" class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
-
-                    <select name="kategori" onchange="this.form.submit()" class="rounded-lg border-gray-300 text-sm focus:ring-green-500 focus:border-green-500 cursor-pointer">
+                <form action="{{ route('pelatih.progres.index') }}" method="GET" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
+                    <select name="kategori" onchange="this.form.submit()" class="h-9 rounded-lg border-gray-300 text-xs sm:text-sm focus:ring-green-500 focus:border-green-500 cursor-pointer">
                         <option value="">Semua Kategori</option>
-                        <option value="KU-10" {{ request('kategori') == 'KU-10' ? 'selected' : '' }}>KU-10 Mix</option>
+                        <option value="KU-10" {{ request('kategori') == 'KU-10' ? 'selected' : '' }}>KU-10</option>
                         <option value="KU-12" {{ request('kategori') == 'KU-12' ? 'selected' : '' }}>KU-12</option>
                         <option value="KU-14" {{ request('kategori') == 'KU-14' ? 'selected' : '' }}>KU-14</option>
                         <option value="KU-16" {{ request('kategori') == 'KU-16' ? 'selected' : '' }}>KU-16</option>
                         <option value="KU-18" {{ request('kategori') == 'KU-18' ? 'selected' : '' }}>KU-18</option>
-</select>
+                    </select>
 
-                    <div class="flex items-center h-9 rounded-lg border border-gray-300 bg-white shadow-sm overflow-hidden focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-500 w-full sm:w-72">
+                    <div class="flex items-center h-9 rounded-lg border border-gray-300 bg-white shadow-sm overflow-hidden focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-500 flex-1 sm:w-64">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atlet..."
-                            class="flex-1 min-w-[100px] h-full border-0 focus:ring-0 text-sm px-2.5 placeholder-gray-400">
+                            class="flex-1 min-w-[100px] h-full border-0 focus:ring-0 text-xs sm:text-sm px-2.5 placeholder-gray-400">
                         <button type="submit" title="Cari" aria-label="Cari"
                             class="h-full px-2.5 bg-gray-800 hover:bg-gray-900 text-white transition inline-flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -79,8 +39,8 @@
                             RESET
                         </a>
                     </div>
-</form>
-</div>
+                </form>
+            </div>
 
             {{-- TABEL --}}
             <div class="flex-1 overflow-y-auto">
@@ -97,13 +57,14 @@
                     <tbody class="divide-y divide-gray-100 bg-white">
                         @forelse($atlets as $index => $atlet)
                             @php
-                                $warnaKU = match($atlet->kategori) {
-                                    'KU-10' => ['bg' => 'bg-red-100', 'text' => 'text-red-700'],
-                                    'KU-12' => ['bg' => 'bg-green-100', 'text' => 'text-green-700'],
-                                    'KU-14' => ['bg' => 'bg-purple-100', 'text' => 'text-purple-700'],
-                                    'KU-16' => ['bg' => 'bg-yellow-100', 'text' => 'text-yellow-700'],
-                                    'KU-18' => ['bg' => 'bg-sky-100', 'text' => 'text-sky-700'],
-                                    default  => ['bg' => 'bg-gray-100', 'text' => 'text-gray-700'],
+                                $baseKU = explode(' ', (string) $atlet->kategori)[0];
+                                $warnaKU = match($baseKU) {
+                                    'KU-10' => ['bg' => 'bg-sky-100 border border-sky-200', 'text' => 'text-sky-800'],
+                                    'KU-12' => ['bg' => 'bg-emerald-100 border border-emerald-200', 'text' => 'text-emerald-800'],
+                                    'KU-14' => ['bg' => 'bg-indigo-100 border border-indigo-200', 'text' => 'text-indigo-800'],
+                                    'KU-16' => ['bg' => 'bg-amber-100 border border-amber-200', 'text' => 'text-amber-800'],
+                                    'KU-18' => ['bg' => 'bg-purple-100 border border-purple-200', 'text' => 'text-purple-800'],
+                                    default  => ['bg' => 'bg-gray-100 border border-gray-200', 'text' => 'text-gray-700'],
                                 };
                             @endphp
                             <tr class="hover:bg-green-50 transition-colors duration-150 {{ $loop->even ? 'bg-gray-50' : 'bg-white' }}">

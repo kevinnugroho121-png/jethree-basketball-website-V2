@@ -200,7 +200,7 @@
                                         </span>
                                     </td>
                                     <td class="px-3 py-2 text-xs font-medium text-gray-500 whitespace-nowrap tabular-nums">
-                                        {{ $item->updated_at->format('d M Y, H:i') }}
+                                        {{ $item->updated_at->translatedFormat('d M Y, H:i') }}
                                     </td>
                                     <td class="px-3 py-2 text-right font-bold text-emerald-600 whitespace-nowrap tabular-nums">
                                         + Rp {{ number_format($item->nominal, 0, ',', '.') }}

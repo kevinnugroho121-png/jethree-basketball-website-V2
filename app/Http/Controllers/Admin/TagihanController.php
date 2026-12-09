@@ -161,7 +161,7 @@ class TagihanController extends Controller
                 return back()->withErrors(['metode' => 'Metode pembayaran wajib dipilih jika status Lunas.']);
             }
             
-            $data['metode_pembayaran'] = $request->metode_pembayaran;
+            $data['metode_pembayaran'] = $request->metode_pembayaran ?: $tagihan->metode_pembayaran;
             $data['tanggal_lunas'] = $tagihan->tanggal_lunas ?? now(); // Kalau sudah pernah lunas, tanggal jangan berubah
             $data['catatan_penolakan'] = null; // 💡 TAMBAHAN: Hapus alasan penolakan lama jika akhirnya tagihan dinyatakan lunas
 
@@ -345,7 +345,7 @@ class TagihanController extends Controller
             'status' => 'Lunas',
             'tanggal_lunas' => now(),
             // Jika metode pembayaran kosong (misal dari mobile belum diset), kita set default
-            'metode_pembayaran' => $tagihan->metode_pembayaran ?? 'Transfer Bank (Via Mobile)', 
+            'metode_pembayaran' => !empty($tagihan->metode_pembayaran) ? $tagihan->metode_pembayaran : 'Transfer Bank (Via Mobile)', 
         ]);
 
         // Kirim Notifikasi ke Atlet (Double Notification: App + WA)

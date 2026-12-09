@@ -83,7 +83,7 @@
         <tbody>
             @forelse($dataNilai as $item)
             <tr>
-                <td class="text-center">{{ \Carbon\Carbon::parse($item->tanggal_latihan)->format('d M Y') }}</td>
+                <td class="text-center">{{ \Carbon\Carbon::parse($item->tanggal_latihan)->translatedFormat('d M Y') }}</td>
                 <td class="text-center font-bold">{{ $item->nilai_dribble ?? '-' }}</td>
                 <td class="text-center font-bold">{{ $item->nilai_pass ?? '-' }}</td>
                 <td class="text-center font-bold">{{ $item->nilai_shoot ?? '-' }}</td>
@@ -100,7 +100,7 @@
 
     <div class="footer">
         <div class="signature-box">
-            <p>Kediri, {{ \Carbon\Carbon::now()->format('d F Y') }}</p>
+            <p>Kediri, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</p>
             <p style="margin-bottom: 70px;">Head Coach / Manajemen</p>
             <p><strong>( ______________________ )</strong></p>
         </div>

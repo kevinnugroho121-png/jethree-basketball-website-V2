@@ -11,37 +11,27 @@ use App\Models\Absensi; // [PENTING] Tambahkan Model Absensi untuk hitung nilai
 
 class ProgresAtletController extends Controller
 {
-    // 1. HALAMAN DAFTAR ATLET (INDEX - OTOMATIS TERSORTIR SESUAI KU PELATIH)
+    // 1. HALAMAN DAFTAR ATLET (INDEX - MENDUKUNG SISTEM FREELANCE MULTI-COACH)
     public function index(Request $request)
     {
-        $user = Auth::user();
-        
-        // 1. Cari dulu Pelatih ini pegang Jadwal dengan KU (Kategori) apa saja
-        if ($user->role === 'pelatih' && $user->pelatih) {
-            $kategoriPelatih = \App\Models\Jadwal::where('pelatih_id', $user->pelatih->id)
-                                                 ->pluck('kategori')
-                                                 ->unique()
-                                                 ->toArray(); // Contoh hasil: ['KU-10', 'KU-12']
-            
-            // 2. Ambil Atlet yang HANYA masuk di kategori milik pelatih tersebut
-            $query = Atlet::where('status', 'Aktif')
-                          ->whereIn('kategori', $kategoriPelatih);
-        } else {
-            // Jika admin yang buka, tampilkan semua
-            $query = Atlet::where('status', 'Aktif');
-        }
+        $query = Atlet::where('status', 'Aktif');
 
-        // 3. Filter Pencarian (Search)
-        if ($request->has('search') && $request->search != '') {
+        // Filter Pencarian (Search)
+        if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('nama_lengkap', 'like', "%{$search}%")
                   ->orWhere('nama_panggilan', 'like', "%{$search}%");
             });
         }
 
-        if ($request->has('kategori') && $request->kategori != '') {
-            $query->where('kategori', $request->kategori);
+        // Filter Kategori (cocokkan KU-10 maupun KU-10 Putra / KU-10 Putri)
+        if ($request->filled('kategori')) {
+            $kat = trim((string) $request->kategori);
+            $query->where(function ($q) use ($kat) {
+                $q->where('kategori', $kat)
+                  ->orWhere('kategori', 'like', $kat . ' %');
+            });
         }
 
         $atlets = $query->orderBy('nama_lengkap', 'asc')

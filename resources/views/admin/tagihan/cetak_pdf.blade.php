@@ -30,7 +30,7 @@
     <div class="header">
         <h1>Jethree Basketball Academy</h1>
         <p>Laporan Pemasukan Keuangan</p>
-        <p>Periode: {{ $bulan ? DateTime::createFromFormat('!m', $bulan)->format('F') : 'Semua Bulan' }} {{ $tahun }}</p>
+        <p>Periode: {{ $bulan ? \Carbon\Carbon::create()->month((int) $bulan)->translatedFormat('F') : 'Semua Bulan' }} {{ $tahun }}</p>
 </div>
 
     <div class="meta">

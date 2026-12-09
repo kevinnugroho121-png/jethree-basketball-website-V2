@@ -69,7 +69,7 @@ class DashboardController extends Controller
         foreach ($data_grafik as $log) {
             // Label Tanggal
             $tgl = $log->jadwal ? Carbon::parse($log->jadwal->tanggal) : $log->created_at;
-            $chart_labels[] = $tgl->format('d M');
+            $chart_labels[] = $tgl->translatedFormat('d M');
 
             // Hitung Rata-rata Teknik (Dribble + Pass + Shoot)
             $total_skill = ($log->nilai_dribble + $log->nilai_pass + $log->nilai_shoot);

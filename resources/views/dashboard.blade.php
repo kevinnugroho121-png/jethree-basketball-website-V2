@@ -324,7 +324,7 @@
                                         <li class="py-3 flex justify-between items-center">
                                             <div class="flex items-center">
                                                 <div class="ml-3">
-                                                    <p class="text-sm font-medium text-gray-900">{{ \Carbon\Carbon::parse($absen->created_at)->format('d M Y') }}</p>
+                                                    <p class="text-sm font-medium text-gray-900">{{ \Carbon\Carbon::parse($absen->created_at)->translatedFormat('d M Y') }}</p>
                                                     <p class="text-xs text-gray-500">{{ $absen->jadwal->lokasi ?? 'Latihan Rutin' }}</p>
 </div>
 </div>

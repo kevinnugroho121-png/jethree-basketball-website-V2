@@ -254,94 +254,160 @@
             }
         });
 
-        // 2. DATA KELOMPOK UMUR (Bar - Emerald Green dengan Sudut Melengkung)
+        // 2. DATA KELOMPOK UMUR (Bar Multi-Warna Sesuai Badge KU)
         new Chart(document.getElementById('kuChart'), {
             type: 'bar',
             data: {
                 labels: {!! json_encode($kuLabels) !!},
                 datasets: [{
                     label: "Jumlah Atlet",
-                    backgroundColor: "#10b981",
-                    hoverBackgroundColor: "#059669",
+                    backgroundColor: ['#0ea5e9', '#10b981', '#6366f1', '#f59e0b', '#a855f7'],
+                    hoverBackgroundColor: ['#0284c7', '#059669', '#4f46e5', '#d97706', '#9333ea'],
                     data: {!! json_encode($kuValues) !!},
-                    borderRadius: 6,
-                    borderSkipped: false
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    barPercentage: 0.58,
+                    categoryPercentage: 0.72
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: (ctx) => ` ${ctx.parsed.y} Atlet`
+                        }
+                    }
+                },
                 scales: {
-                    x: { grid: { display: false } },
-                    y: { 
-                        beginAtZero: true, 
-                        ticks: { stepSize: 1, color: '#9ca3af' },
-                        grid: { color: '#f3f4f6' }
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#475569', font: { weight: '600', size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 5,
+                        ticks: { precision: 0, color: '#94a3b8', font: { size: 11 } },
+                        grid: { color: '#f1f5f9' }
                     }
                 }
             }
         });
 
-        // 3. DATA PENDAPATAN (Line Chart - Gradasi Clean)
-        new Chart(document.getElementById('incomeChart'), {
+        // 3. DATA PENDAPATAN (Area Line Chart dengan Gradasi Halus)
+        const incomeCanvas = document.getElementById('incomeChart');
+        const incomeCtx = incomeCanvas.getContext('2d');
+        const incomeGradient = incomeCtx.createLinearGradient(0, 0, 0, 200);
+        incomeGradient.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+        incomeGradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+        new Chart(incomeCanvas, {
             type: 'line',
             data: {
                 labels: {!! json_encode($incomeLabels) !!},
                 datasets: [{
-                    label: 'Pendapatan (Rp)',
+                    label: 'Pendapatan',
                     data: {!! json_encode($incomeValues) !!},
-                    borderColor: '#10b981', 
-                    backgroundColor: 'rgba(16, 185, 129, 0.04)',
+                    borderColor: '#10b981',
+                    backgroundColor: incomeGradient,
                     borderWidth: 3,
-                    pointBackgroundColor: '#10b981',
+                    pointRadius: 4,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#10b981',
+                    pointBorderWidth: 2.5,
                     pointHoverRadius: 6,
                     fill: true,
-                    tension: 0.35 
+                    tension: 0.38
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: (ctx) => ' Rp ' + Number(ctx.parsed.y || 0).toLocaleString('id-ID')
+                        }
+                    }
+                },
                 scales: {
-                    x: { grid: { display: false } },
-                    y: { 
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#64748b', font: { size: 10, weight: '600' } }
+                    },
+                    y: {
                         beginAtZero: true,
                         ticks: {
-                            color: '#9ca3af',
-                            callback: function(value) { return 'Rp ' + value.toLocaleString('id-ID'); }
+                            color: '#94a3b8',
+                            font: { size: 10 },
+                            maxTicksLimit: 5,
+                            callback: function(value) {
+                                if (value >= 1000000) return 'Rp ' + (value / 1000000).toFixed(1).replace('.0', '') + ' jt';
+                                if (value >= 1000) return 'Rp ' + Math.round(value / 1000) + ' rb';
+                                return 'Rp ' + value;
+                            }
                         },
-                        grid: { color: '#f3f4f6' }
+                        grid: { color: '#f1f5f9' }
                     }
                 }
             }
         });
 
-        // 4. CHART KEAKTIFAN COACH (BAR CHART APEX STYLE)
-        new Chart(document.getElementById('coachAttendanceChart'), {
+        // 4. CHART KEAKTIFAN COACH (Gradasi Amber Modern & Proporsional)
+        const coachCanvas = document.getElementById('coachAttendanceChart');
+        const coachCtx = coachCanvas.getContext('2d');
+        const coachGradient = coachCtx.createLinearGradient(0, 0, 0, 220);
+        coachGradient.addColorStop(0, '#f59e0b');
+        coachGradient.addColorStop(1, '#fbbf24');
+
+        new Chart(coachCanvas, {
             type: 'bar',
             data: {
-                labels: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
                 datasets: [{
                     label: 'Total Kehadiran Sesi',
-                    backgroundColor: '#f59e0b',
+                    backgroundColor: coachGradient,
                     hoverBackgroundColor: '#d97706',
                     data: {!! json_encode($coach_attendance_data) !!},
-                    borderRadius: 6,
-                    borderSkipped: false
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    barPercentage: 0.55,
+                    categoryPercentage: 0.75
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: (ctx) => ` ${ctx.parsed.y} Sesi`
+                        }
+                    }
+                },
                 scales: {
-                    x: { grid: { display: false } },
-                    y: { 
-                        beginAtZero: true, 
-                        ticks: { stepSize: 5, color: '#9ca3af' },
-                        grid: { color: '#f3f4f6' }
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#475569', font: { weight: '600', size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 5,
+                        ticks: { precision: 0, color: '#94a3b8', font: { size: 11 } },
+                        grid: { color: '#f1f5f9' }
                     }
                 }
             }
