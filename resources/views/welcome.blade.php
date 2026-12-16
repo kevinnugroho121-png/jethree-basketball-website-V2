@@ -20,7 +20,8 @@
     <meta property="og:image" content="{{ secure_asset('images/logo_j3.png') }}">
 
     {{-- FAVICON --}}
-    <link rel="icon" type="image/png" href="{{ secure_asset('images/logo_j3.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_j3.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo_j3.png') }}">
 
     {{-- FONT: Inter & Montserrat --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -272,15 +273,72 @@
                     </div>
                 </div>
                 
-                {{-- Mockup HP --}}
+                {{-- Mockup HP (Menyesuaikan UI Terbaru Jethree Mobile) --}}
                 <div class="md:w-1/2 flex justify-center reveal" style="transition-delay: 200ms;">
-                    <div class="relative w-[280px] h-[550px] bg-gray-900 rounded-[3rem] border-[10px] border-gray-800 shadow-2xl overflow-hidden transform md:rotate-2 hover:rotate-0 transition duration-500">
-                        <div class="absolute top-0 inset-x-0 h-6 bg-gray-800 rounded-b-xl w-32 mx-auto z-20"></div>
-                        <div class="w-full h-full bg-white flex items-center justify-center overflow-hidden">
-                            <img src="{{ asset('images/mobile-screen.png') }}" 
-                                 alt="JeThree Mobile App" 
-                                 class="w-full h-full object-cover object-top"
-                                 onerror="this.onerror=null; this.src='https://via.placeholder.com/280x550?text=JeThree+App';">
+                    <div class="relative w-[290px] h-[575px] bg-gray-900 rounded-[3rem] border-[10px] border-gray-800 shadow-2xl overflow-hidden transform md:rotate-2 hover:rotate-0 transition duration-500">
+                        <div class="absolute top-0 inset-x-0 h-5 bg-gray-800 rounded-b-xl w-28 mx-auto z-20"></div>
+                        <div class="relative w-full h-full bg-[#17283B] flex flex-col items-center justify-center px-4 pt-7 pb-5 overflow-hidden select-none">
+                            {{-- Dekorasi lingkaran hijau & emas sesuai LoginPage mobile --}}
+                            <div class="absolute -top-16 -right-14 w-44 h-44 rounded-full bg-[#0B4A23]/55 pointer-events-none"></div>
+                            <div class="absolute -bottom-24 -left-16 w-48 h-48 rounded-full bg-[#B59A61]/15 pointer-events-none"></div>
+
+                            <div class="relative z-10 w-full flex flex-col items-center">
+                                {{-- Logo --}}
+                                <div class="w-16 h-16 p-1 bg-white rounded-full border-2 border-[#B59A61] shadow-lg mb-2.5 flex items-center justify-center">
+                                    <img src="{{ asset('images/logo_j3.png') }}" alt="Logo Jethree" class="w-full h-full rounded-full object-cover">
+                                </div>
+                                <p class="text-white font-montserrat font-extrabold text-[13px] tracking-tight text-center leading-tight">
+                                    JeThree Basketball Academy
+                                </p>
+                                <p class="text-white/70 text-[10px] mt-0.5 mb-4">
+                                    Sistem Informasi Akademi
+                                </p>
+
+                                {{-- Card Login --}}
+                                <div class="w-full bg-white rounded-2xl p-4 shadow-xl text-left">
+                                    <p class="text-[#17283B] font-montserrat font-extrabold text-[14px] leading-tight">Masuk ke Akun</p>
+                                    <p class="text-[#66706A] text-[9px] leading-snug mt-1 mb-3">
+                                        Gunakan email atau nomor WhatsApp wali yang terdaftar.
+                                    </p>
+
+                                    <div class="space-y-2.5">
+                                        <div class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#FAFBFA] border border-[#DCE2DD]">
+                                            <svg class="w-3.5 h-3.5 text-[#0B4A23] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                            </svg>
+                                            <span class="text-[9.5px] text-gray-400 truncate">Email atau Nomor WhatsApp</span>
+                                        </div>
+
+                                        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#FAFBFA] border border-[#DCE2DD]">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <svg class="w-3.5 h-3.5 text-[#0B4A23] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                                </svg>
+                                                <span class="text-[9.5px] text-gray-400">Password</span>
+                                            </div>
+                                            <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                            </svg>
+                                        </div>
+
+                                        <div class="w-full py-2.5 rounded-xl bg-[#0B4A23] text-white text-center font-montserrat font-extrabold text-[10.5px] tracking-wider shadow-sm">
+                                            MASUK
+                                        </div>
+
+                                        <div class="flex items-center justify-center gap-1 pt-0.5 text-[#0B4A23] font-bold text-[9.5px]">
+                                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                                            </svg>
+                                            <span>Belum punya akun wali? Daftar</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p class="text-white/70 text-[8.5px] text-center mt-3 leading-snug px-2">
+                                    Akun wali dapat mengelola lebih dari satu profil atlet.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
