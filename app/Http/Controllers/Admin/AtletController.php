@@ -131,10 +131,18 @@ class AtletController extends Controller
                 $fotoPath = $this->storeCompressedImage($request->file('foto_profil'), 'foto-atlet', 200);
             }
 
+            $phone = preg_replace('/\D+/', '', (string) $request->no_hp_orang_tua) ?? '';
+            if (str_starts_with($phone, '0')) {
+                $phone = '62' . substr($phone, 1);
+            } elseif (str_starts_with($phone, '8')) {
+                $phone = '62' . $phone;
+            }
+
             // A. Buat User Login
             $user = User::create([
                 'name'     => $request->nama_lengkap,
                 'email'    => $request->email,
+                'phone'    => $phone ?: null,
                 'password' => Hash::make($request->password),
                 'role'     => 'atlet',
             ]);
@@ -163,17 +171,19 @@ class AtletController extends Controller
                 'tanggal_gabung'    => now(),
                 'foto_profil'       => $fotoPath,
             ]);
+            $user->athletes()->syncWithoutDetaching([$atlet->id]);
 
-            // [FIX KUNCI 2] AUTO-GENERATE TAGIHAN BULAN PERTAMA
+            // [FIX KUNCI 2] AUTO-GENERATE TAGIHAN BULAN PERTAMA (Sesuai tarif jenjang)
             $bulanDaftar = now()->month;
             $tahunDaftar = now()->year;
+            $nominalDaftar = config('academy.spp_rates.' . $request->jenjang_sekolah, 100000);
 
             \App\Models\Tagihan::create([
                 'atlet_id'        => $atlet->id,
                 'jenis_tagihan'   => 'Pendaftaran & SPP', 
                 'bulan'           => $bulanDaftar,
                 'tahun'           => $tahunDaftar,
-                'nominal'         => 100000,
+                'nominal'         => $nominalDaftar,
                 'tanggal_tagihan' => now(),
                 'status'          => 'Belum Lunas',
             ]);

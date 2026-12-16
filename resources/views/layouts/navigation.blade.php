@@ -195,8 +195,16 @@
 
 </div>
 
-            {{-- 3. TOMBOL HAMBURGER (KHUSUS MOBILE) --}}
-            <div class="-me-2 flex items-center sm:hidden">
+            {{-- 3. LONCENG + TOMBOL HAMBURGER (KHUSUS MOBILE) --}}
+            <div class="-me-2 flex items-center gap-1 sm:hidden">
+                <a href="{{ $notifRoute }}" aria-label="Notifikasi" class="relative p-2 text-gray-500 hover:text-green-600 rounded-full hover:bg-gray-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                    @if($notifCount > 0)
+                        <span class="absolute top-0.5 right-0.5 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[9px] font-bold leading-none text-white bg-red-600 rounded-full ring-2 ring-white">
+                            {{ $notifCount > 99 ? '99+' : $notifCount }}
+                        </span>
+                    @endif
+                </a>
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -215,9 +223,9 @@
                 {{ __('Dashboard') }}
 </x-responsive-nav-link>
 
-            {{-- MENU KALENDER (Bisa diakses Admin, Pelatih, dan Atlet yang SUDAH AKTIF) --}}
-            @if(in_array(Auth::user()->role, ['admin', 'pelatih']) || (Auth::user()->role == 'atlet' && Auth::user()->atlet && Auth::user()->atlet->status != 'Pending'))
-                <x-responsive-nav-link :href="route('kalender.index')" :active="request()->routeIs('kalender.index')">
+            {{-- MENU KALENDER (Bisa diakses Admin, Pelatih, Owner, dan Atlet yang tidak terkunci) --}}
+            @if(in_array(Auth::user()->role, ['admin', 'pelatih', 'owner']) || (Auth::user()->role == 'atlet' && !($portalLocked ?? true)))
+                <x-responsive-nav-link :href="route('kalender.index')" :active="request()->routeIs('kalender.*')">
                     Kalender Latihan
 </x-responsive-nav-link>
             @endif
@@ -225,32 +233,38 @@
             {{-- MENU ADMIN (MOBILE) --}}
             @if(Auth::user()->role == 'admin')
                 <div class="px-4 pt-2 pb-1 text-xs font-bold text-gray-400 uppercase border-t border-gray-100 mt-2">Menu Admin</div>
-                <x-responsive-nav-link :href="route('atlet.index')" :active="request()->routeIs('atlet.*')">Manajemen Atlet</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('pelatih.index')" :active="request()->routeIs('pelatih.*')">Manajemen Pelatih</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('atlet.index')" :active="request()->routeIs('atlet.*')">Data Atlet</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('pelatih.index')" :active="request()->routeIs('pelatih.*')">Data Pelatih</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('master-materi.index')" :active="request()->routeIs('master-materi.*')">Master Materi</x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('jadwal.index')" :active="request()->routeIs('jadwal.*')">Manajemen Jadwal</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('tagihan.index')" :active="request()->routeIs('tagihan.*')">Keuangan</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('notifikasi.index')" :active="request()->routeIs('notifikasi.*')">Broadcast</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('absensi.index')" :active="request()->routeIs('absensi.*')">Absensi Kehadiran</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.rekap-pelatih')" :active="request()->routeIs('admin.rekap-pelatih*')">Rekap Pelatih</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('tagihan.index')" :active="request()->routeIs('tagihan.*')">Keuangan (SPP)</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('notifikasi.index')" :active="request()->routeIs('notifikasi.*')">Broadcast Info</x-responsive-nav-link>
             @endif
             
             {{-- MENU PELATIH (MOBILE) --}}
             @if(Auth::user()->role == 'pelatih')
                 <div class="px-4 pt-2 pb-1 text-xs font-bold text-gray-400 uppercase border-t border-gray-100 mt-2">Menu Pelatih</div>
                 <x-responsive-nav-link :href="route('pelatih.dashboard')" :active="request()->routeIs('pelatih.dashboard')">Dashboard Pelatih</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('pelatih.absensi.index')" :active="request()->routeIs('pelatih.absensi.*')">Absensi Kehadiran</x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('pelatih.progres.index')" :active="request()->routeIs('pelatih.progres.*')">Input Progres</x-responsive-nav-link>
             @endif
             
             {{-- MENU OWNER (MOBILE) --}}
             @if(Auth::user()->role == 'owner')
                 <x-responsive-nav-link :href="route('owner.dashboard')" :active="request()->routeIs('owner.dashboard')">Owner Dashboard</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('notifikasi.index.user')" :active="request()->routeIs('notifikasi.index.user')">Pengumuman</x-responsive-nav-link>
             @endif
 
             {{-- MENU ATLET (MOBILE) --}}
             @if(Auth::user()->role == 'atlet')
                 <div class="px-4 pt-2 pb-1 text-xs font-bold text-gray-400 uppercase border-t border-gray-100 mt-2">Menu Atlet</div>
                 <x-responsive-nav-link :href="route('atlet.dashboard')" :active="request()->routeIs('atlet.dashboard')">Dashboard Atlet</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('atlet.tagihan.index')" :active="request()->routeIs('atlet.tagihan.index')">Tagihan &amp; SPP</x-responsive-nav-link>
                 
-                {{-- Hanya tampilkan pengumuman mobile jika tidak pending --}}
-                @if(Auth::user()->atlet && Auth::user()->atlet->status != 'Pending')
+                {{-- Hanya tampilkan pengumuman mobile jika tidak terkunci --}}
+                @if(!($portalLocked ?? true))
                     <x-responsive-nav-link :href="route('notifikasi.index.user')" :active="request()->routeIs('notifikasi.index.user')">Pengumuman</x-responsive-nav-link>
                 @endif
             @endif

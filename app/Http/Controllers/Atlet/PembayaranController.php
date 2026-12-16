@@ -61,8 +61,10 @@ class PembayaranController extends Controller
             }
         });
 
-        $admin = \App\Models\User::where('role', 'admin')->first();
-        if ($admin) Notifikasi::create(['user_id' => $admin->id, 'sender_id' => $request->user()->id, 'target_role' => 'admin', 'judul' => 'Pembayaran menunggu verifikasi', 'pesan' => $request->user()->name.' mengirim bukti untuk '.$bills->count().' tagihan.', 'kategori' => 'pembayaran', 'is_read' => false]);
+        $admins = \App\Models\User::where('role', 'admin')->get();
+        foreach ($admins as $admin) {
+            Notifikasi::create(['user_id' => $admin->id, 'sender_id' => $request->user()->id, 'target_role' => 'admin', 'judul' => 'Pembayaran menunggu verifikasi', 'pesan' => $request->user()->name.' mengirim bukti untuk '.$bills->count().' tagihan.', 'kategori' => 'pembayaran', 'is_read' => false]);
+        }
         return redirect()->route('atlet.tagihan.index')->with('success', 'Bukti pembayaran terkirim dan menunggu verifikasi admin.');
     }
 
@@ -82,7 +84,7 @@ class PembayaranController extends Controller
         foreach ($bills as $bill) $order->items()->create(['tagihan_id' => $bill->id, 'amount' => (int) $bill->nominal]);
 
         try {
-            $transaction = Snap::createTransaction(['transaction_details' => ['order_id' => $orderId, 'gross_amount' => $amount], 'customer_details' => ['first_name' => $request->user()->name, 'email' => $request->user()->email ?: 'noreply@jethreeacademy.com', 'phone' => $request->user()->phone], 'item_details' => $bills->map(fn ($bill) => ['id' => (string) $bill->id, 'price' => (int) $bill->nominal, 'quantity' => 1, 'name' => ($bill->atlet->nama_lengkap ?? 'Atlet').' - '.$bill->judul_tagihan])->all()]);
+            $transaction = Snap::createTransaction(['transaction_details' => ['order_id' => $orderId, 'gross_amount' => $amount], 'customer_details' => ['first_name' => $request->user()->name, 'email' => $request->user()->email ?: 'noreply@jethreeacademy.com', 'phone' => $request->user()->phone], 'item_details' => $bills->map(fn ($bill) => ['id' => (string) $bill->id, 'price' => (int) $bill->nominal, 'quantity' => 1, 'name' => Str::limit(($bill->atlet->nama_lengkap ?? 'Atlet').' - '.$bill->judul_tagihan, 50, '')])->all()]);
             $order->update(['snap_token' => $transaction->token, 'redirect_url' => $transaction->redirect_url]);
             return redirect()->away($transaction->redirect_url);
         } catch (\Throwable $exception) {

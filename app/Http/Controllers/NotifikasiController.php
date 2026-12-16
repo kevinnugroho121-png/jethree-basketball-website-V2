@@ -49,7 +49,13 @@ class NotifikasiController extends Controller
         $notif = Notifikasi::where('id', $id)
             ->where(function ($q) use ($user) {
                 $q->where('user_id', $user->id)
-                  ->orWhereNull('user_id');
+                  ->orWhere(function ($sub) use ($user) {
+                      $sub->whereNull('user_id')
+                          ->where(function ($roleQ) use ($user) {
+                              $roleQ->whereNull('target_role')
+                                    ->orWhereIn('target_role', ['semua', 'all', $user->role]);
+                          });
+                  });
             })
             ->first();
 

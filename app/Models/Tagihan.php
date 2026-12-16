@@ -21,6 +21,7 @@ class Tagihan extends Model
         'metode_pembayaran',
         'bukti_pembayaran', // <--- Wajib Upload
         'keterangan',
+        'catatan_penolakan',
     ];
 
     public function atlet()

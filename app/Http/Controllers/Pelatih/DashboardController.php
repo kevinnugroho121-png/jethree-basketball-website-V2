@@ -47,20 +47,24 @@ class DashboardController extends Controller
         // 3. HITUNG STATISTIK
         $total_sesi = $jadwal_mendatang->count();
         $sesi_bulan_ini = Jadwal::where('pelatih_id', $pelatih->id)
+                            ->whereYear('tanggal', Carbon::now()->year)
                             ->whereMonth('tanggal', Carbon::now()->month)
                             ->count();
 
-        // 4. AMBIL NOTIFIKASI (Revisi Filter Kategori Jadwal)
-        // Cek dulu apakah tabel/model Notifikasi ada untuk mencegah error
-        $notifikasis = collect(); 
-        if(class_exists(Notifikasi::class)) {
-            $notifikasis = Notifikasi::where(function($query) {
-                                // Grupkan role agar filter tidak bocor
-                                $query->where('target_role', 'all')
-                                      ->orWhere('target_role', 'pelatih');
+        // 4. AMBIL NOTIFIKASI (Personal & Broadcast untuk Pelatih)
+        $notifikasis = collect();
+        if (class_exists(Notifikasi::class)) {
+            $notifikasis = Notifikasi::where(function ($query) use ($user) {
+                                $query->where('user_id', $user->id)
+                                      ->orWhere(function ($sub) {
+                                          $sub->whereNull('user_id')
+                                              ->where(function ($roleQ) {
+                                                  $roleQ->whereNull('target_role')
+                                                        ->orWhereIn('target_role', ['semua', 'all', 'pelatih']);
+                                              });
+                                      });
                             })
-                            ->where('kategori', 'jadwal') // [KUNCI REVISI] Hanya tarik kategori jadwal
-                            ->where('created_at', '>=', now()->subHours(24)) // Maksimal 24 Jam terakhir
+                            ->where('created_at', '>=', now()->subHours(24))
                             ->orderBy('created_at', 'desc')
                             ->take(5)
                             ->get();

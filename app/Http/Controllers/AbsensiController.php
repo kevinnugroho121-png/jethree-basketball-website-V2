@@ -90,11 +90,22 @@ class AbsensiController extends Controller
         // 1. Ambil Jadwal
         $jadwal = Jadwal::findOrFail($jadwal_id);
 
-        // 2. Ambil Atlet Sesuai Kategori
-        $atlets = Atlet::where('kategori', $jadwal->kategori)
-            ->where('status', 'Aktif')
-            ->orderBy('nama_lengkap', 'asc')
-            ->get();
+        // 2. Ambil Atlet Sesuai Kategori & Gender Kelas
+        $baseKu = explode(' ', trim((string) $jadwal->kategori))[0];
+        $atletsQuery = Atlet::where('status', 'Aktif')
+            ->where(function ($q) use ($jadwal, $baseKu) {
+                $q->where('kategori', $jadwal->kategori)
+                  ->orWhere('kategori', $baseKu);
+                if (in_array($jadwal->gender, ['Putra', 'Putri'], true)) {
+                    $q->orWhere('kategori', $baseKu . ' ' . $jadwal->gender);
+                }
+            });
+        if ($jadwal->gender === 'Putra') {
+            $atletsQuery->where('jenis_kelamin', 'Laki-laki');
+        } elseif ($jadwal->gender === 'Putri') {
+            $atletsQuery->where('jenis_kelamin', 'Perempuan');
+        }
+        $atlets = $atletsQuery->orderBy('nama_lengkap', 'asc')->get();
 
         // 3. Ambil Absensi Lama
         $existingAbsensi = Absensi::where('jadwal_id', $jadwal_id)
@@ -184,25 +195,23 @@ class AbsensiController extends Controller
                 $pelatihHadirId = ($userLog->role === 'pelatih' && $userLog->pelatih) ? $userLog->pelatih->id : null;
             }
 
-            // 2. Simpan ke database absensi
+            $isHadir = ($val['status'] === 'H');
+
+            // 2. Simpan ke database absensi (kosongkan nilai jika tidak hadir)
             Absensi::updateOrCreate(
                 [
                     'jadwal_id' => $jadwal->id,
                     'atlet_id'  => $atlet_id,
                 ],
                 [
-                    'status'          => $val['status'], 
-                    'tanggal_latihan' => $jadwal->tanggal, 
-                    
-                    // SUNTIKAN LOGIKA BARU: Mencatat siapa yang melatih riil di lapangan
-                    'pelatih_hadir_id'=> $pelatihHadirId, 
-                    
-                    'nilai_dribble'   => $val['dribble'] ?? null,
-                    'nilai_pass'      => $val['pass'] ?? null,
-                    'nilai_shoot'     => $val['shoot'] ?? null,
-                    'nilai_iq'        => $val['iq'] ?? null,
-                    
-                    'catatan'         => $val['catatan'] ?? null, 
+                    'status'           => $val['status'],
+                    'tanggal_latihan'  => $jadwal->tanggal,
+                    'pelatih_hadir_id' => $pelatihHadirId,
+                    'nilai_dribble'    => $isHadir ? ($val['dribble'] ?? null) : null,
+                    'nilai_pass'       => $isHadir ? ($val['pass'] ?? null) : null,
+                    'nilai_shoot'      => $isHadir ? ($val['shoot'] ?? null) : null,
+                    'nilai_iq'         => $isHadir ? ($val['iq'] ?? null) : null,
+                    'catatan'          => $val['catatan'] ?? null,
                 ]
             );
 // ============================================================================

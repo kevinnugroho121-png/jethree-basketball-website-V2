@@ -75,7 +75,7 @@ class ApiPaymentController extends Controller
                 'id' => (string) $tagihan->id,
                 'price' => (int) $tagihan->nominal,
                 'quantity' => 1,
-                'name' => ($tagihan->atlet->nama_lengkap ?? 'Atlet') . ' - SPP ' . $tagihan->bulan . '/' . $tagihan->tahun,
+                'name' => Str::limit(($tagihan->atlet->nama_lengkap ?? 'Atlet') . ' - SPP ' . $tagihan->bulan . '/' . $tagihan->tahun, 50, ''),
             ])->all(),
         ];
         if ($request->boolean('qris_only')) $params['enabled_payments'] = ['qris'];

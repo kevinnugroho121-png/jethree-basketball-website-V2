@@ -112,33 +112,68 @@ class DashboardController extends Controller
         $list_pelatih = DB::table('pelatihs')->select('id', 'nama_lengkap')->get();
 
         $coach_attendance_data = [];
-        
+
         for ($m = 1; $m <= 12; $m++) {
             $query_grafik = DB::table('absensis')
-                ->whereYear('tanggal_latihan', $filter_tahun)
-                ->whereMonth('tanggal_latihan', $m);
+                ->join('jadwals', 'absensis.jadwal_id', '=', 'jadwals.id')
+                ->whereYear('absensis.tanggal_latihan', $filter_tahun)
+                ->whereMonth('absensis.tanggal_latihan', $m);
 
-            // Jika Owner memfilter nama pelatih tertentu, join ke jadwals untuk penyaringan data
             if ($selected_pelatih) {
-                $query_grafik->join('jadwals', 'absensis.jadwal_id', '=', 'jadwals.id')
-                             ->where('jadwals.pelatih_id', $selected_pelatih);
+                $query_grafik->where(function ($q) use ($selected_pelatih) {
+                    $q->where('jadwals.pelatih_id', $selected_pelatih)
+                      ->orWhereExists(function ($sub) use ($selected_pelatih) {
+                          $sub->select(DB::raw(1))
+                              ->from('jadwal_pelatih_hadir')
+                              ->whereColumn('jadwal_pelatih_hadir.jadwal_id', 'jadwals.id')
+                              ->where('jadwal_pelatih_hadir.pelatih_id', $selected_pelatih);
+                      });
+                });
             }
-                
+
             $coach_attendance_data[] = $query_grafik->count(DB::raw('DISTINCT absensis.jadwal_id'));
         }
 
-        // Kueri list breakdown di bawah grafik otomatis ikut menyaring data secara presisi
-        $coach_breakdown = DB::table('absensis')
+        // Breakdown mendukung multi-coach (jadwal_pelatih_hadir) + legacy
+        $pivotRows = DB::table('jadwal_pelatih_hadir')
+            ->join('jadwals', 'jadwal_pelatih_hadir.jadwal_id', '=', 'jadwals.id')
+            ->join('pelatihs', 'jadwal_pelatih_hadir.pelatih_id', '=', 'pelatihs.id')
+            ->whereExists(function ($sub) use ($filter_tahun, $filter_bulan) {
+                $sub->select(DB::raw(1))
+                    ->from('absensis')
+                    ->whereColumn('absensis.jadwal_id', 'jadwals.id')
+                    ->whereYear('absensis.tanggal_latihan', $filter_tahun)
+                    ->whereMonth('absensis.tanggal_latihan', $filter_bulan);
+            })
+            ->when($selected_pelatih, fn($q) => $q->where('pelatihs.id', $selected_pelatih))
+            ->select('pelatihs.id', 'pelatihs.nama_lengkap', 'jadwals.id as jadwal_id')
+            ->get();
+
+        $legacyRows = DB::table('absensis')
             ->join('jadwals', 'absensis.jadwal_id', '=', 'jadwals.id')
             ->join('pelatihs', 'jadwals.pelatih_id', '=', 'pelatihs.id')
-            ->select('pelatihs.nama_lengkap', DB::raw('COUNT(DISTINCT absensis.jadwal_id) as total_mengajar'))
             ->whereYear('absensis.tanggal_latihan', $filter_tahun)
             ->whereMonth('absensis.tanggal_latihan', $filter_bulan)
-            ->when($selected_pelatih, function($q) use ($selected_pelatih) {
-                return $q->where('jadwals.pelatih_id', $selected_pelatih);
+            ->whereNotExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('jadwal_pelatih_hadir')
+                    ->whereColumn('jadwal_pelatih_hadir.jadwal_id', 'jadwals.id');
             })
-            ->groupBy('pelatihs.id', 'pelatihs.nama_lengkap')
+            ->when($selected_pelatih, fn($q) => $q->where('pelatihs.id', $selected_pelatih))
+            ->select('pelatihs.id', 'pelatihs.nama_lengkap', 'jadwals.id as jadwal_id')
             ->get();
+
+        $coach_breakdown = $pivotRows->merge($legacyRows)
+            ->unique(fn($row) => $row->id . '-' . $row->jadwal_id)
+            ->groupBy('id')
+            ->map(function ($items) {
+                return (object) [
+                    'nama_lengkap' => $items->first()->nama_lengkap,
+                    'total_mengajar' => $items->count(),
+                ];
+            })
+            ->sortByDesc('total_mengajar')
+            ->values();
 
         // ---------------------------------------------------------
         // 5. RIWAYAT TRANSAKSI TERBARU (Tabel Bawah)

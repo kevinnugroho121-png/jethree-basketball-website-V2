@@ -370,26 +370,29 @@ class TagihanController extends Controller
                        "Pembayaran untuk *" . $tagihan->jenis_tagihan . " Bulan " . $tagihan->bulan . "/" . $tagihan->tahun . "* sebesar *Rp " . number_format($tagihan->nominal, 0, ',', '.') . "* telah *BERHASIL DIVERIFIKASI* dan dinyatakan *LUNAS*.\n\n" .
                        "Terima kasih atas dukungannya. Salam Olahraga! 🙏🔥";
 
-            $curl = curl_init();
-            curl_setopt_array($curl, array(
-                CURLOPT_URL => 'https://api.fonnte.com/send',
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 5,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => array(
-                    'target' => $no_hp,
-                    'message' => $pesanWa,
-                    'countryCode' => '62',
-                ),
-                CURLOPT_HTTPHEADER => array('Authorization: SqLCDpjTPVSgkJ2yJGKN'),
-                CURLOPT_SSL_VERIFYPEER => false
-            ));
-            curl_exec($curl);
-            curl_close($curl);
+            $tokenFonnte = config('services.fonnte.token') ?? env('FONNTE_TOKEN');
+            if (!empty($tokenFonnte)) {
+                $curl = curl_init();
+                curl_setopt_array($curl, array(
+                    CURLOPT_URL => 'https://api.fonnte.com/send',
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 5,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS => array(
+                        'target' => $no_hp,
+                        'message' => $pesanWa,
+                        'countryCode' => '62',
+                    ),
+                    CURLOPT_HTTPHEADER => array('Authorization: ' . $tokenFonnte),
+                    CURLOPT_SSL_VERIFYPEER => false
+                ));
+                curl_exec($curl);
+                curl_close($curl);
+            }
 
             // BUKA GEMBOK ATLET JIKA STATUS MASIH PENDING
             if ($atlet->status == 'Pending') {

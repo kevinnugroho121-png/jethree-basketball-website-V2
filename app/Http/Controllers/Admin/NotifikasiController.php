@@ -105,12 +105,10 @@ class NotifikasiController extends Controller
         // =========================================================================
         // 3. JALUR TEMBAK WHATSAPP GATEWAY (FONNTE SERENTAK MULTI-TARGET)
         // =========================================================================
-        if (count($list_nomor_hp) > 0) {
+        $tokenFonnte = config('services.fonnte.token') ?? env('FONNTE_TOKEN');
+        if (count($list_nomor_hp) > 0 && !empty($tokenFonnte)) {
             // Hilangkan nomor ganda jika ada, lalu gabungkan dengan tanda koma sesuai dokumen Fonnte
             $stringTarget = implode(',', array_unique($list_nomor_hp));
-            
-            // DYNAMIC SWITCHER: Membaca token dari file .env. Jika di .env kosong, otomatis pakai token gratisan lokalmu saat ini!
-            $tokenFonnte = env('FONNTE_TOKEN', 'SqLCDpjTPVSgkJ2yJGKN');
 
             $pesanWa = "📢 *PENGUMUMAN RESMI JETHREE BASKETBALL* 🏀\n\n" .
                        "*" . $request->judul . "*\n\n" .

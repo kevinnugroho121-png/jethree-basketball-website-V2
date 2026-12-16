@@ -52,15 +52,17 @@ class DashboardController extends Controller
         $izin  = Absensi::where('atlet_id', $atlet->id)->where('status', 'I')->count();
         $alpha = Absensi::where('atlet_id', $atlet->id)->where('status', 'A')->count();
 
-        // 3. DATA GRAFIK (LIVE DARI ABSENSI HARIAN)
-        // Kita ambil data dari Absensi biar grafik update tiap hari
+        // 3. DATA GRAFIK (LIVE DARI ABSENSI HARIAN - 10 SESI TERBARU)
         $data_grafik = Absensi::with('jadwal')
                             ->where('atlet_id', $atlet->id)
-                            ->where('status', 'H') // Hanya ambil yang hadir
-                            ->whereNotNull('nilai_dribble') // Pastikan ada nilainya
-                            ->orderBy('created_at', 'asc') // Urutkan dari lama ke baru (ke kanan)
-                            ->take(10) 
-                            ->get();
+                            ->where('status', 'H')
+                            ->whereNotNull('nilai_dribble')
+                            ->orderBy('tanggal_latihan', 'desc')
+                            ->orderBy('id', 'desc')
+                            ->take(10)
+                            ->get()
+                            ->reverse()
+                            ->values();
 
         $chart_labels = [];
         $data_teknik = []; // Rata-rata Skill
@@ -84,10 +86,20 @@ class DashboardController extends Controller
         // 4. CEK TAGIHAN
         $tagihan_pending = Tagihan::where('atlet_id', $atlet->id)->where('status', 'Belum Lunas')->count();
 
-        // 5. NOTIFIKASI
-        $notifikasis = Notifikasi::where(function($q) use ($atlet) {
-                                    $q->where('user_id', $atlet->user_id)->orWhere('kategori', 'all');
-                                })->orderBy('created_at', 'desc')->take(3)->get();
+        // 5. NOTIFIKASI (Sinkron dengan akun wali / broadcast atlet)
+        $notifikasis = Notifikasi::where(function ($q) use ($user) {
+                                    $q->where('user_id', $user->id)
+                                      ->orWhere(function ($sub) {
+                                          $sub->whereNull('user_id')
+                                              ->where(function ($roleQ) {
+                                                  $roleQ->whereNull('target_role')
+                                                        ->orWhereIn('target_role', ['semua', 'all', 'atlet']);
+                                              });
+                                      });
+                                })
+                                ->orderBy('created_at', 'desc')
+                                ->take(3)
+                                ->get();
 
         // 6. RIWAYAT LATIHAN (TABEL BAWAH)
         $riwayat_latihan = Absensi::with('jadwal')

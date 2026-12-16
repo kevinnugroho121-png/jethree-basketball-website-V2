@@ -15,11 +15,43 @@ class KalenderController extends Controller
 
     public function getEvents(Request $request)
     {
-        // Eager loading 'pelatih' agar tidak lambat (N+1 Problem)
-        $jadwals = Jadwal::with('pelatih')->get(); 
+        $user = $request->user();
+        $query = Jadwal::with(['pelatih' => fn ($q) => $q->withTrashed()]);
+
+        if ($request->filled('start')) {
+            $query->whereDate('tanggal', '>=', substr((string) $request->start, 0, 10));
+        }
+        if ($request->filled('end')) {
+            $query->whereDate('tanggal', '<=', substr((string) $request->end, 0, 10));
+        }
+
+        if ($user && $user->role === 'atlet') {
+            $activeAtlet = $request->attributes->get('active_atlet');
+            if ($activeAtlet) {
+                $baseKu = explode(' ', trim((string) $activeAtlet->kategori))[0];
+                $query->where(function ($q) use ($activeAtlet, $baseKu) {
+                    $q->where('kategori', $activeAtlet->kategori)
+                      ->orWhere('kategori', $baseKu);
+                });
+                if ($activeAtlet->jenis_kelamin === 'Laki-laki') {
+                    $query->whereIn('gender', ['Putra', 'Campuran', 'Mix']);
+                } elseif ($activeAtlet->jenis_kelamin === 'Perempuan') {
+                    $query->whereIn('gender', ['Putri', 'Campuran', 'Mix']);
+                }
+            }
+        } elseif ($user && $user->role === 'pelatih' && $user->pelatih) {
+            $pelatihId = $user->pelatih->id;
+            $query->where(function ($q) use ($pelatihId) {
+                $q->where('pelatih_id', $pelatihId)
+                  ->orWhereNull('pelatih_id')
+                  ->orWhereHas('pelatihHadirs', fn ($sub) => $sub->where('pelatihs.id', $pelatihId));
+            });
+        }
+
+        $jadwals = $query->get();
         $events = [];
-        
         $datesWithBackground = [];
+        $isAdmin = $user && $user->role === 'admin';
 
         foreach ($jadwals as $jadwal) {
             // Memastikan jam hanya ambil 5 karakter (HH:mm)
@@ -35,7 +67,7 @@ class KalenderController extends Controller
                 $events[] = [
                     'start'           => $dateOnly,
                     'display'         => 'background',
-                    'backgroundColor' => '#dbeafe', 
+                    'backgroundColor' => '#dbeafe',
                     'allDay'          => true
                 ];
                 $datesWithBackground[] = $dateOnly;
@@ -50,20 +82,19 @@ class KalenderController extends Controller
             // --- 3. MENYUSUN DATA EVENT ---
             $events[] = [
                 'id'    => $jadwal->id,
-                'title' => 'Latihan: ' . $jadwal->kategori,
+                'title' => 'Latihan: ' . $jadwal->kategori . ($jadwal->gender ? ' ' . $jadwal->gender : ''),
                 'start' => $startIso,
                 'end'   => $endIso,
                 'backgroundColor' => $color,
-                'borderColor'     => $color,
+                    'borderColor'     => $color,
                 'textColor'       => '#ffffff',
-                'allDay'          => false, 
+                'allDay'          => false,
                 'extendedProps' => [
                     'kategori' => $jadwal->kategori,
-                    'edit_url' => route('jadwal.edit', $jadwal->id),
+                    'edit_url' => $isAdmin ? route('jadwal.edit', $jadwal->id) : null,
                     'lokasi'   => $jadwal->lokasi,
-                    // PERBAIKAN: Gunakan ?? untuk jaga-jaga jika pelatih dihapus
-                    'pelatih'  => $jadwal->pelatih->nama_lengkap ?? 'Coach Sudah Dihapus',
-                    'materi'   => $jadwal->materi ?? '-', 
+                    'pelatih'  => $jadwal->pelatih->nama_lengkap ?? 'Terbuka / Coach Dihapus',
+                    'materi'   => $jadwal->materi ?? '-',
                     'jam_text' => $jamMulai . ' - ' . $jamSelesai,
                     'status'   => $jadwal->status
                 ]

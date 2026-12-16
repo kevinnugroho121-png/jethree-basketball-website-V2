@@ -312,6 +312,22 @@
                 <span x-show="sidebarOpen" class="text-sm tracking-wide">Dashboard Owner</span>
                 <span x-show="!sidebarOpen" class="text-lg font-bold">D</span>
             </a>
+
+            <a href="{{ route('notifikasi.index.user') }}" 
+               class="mt-1 flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
+                      {{ request()->routeIs('notifikasi.index.user') ? 'bg-green-600 text-white font-bold border-green-600' : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
+               :class="!sidebarOpen ? 'justify-center' : ''">
+                <span x-show="sidebarOpen" class="text-sm tracking-wide">Pengumuman</span>
+                <span x-show="!sidebarOpen" class="text-lg font-bold">P</span>
+            </a>
+
+            <a href="{{ route('kalender.index') }}" 
+               class="mt-1 flex items-center w-full py-3 px-3 rounded-xl border transition-all duration-200 group
+                      {{ request()->routeIs('kalender.*') ? 'bg-green-600 text-white font-bold border-green-600' : 'bg-white text-gray-600 border-gray-100 hover:border-green-200 hover:bg-green-50 hover:text-green-700 font-medium' }}"
+               :class="!sidebarOpen ? 'justify-center' : ''">
+                <span x-show="sidebarOpen" class="text-sm tracking-wide">Kalender Latihan</span>
+                <span x-show="!sidebarOpen" class="text-lg font-bold">K</span>
+            </a>
         @endif
 
     </div>

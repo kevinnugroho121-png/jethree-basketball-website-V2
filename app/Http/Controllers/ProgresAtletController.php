@@ -42,7 +42,7 @@ class ProgresAtletController extends Controller
     }
 
     // 2. HALAMAN FORMULIR INPUT (SEKARANG JADI AUTO-FILL)
-    public function create($id)
+    public function create(Request $request, $id)
     {
         // A. Data Dasar
         $atlet = Atlet::findOrFail($id);
@@ -53,12 +53,13 @@ class ProgresAtletController extends Controller
             return redirect()->back()->with('error', 'Profil Pelatih belum lengkap.');
         }
 
-        // B. LOGIKA OTOMATIS (AUTO-CALCULATE DARI ABSENSI)
-        // REVISI FASE 2: Filter dikunci hanya pada Bulan & Tahun berjalan agar menjadi rekap bulanan murni mumpung target 12 sesi
+        // B. LOGIKA OTOMATIS (AUTO-CALCULATE DARI ABSENSI BULAN DIPILIH / BERJALAN)
+        $bulan = (int) $request->input('bulan', date('n'));
+        $tahun = (int) $request->input('tahun', date('Y'));
         $absensis = Absensi::where('atlet_id', $atlet->id)
                            ->where('status', 'H') // Hanya yang hadir
-                           ->whereMonth('tanggal_latihan', date('m')) // Mengunci bulan saat ini (Contoh: Juli)
-                           ->whereYear('tanggal_latihan', date('Y'))  // Mengunci tahun saat ini (Contoh: 2026)
+                           ->whereMonth('tanggal_latihan', $bulan)
+                           ->whereYear('tanggal_latihan', $tahun)
                            ->get();
 
         // Nilai Default (Jika belum ada latihan)
@@ -109,7 +110,13 @@ class ProgresAtletController extends Controller
             'taktik'     => 'required|numeric|min:0|max:100',
         ]);
 
-        ProgresAtlet::create([
+        $tgl = \Carbon\Carbon::parse($request->tanggal);
+        $existing = ProgresAtlet::where('atlet_id', $request->atlet_id)
+            ->whereYear('tanggal', $tgl->year)
+            ->whereMonth('tanggal', $tgl->month)
+            ->first();
+
+        $payload = [
             'pelatih_id' => $request->pelatih_id,
             'atlet_id'   => $request->atlet_id,
             'tanggal'    => $request->tanggal,
@@ -118,7 +125,13 @@ class ProgresAtletController extends Controller
             'mental'     => $request->mental,
             'taktik'     => $request->taktik,
             'catatan'    => $request->catatan,
-        ]);
+        ];
+
+        if ($existing) {
+            $existing->update($payload);
+        } else {
+            ProgresAtlet::create($payload);
+        }
 
         return redirect()->route('pelatih.progres.index')
                          ->with('success', 'Rapor nilai berhasil disimpan! Data diambil dari rata-rata latihan.');
