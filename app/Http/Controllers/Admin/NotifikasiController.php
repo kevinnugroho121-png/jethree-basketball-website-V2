@@ -53,16 +53,36 @@ class NotifikasiController extends Controller
             'target_role' => 'required|string', // Pilihan: 'semua', 'atlet', 'pelatih'
         ]);
 
-        // 1. CARI SIAPA PENERIMANYA (REVISI PENYARINGAN ROLE KETAT)
-        $users = [];
-        
+        // 1. CARI SIAPA PENERIMANYA (Hanya user aktif yang masih punya profil atlet/pelatih)
+        $userQuery = User::query();
+
         if ($request->target_role == 'semua') {
-            // 💡 PERBAIKAN 1: Izinkan 'owner' masuk! Hanya kecualikan 'admin' saja agar Owner ikut menerima broadcast
-            $users = User::whereNotIn('role', ['admin'])->get();
+            $userQuery->where(function ($q) {
+                $q->where('role', 'owner')
+                  ->orWhere(function ($atletQ) {
+                      $atletQ->where('role', 'atlet')
+                             ->where(function ($rel) {
+                                 $rel->whereHas('atlet')->orWhereHas('athletes');
+                             });
+                  })
+                  ->orWhere(function ($pelatihQ) {
+                      $pelatihQ->where('role', 'pelatih')
+                               ->whereHas('pelatih');
+                  });
+            });
+        } elseif ($request->target_role == 'atlet') {
+            $userQuery->where('role', 'atlet')
+                      ->where(function ($rel) {
+                          $rel->whereHas('atlet')->orWhereHas('athletes');
+                      });
+        } elseif ($request->target_role == 'pelatih') {
+            $userQuery->where('role', 'pelatih')
+                      ->whereHas('pelatih');
         } else {
-            // Ambil user sesuai role spesifik pilihan (atlet / pelatih)
-            $users = User::where('role', $request->target_role)->get();
+            $userQuery->where('role', $request->target_role);
         }
+
+        $users = $userQuery->get();
 
         // 2. LOOPING: KIRIM NOTIFIKASI INTERNAL + KOLEKSI NOMOR HP
         $list_nomor_hp = [];

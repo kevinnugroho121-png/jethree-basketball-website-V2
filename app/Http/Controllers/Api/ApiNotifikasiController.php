@@ -45,8 +45,20 @@ class ApiNotifikasiController extends Controller
 
         $senderId = $request->user()->id;
 
-        // Ambil semua user tanpa terkecuali agar Superadmin juga kebagian di lonceng web
-        $users = \App\Models\User::all();
+        // Ambil hanya user valid (atlet wajib masih punya profil atlet aktif, pelatih wajib punya profil pelatih aktif)
+        $users = \App\Models\User::where(function ($q) {
+            $q->whereIn('role', ['admin', 'owner'])
+              ->orWhere(function ($atletQ) {
+                  $atletQ->where('role', 'atlet')
+                         ->where(function ($rel) {
+                             $rel->whereHas('atlet')->orWhereHas('athletes');
+                         });
+              })
+              ->orWhere(function ($pelatihQ) {
+                  $pelatihQ->where('role', 'pelatih')
+                           ->whereHas('pelatih');
+              });
+        })->get();
 
         if ($users->isEmpty()) {
             return response()->json([
